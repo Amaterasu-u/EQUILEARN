@@ -3,7 +3,7 @@
 
 20/01/2025
 10:08 PM
-First upload containing option select for 3 different categories and from that 3 different login scenes. For Student option , addiotional 3 different login options which will be implemented later.
+First upload containing option select for 3 different categories and from that 3 different login scenes. For Student option , additional 3 different login options which will be implemented later.
 Problems:
 1)new scene resizes the dimension FIXED
 2)show password moves the password box FIXED
