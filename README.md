@@ -8,3 +8,4 @@ Problems:
 1)new scene resizes the dimension FIXED
 2)show password moves the password box FIXED
 3)back and forward button to navigate between scenes WILL IMPLEMENT LATER IF NECESSARY
+~Yeaser Ahmad
