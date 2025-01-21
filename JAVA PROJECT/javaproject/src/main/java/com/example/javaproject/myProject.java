@@ -17,21 +17,13 @@ public class myProject extends Application {
 
     // Overriding the start() method from the Application class to set up the initial UI
     @Override
+
     public void start(Stage primaryStage) {
         this.primaryStage = primaryStage;  // Storing reference to the main window (Stage)
 
         // Font loading with encapsulation: try to load a custom font, if failed, fallback to a default font
-        Font dyslexicFont = null;
-        try {
-            // Trying to load custom font from file system
-            FileInputStream fontStream = new FileInputStream("F:\\JAVA PROJECT\\javaproject\\src\\main\\resources\\FuzzyBubbles-Bold.ttf");
-            dyslexicFont = Font.loadFont(fontStream, 36);  // Loading font at size 36
-            if (dyslexicFont == null) {
-                dyslexicFont = Font.font(24);  // Fallback to default font if custom font isn't found
-            }
-        } catch (FileNotFoundException e) {
-            dyslexicFont = Font.font(24);  // Fallback to default font on file not found error
-        }
+        Font dyslexicFont = FontUtil.loadDyslexicFont();
+
 
         // VBox layout: vertically arranges elements with a gap of 20px between them
         VBox roleSelectionLayout = new VBox(20);
@@ -77,16 +69,7 @@ public class myProject extends Application {
 
     // Method to show the student login options
     private void showStudentLoginOptions() {
-        Font dyslexicFont = null;
-        try {
-            FileInputStream fontStream = new FileInputStream("F:\\JAVA PROJECT\\javaproject\\src\\main\\resources\\FuzzyBubbles-Bold.ttf");
-            dyslexicFont = Font.loadFont(fontStream, 36);
-            if (dyslexicFont == null) {
-                dyslexicFont = Font.font(24);
-            }
-        } catch (FileNotFoundException e) {
-            dyslexicFont = Font.font(24);
-        }
+        Font dyslexicFont = FontUtil.loadDyslexicFont();
 
         // Creating the layout for the login options scene
         VBox loginOptionsLayout = new VBox(20);
@@ -133,28 +116,97 @@ public class myProject extends Application {
     }
 
     // Method to show the Dyslexic Student authentication scene
+
     private void showDyslexicLoginScene() {
-        Label label = new Label("Dyslexic Student Authentication will be here.");
-        label.setStyle("-fx-text-fill: #333333;");
-        VBox layout = new VBox(20);
-        layout.getChildren().add(label);  // Add label to layout
-        layout.setStyle("-fx-alignment: center; -fx-background-color: #96ADFC;");
-        Scene dyslexicLoginScene = new Scene(layout, primaryStage.getWidth(), primaryStage.getHeight());  // Dynamic size
-        primaryStage.setScene(dyslexicLoginScene);  // Set the dyslexic login scene
+        Font dyslexicFont = FontUtil.loadDyslexicFont();
+        // Creating layout for the dyslexic login scene
+        VBox dyslexicLoginLayout = new VBox(20);
+
+        // Label for the login page
+        Label loginLabel = new Label("Dyslexic Student Login");
+        loginLabel.setFont(dyslexicFont);
+        loginLabel.setStyle("-fx-text-fill: #333333;");
+
+        // Username field
+        Label usernameLabel = new Label("Username:");
+        usernameLabel.setFont(dyslexicFont);
+        usernameLabel.setStyle("-fx-text-fill: #333333;");
+        TextField usernameField = new TextField();
+        usernameField.setPromptText("Enter your username");
+        //usernameField.setMaxWidth(200);
+        // usernameField.setMaxSize(200,200);
+        // Set the maximum size
+        usernameField.setMaxSize(200, 200);
+
+// Increase the height using CSS/
+        usernameField.setStyle("-fx-font-size: 18px; -fx-pref-height: 40px;");
+
+
+        // Personal questions
+        Label question1Label = new Label("What is the name of your first pet?");
+        question1Label.setFont(dyslexicFont);
+        question1Label.setStyle("-fx-text-fill: #333333;");
+        TextField answer1Field = new TextField();
+        // Set the maximum size
+        answer1Field.setMaxSize(200, 200);
+
+// Increase the height using CSS/
+        answer1Field.setStyle("-fx-font-size: 18px; -fx-pref-height: 40px;");
+
+        Label question2Label = new Label("What is your favorite color?");
+        question2Label.setFont(dyslexicFont);
+        question2Label.setStyle("-fx-text-fill: #333333;");
+        TextField answer2Field = new TextField();
+        answer2Field.setPromptText("Enter your answer");
+        // Set the maximum size
+        answer2Field.setMaxSize(200, 200);
+
+// Increase the height using CSS/
+        answer2Field.setStyle("-fx-font-size: 18px; -fx-pref-height: 40px;");
+
+        Label question3Label = new Label("What is your mother's maiden name?");
+        question3Label.setFont(dyslexicFont);
+        question3Label.setStyle("-fx-text-fill: #333333;");
+        TextField answer3Field = new TextField();
+        // Set the maximum size
+        answer3Field.setMaxSize(200, 200);
+
+// Increase the height using CSS/
+        answer3Field.setStyle("-fx-font-size: 18px; -fx-pref-height: 40px;");
+
+        // Submit button
+        Button submitButton = new Button("Submit");
+        submitButton.setFont(dyslexicFont);
+        submitButton.setStyle("-fx-text-fill: #333333;");
+        submitButton.setOnAction(e -> {
+            // For now, just print the entered details to the console
+            System.out.println("Username: " + usernameField.getText());
+            System.out.println("Answer 1: " + answer1Field.getText());
+            System.out.println("Answer 2: " + answer2Field.getText());
+            System.out.println("Answer 3: " + answer3Field.getText());
+            // TODO: Validate the answers with the database
+        });
+
+        // Add all elements to the layout
+        dyslexicLoginLayout.getChildren().addAll(
+                loginLabel, usernameLabel, usernameField,
+                question1Label, answer1Field,
+                question2Label, answer2Field,
+                question3Label, answer3Field,
+                submitButton
+        );
+        dyslexicLoginLayout.setStyle("-fx-alignment: center; -fx-background-color: #96ADFC;");
+        dyslexicLoginLayout.setSpacing(20);
+
+        // Create the scene with dynamic dimensions
+        Scene dyslexicLoginScene = new Scene(dyslexicLoginLayout, primaryStage.getWidth(), primaryStage.getHeight());
+        primaryStage.setScene(dyslexicLoginScene); // Set the new scene
     }
+
 
     // Method to show a login scene based on the role passed as argument
     private void showLoginScene(String role) {
-        Font dyslexicFont = null;
-        try {
-            FileInputStream fontStream = new FileInputStream("F:\\JAVA PROJECT\\javaproject\\src\\main\\resources\\FuzzyBubbles-Bold.ttf");
-            dyslexicFont = Font.loadFont(fontStream, 36);
-            if (dyslexicFont == null) {
-                dyslexicFont = Font.font(24);
-            }
-        } catch (FileNotFoundException e) {
-            dyslexicFont = Font.font(24);
-        }
+        Font dyslexicFont = FontUtil.loadDyslexicFont();
 
         // Creating layout for the login scene
         VBox loginLayout = new VBox(20);
@@ -167,15 +219,21 @@ public class myProject extends Application {
         usernameLabel.setFont(dyslexicFont);
         usernameLabel.setStyle("-fx-text-fill: #333333;");
         TextField usernameField = new TextField();
-        usernameField.setPromptText("Enter your username");
-        usernameField.setMaxWidth(800);  // Setting the maximum width of the username field
+        // Set the maximum size
+        usernameField.setMaxSize(200, 200);
+
+// Increase the height using CSS/
+        usernameField.setStyle("-fx-font-size: 18px; -fx-pref-height: 40px;");
 
         Label passwordLabel = new Label("Password:");
         passwordLabel.setFont(dyslexicFont);
         passwordLabel.setStyle("-fx-text-fill: #333333;");
         PasswordField passwordField = new PasswordField();
-        passwordField.setPromptText("Enter your password");
-        passwordField.setMaxWidth(800);  // Setting the maximum width of the password field
+        // Set the maximum size
+        passwordField.setMaxSize(200, 200);
+
+// Increase the height using CSS/
+        passwordField.setStyle("-fx-font-size: 18px; -fx-pref-height: 40px;");
 
         // Checkbox to show or hide password
         CheckBox showPasswordCheckBox = new CheckBox("Show Password");
@@ -187,7 +245,9 @@ public class myProject extends Application {
             if (showPasswordCheckBox.isSelected()) {
                 passwordField.setVisible(false);  // Hide password field
                 TextField visiblePasswordField = new TextField(passwordField.getText());
-                visiblePasswordField.setMaxWidth(800);  // Match width of visible password field with original
+                //visiblePasswordField.setMaxWidth(800);  // Match width of visible password field with original
+                visiblePasswordField.setMaxSize(200, 40);  // Ensure it has the same max size as the original
+                visiblePasswordField.setStyle("-fx-font-size: 18px; -fx-pref-height: 40px;");
                 visiblePasswordField.setPromptText("Enter your password");
                 visiblePasswordField.setStyle("-fx-text-fill: #333333;");
                 loginLayout.getChildren().set(4, visiblePasswordField);  // Replace password field with visible password field
@@ -216,4 +276,7 @@ public class myProject extends Application {
     public static void main(String[] args) {
         launch(args);  // Launches the JavaFX application
     }
+
+
 }
+
