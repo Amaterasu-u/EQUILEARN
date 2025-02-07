@@ -3,11 +3,13 @@ package com.example.javaproject;
 import javafx.animation.Animation;
 import javafx.animation.TranslateTransition;
 import javafx.application.Application;
+import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
 import javafx.scene.Scene;
 import javafx.scene.control.*;
 import javafx.scene.image.Image;
+import javafx.scene.image.ImageView;
 import javafx.scene.layout.*;
 import javafx.scene.paint.Color;
 import javafx.scene.shape.Circle;
@@ -16,28 +18,22 @@ import javafx.stage.Stage;
 import javafx.util.Duration;
 
 import java.util.Objects;
+import java.util.Stack;
 
 public class myProject extends Application {
 
-    private Stage primaryStage;  // Main application window
+    private Stage primaryStage;
+    private Stack<Scene> sceneStack = new Stack<>();
 
-    /**
-     * Returns a Background that uses the background image from resources,
-     * fills the entire container, and resizes automatically.
-     * To change the background image for every scene, modify the path here.
-     */
     private Background getBackground() {
         Image backgroundImage = null;
         try {
-            // Ensure your background image is placed in src/main/resources/images/bg.jpg
             backgroundImage = new Image(Objects.requireNonNull(getClass().getResourceAsStream("/images/bg.jpg")));
         } catch (Exception e) {
             System.out.println("Background image not found! Check the file path.");
             e.printStackTrace();
         }
         if (backgroundImage != null) {
-            // BackgroundSize(width, height, widthAsPercentage, heightAsPercentage, contain, cover)
-            // 'contain' is false and 'cover' is true so that the image covers the entire region.
             BackgroundSize backgroundSize = new BackgroundSize(100, 100, true, true, false, true);
             BackgroundImage bgImage = new BackgroundImage(
                     backgroundImage,
@@ -50,56 +46,35 @@ public class myProject extends Application {
         return null;
     }
 
-    /**
-     * Creates a simple particle effect animation overlay.
-     *
-     * @param width  The width for the particle pane.
-     * @param height The height for the particle pane.
-     * @return A Pane containing animated particles.
-     */
     private Pane createParticlePane(double width, double height) {
         Pane particlePane = new Pane();
-        particlePane.setPickOnBounds(false);  // Allow mouse events to pass through
+        particlePane.setPickOnBounds(false);
 
-        int particleCount = 50;  // Number of particles
+        int particleCount = 50;
         for (int i = 0; i < particleCount; i++) {
-            // Create a small circle (particle) with a white fill and partial opacity
             Circle particle = new Circle(3, Color.WHITE);
             particle.setOpacity(0.7);
-
-            // Set a random initial position within the specified width and height
             particle.setLayoutX(Math.random() * width);
             particle.setLayoutY(Math.random() * height);
 
-            // Create a TranslateTransition for simple movement of the particle
             TranslateTransition tt = new TranslateTransition(Duration.seconds(5 + Math.random() * 5), particle);
-            // Random movement offset in X and Y directions
             tt.setByX((Math.random() - 0.5) * 200);
             tt.setByY((Math.random() - 0.5) * 200);
-            tt.setCycleCount(Animation.INDEFINITE);  // Run indefinitely
-            tt.setAutoReverse(true);                // Reverse direction after reaching the end
-            tt.play();  // Start the animation
+            tt.setCycleCount(Animation.INDEFINITE);
+            tt.setAutoReverse(true);
+            tt.play();
 
             particlePane.getChildren().add(particle);
         }
         return particlePane;
     }
 
-    /**
-     * Wraps a content Node with a particle effect overlay using a StackPane.
-     *
-     * @param content The main content Node.
-     * @return A StackPane containing the content and the particle effect.
-     */
     private StackPane addParticleEffect(Node content) {
         StackPane root = new StackPane();
+        root.setMaxSize(Double.MAX_VALUE, Double.MAX_VALUE);
         root.getChildren().add(content);
 
-        // Create a particle pane with an initial size of 800x600.
-        // Its size is later bound to the root's size.
         Pane particlePane = createParticlePane(800, 600);
-        // Bind the particle pane's preferred width and height to that of the root,
-        // so the effect always covers the entire window.
         particlePane.prefWidthProperty().bind(root.widthProperty());
         particlePane.prefHeightProperty().bind(root.heightProperty());
         root.getChildren().add(particlePane);
@@ -107,42 +82,56 @@ public class myProject extends Application {
         return root;
     }
 
+    private void pushCurrentScene() {
+        Scene currentScene = primaryStage.getScene();
+        if (currentScene != null) {
+            sceneStack.push(currentScene);
+        }
+    }
+
+    private Button createBackButton() {
+        Button backButton = new Button("←");
+        backButton.setStyle("-fx-font-size: 24px; -fx-background-color: transparent; -fx-text-fill: #333333;");
+        backButton.setOnAction(e -> {
+            if (!sceneStack.isEmpty()) {
+                Scene previousScene = sceneStack.pop();
+                primaryStage.setScene(previousScene);
+            }
+        });
+        StackPane.setAlignment(backButton, Pos.TOP_LEFT);
+        StackPane.setMargin(backButton, new Insets(10));
+        return backButton;
+    }
+
     @Override
     public void start(Stage primaryStage) {
         this.primaryStage = primaryStage;
 
-        // Set the window icon using an absolute path
         Image icon = new Image("F:\\JAVA PROJECT\\javaproject\\src\\main\\resources\\icon.png");
         primaryStage.getIcons().add(icon);
 
-        // Load a dyslexic-friendly font (assuming FontUtil is implemented)
         Font dyslexicFont = FontUtil.loadDyslexicFont();
 
-        // Create the main layout for role selection using a VBox
         VBox roleSelectionLayout = new VBox(20);
         roleSelectionLayout.setAlignment(Pos.CENTER);
-        // Set the background image for this layout (change via getBackground() if needed)
+        roleSelectionLayout.setMaxSize(Double.MAX_VALUE, Double.MAX_VALUE);
         Background bg = getBackground();
         if (bg != null) {
             roleSelectionLayout.setBackground(bg);
         }
 
-        // Create a welcome label with a custom font loaded from a file
         Label welcomeLabel = new Label("Welcome to your learning platform!");
         welcomeLabel.setFont(Font.loadFont("file:F:\\JAVA PROJECT\\javaproject\\src\\main\\resources\\FuzzyBubbles-Bold.ttf", 48));
         welcomeLabel.setStyle("-fx-text-fill: #333333;");
 
-        // Create a label prompting the user to select their role
         Label roleLabel = new Label("Please select your role:");
         roleLabel.setFont(dyslexicFont);
         roleLabel.setStyle("-fx-text-fill: #333333;");
 
-        // Create buttons for different roles
         Button studentButton = new Button("Student");
         Button peerButton = new Button("Peer");
         Button teacherButton = new Button("Teacher");
 
-        // Set the font and text style for the buttons
         studentButton.setFont(dyslexicFont);
         studentButton.setStyle("-fx-text-fill: #333333;");
         peerButton.setFont(dyslexicFont);
@@ -150,34 +139,29 @@ public class myProject extends Application {
         teacherButton.setFont(dyslexicFont);
         teacherButton.setStyle("-fx-text-fill: #333333;");
 
-        // Set event handlers to switch scenes when buttons are clicked
         studentButton.setOnAction(e -> showStudentLoginOptions());
         peerButton.setOnAction(e -> showLoginScene("Peer"));
         teacherButton.setOnAction(e -> showLoginScene("Teacher"));
 
-        // Add the labels and buttons to the role selection layout
         roleSelectionLayout.getChildren().addAll(welcomeLabel, roleLabel, studentButton, peerButton, teacherButton);
 
-        // Wrap the role selection layout with a particle effect overlay using a StackPane
         StackPane root = addParticleEffect(roleSelectionLayout);
 
-        // Create the scene with the combined layout and an initial size of 800x600 pixels.
-        Scene roleSelectionScene = new Scene(root, 800, 600);
+        Scene roleSelectionScene = new Scene(root);
         primaryStage.setTitle("EQUILEARN");
         primaryStage.setScene(roleSelectionScene);
+        primaryStage.setWidth(800);
+        primaryStage.setHeight(600);
         primaryStage.show();
     }
 
-    // --------------------- Scene Methods ---------------------
-
-    /**
-     * Shows the student login options scene.
-     */
     private void showStudentLoginOptions() {
-        Font dyslexicFont = FontUtil.loadDyslexicFont();
+        pushCurrentScene();
 
+        Font dyslexicFont = FontUtil.loadDyslexicFont();
         VBox loginOptionsLayout = new VBox(20);
         loginOptionsLayout.setAlignment(Pos.CENTER);
+        loginOptionsLayout.setMaxSize(Double.MAX_VALUE, Double.MAX_VALUE);
         Background bg = getBackground();
         if (bg != null) {
             loginOptionsLayout.setBackground(bg);
@@ -204,18 +188,18 @@ public class myProject extends Application {
 
         loginOptionsLayout.getChildren().addAll(loginOptionsLabel, speechToTextButton, dyslexicButton, conventionalButton);
 
-        // Wrap this layout with the particle effect overlay
         StackPane root = addParticleEffect(loginOptionsLayout);
-        Scene loginOptionsScene = new Scene(root, primaryStage.getWidth(), primaryStage.getHeight());
+        root.getChildren().add(createBackButton());
+        Scene loginOptionsScene = new Scene(root);
         primaryStage.setScene(loginOptionsScene);
     }
 
-    /**
-     * Shows the Speech-to-Text authentication scene.
-     */
     private void showSpeechToTextScene() {
+        pushCurrentScene();
+
         VBox layout = new VBox(20);
         layout.setAlignment(Pos.CENTER);
+        layout.setMaxSize(Double.MAX_VALUE, Double.MAX_VALUE);
         Background bg = getBackground();
         if (bg != null) {
             layout.setBackground(bg);
@@ -225,17 +209,18 @@ public class myProject extends Application {
         layout.getChildren().add(label);
 
         StackPane root = addParticleEffect(layout);
-        Scene speechToTextScene = new Scene(root, primaryStage.getWidth(), primaryStage.getHeight());
+        root.getChildren().add(createBackButton());
+        Scene speechToTextScene = new Scene(root);
         primaryStage.setScene(speechToTextScene);
     }
 
-    /**
-     * Shows the Dyslexic Student login scene.
-     */
     private void showDyslexicLoginScene() {
+        pushCurrentScene();
+
         Font dyslexicFont = FontUtil.loadDyslexicFont();
         VBox dyslexicLoginLayout = new VBox(20);
         dyslexicLoginLayout.setAlignment(Pos.CENTER);
+        dyslexicLoginLayout.setMaxSize(Double.MAX_VALUE, Double.MAX_VALUE);
         Background bg = getBackground();
         if (bg != null) {
             dyslexicLoginLayout.setBackground(bg);
@@ -296,19 +281,18 @@ public class myProject extends Application {
         );
 
         StackPane root = addParticleEffect(dyslexicLoginLayout);
-        Scene dyslexicLoginScene = new Scene(root, primaryStage.getWidth(), primaryStage.getHeight());
+        root.getChildren().add(createBackButton());
+        Scene dyslexicLoginScene = new Scene(root);
         primaryStage.setScene(dyslexicLoginScene);
     }
 
-    /**
-     * Shows a generic login scene based on the given role.
-     *
-     * @param role the role for which to display the login (e.g., "Peer" or "Teacher")
-     */
     private void showLoginScene(String role) {
+        pushCurrentScene();
+
         Font dyslexicFont = FontUtil.loadDyslexicFont();
         VBox loginLayout = new VBox(20);
         loginLayout.setAlignment(Pos.CENTER);
+        loginLayout.setMaxSize(Double.MAX_VALUE, Double.MAX_VALUE);
         Background bg = getBackground();
         if (bg != null) {
             loginLayout.setBackground(bg);
@@ -356,11 +340,12 @@ public class myProject extends Application {
         loginLayout.getChildren().addAll(loginLabel, usernameLabel, usernameField, passwordLabel, passwordField, showPasswordCheckBox, submitButton);
 
         StackPane root = addParticleEffect(loginLayout);
-        Scene loginScene = new Scene(root, primaryStage.getWidth(), primaryStage.getHeight());
+        root.getChildren().add(createBackButton());
+        Scene loginScene = new Scene(root);
         primaryStage.setScene(loginScene);
     }
 
     public static void main(String[] args) {
-        launch(args);  // Launch the JavaFX application
+        launch(args);
     }
 }

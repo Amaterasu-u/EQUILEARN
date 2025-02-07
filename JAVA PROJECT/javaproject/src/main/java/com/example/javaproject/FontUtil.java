@@ -15,7 +15,8 @@ public class FontUtil {
                 dyslexicFont = Font.font(24); // Default font if custom font is not loaded
             }
         } catch (FileNotFoundException e) {
-            dyslexicFont = Font.font(24); // Default font if file not found
+            System.err.println("Font file not found: " + e.getMessage());
+            dyslexicFont = Font.font(24); // Default font
         }
         return dyslexicFont;
     }
