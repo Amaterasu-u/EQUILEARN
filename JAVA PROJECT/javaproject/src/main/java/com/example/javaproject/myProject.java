@@ -1,18 +1,20 @@
 package com.example.javaproject;
 
-import javafx.animation.Animation;
-import javafx.animation.TranslateTransition;
+import javafx.animation.KeyFrame;
+import javafx.animation.KeyValue;
+import javafx.animation.Timeline;
 import javafx.application.Application;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
+import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.*;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
+import javafx.scene.input.KeyCode;
 import javafx.scene.layout.*;
 import javafx.scene.paint.Color;
-import javafx.scene.shape.Circle;
 import javafx.scene.text.Font;
 import javafx.stage.Stage;
 import javafx.util.Duration;
@@ -23,14 +25,23 @@ import java.util.Stack;
 public class myProject extends Application {
 
     private Stage primaryStage;
-    private Stack<Scene> sceneStack = new Stack<>();
+    private Scene mainScene;
+    // Instead of storing full Scene objects, we store their root nodes.
+    private Stack<Parent> rootStack = new Stack<>();
 
-    private Background getBackground() {
+    /**
+     * Returns a Background using the given image file from the resources.
+     * This method is used to set your background images.
+     *
+     * @param imageFileName the file name of the background image (e.g., "bg1.jpg")
+     * @return a Background built from the specified image, or null if the image is not found.
+     */
+    private Background getBackground(String imageFileName) {
         Image backgroundImage = null;
         try {
-            backgroundImage = new Image(Objects.requireNonNull(getClass().getResourceAsStream("/images/bg.jpg")));
+            backgroundImage = new Image(Objects.requireNonNull(getClass().getResourceAsStream("/images/" + imageFileName)));
         } catch (Exception e) {
-            System.out.println("Background image not found! Check the file path.");
+            System.out.println("Background image not found! Check the file path: /images/" + imageFileName);
             e.printStackTrace();
         }
         if (backgroundImage != null) {
@@ -46,56 +57,130 @@ public class myProject extends Application {
         return null;
     }
 
-    private Pane createParticlePane(double width, double height) {
-        Pane particlePane = new Pane();
-        particlePane.setPickOnBounds(false);
+    /**
+     * Creates a particle pane that continuously emits paper airplane particles.
+     * Each paper airplane (loaded from a PNG file) will spawn at a random edge
+     * and fly toward the opposite edge with a fade-out effect.
+     *
+     * @param width  the preferred width of the pane
+     * @param height the preferred height of the pane
+     * @return a Pane containing the animated paper airplane particles
+     */
+    private Pane createPaperAirplaneParticlePane(double width, double height) {
+        Pane pane = new Pane();
+        pane.setPickOnBounds(false);
 
-        int particleCount = 50;
-        for (int i = 0; i < particleCount; i++) {
-            Circle particle = new Circle(3, Color.WHITE);
-            particle.setOpacity(0.7);
-            particle.setLayoutX(Math.random() * width);
-            particle.setLayoutY(Math.random() * height);
+        // Load your paper airplane PNG from resources.
+        Image paperAirplaneImage = new Image(Objects.requireNonNull(getClass().getResourceAsStream("/images/particle.png")));
 
-            TranslateTransition tt = new TranslateTransition(Duration.seconds(5 + Math.random() * 5), particle);
-            tt.setByX((Math.random() - 0.5) * 200);
-            tt.setByY((Math.random() - 0.5) * 200);
-            tt.setCycleCount(Animation.INDEFINITE);
-            tt.setAutoReverse(true);
-            tt.play();
+        // Emitter: spawn a new paper airplane every 300 milliseconds.
+        Timeline emitterTimeline = new Timeline(new KeyFrame(Duration.millis(300), event -> {
+            // Determine a random edge to spawn from: 0=left, 1=top, 2=right, 3=bottom.
+            int edge = (int) (Math.random() * 4);
+            double startX = 0, startY = 0, endX = 0, endY = 0;
 
-            particlePane.getChildren().add(particle);
-        }
-        return particlePane;
+            switch (edge) {
+                case 0: // left edge; destination: right edge
+                    startX = 0;
+                    startY = Math.random() * height;
+                    endX = width;
+                    endY = Math.random() * height;
+                    break;
+                case 1: // top edge; destination: bottom edge
+                    startY = 0;
+                    startX = Math.random() * width;
+                    endY = height;
+                    endX = Math.random() * width;
+                    break;
+                case 2: // right edge; destination: left edge
+                    startX = width;
+                    startY = Math.random() * height;
+                    endX = 0;
+                    endY = Math.random() * height;
+                    break;
+                case 3: // bottom edge; destination: top edge
+                    startY = height;
+                    startX = Math.random() * width;
+                    endY = 0;
+                    endX = Math.random() * width;
+                    break;
+            }
+
+            // Create a new ImageView for the paper airplane.
+            ImageView particle = new ImageView(paperAirplaneImage);
+            // Set its initial position.
+            particle.setLayoutX(startX);
+            particle.setLayoutY(startY);
+            // Optionally set a fixed size (adjust as needed).
+            particle.setFitWidth(30);
+            particle.setFitHeight(30);
+            // Start fully opaque.
+            particle.setOpacity(1.0);
+
+            // Rotate to roughly point in the direction of travel.
+            double angle = Math.toDegrees(Math.atan2(startY - endY, endX - startX));
+            particle.setRotate(angle);
+
+            // Determine a random flight duration between 2 and 4 seconds.
+            double durationSeconds = 2 + Math.random() * 2;
+
+            // Animate the particle's movement and fade-out.
+            Timeline particleTimeline = new Timeline(
+                    new KeyFrame(Duration.ZERO,
+                            new KeyValue(particle.layoutXProperty(), startX),
+                            new KeyValue(particle.layoutYProperty(), startY),
+                            new KeyValue(particle.opacityProperty(), 1.0)
+                    ),
+                    new KeyFrame(Duration.seconds(durationSeconds),
+                            new KeyValue(particle.layoutXProperty(), endX),
+                            new KeyValue(particle.layoutYProperty(), endY),
+                            new KeyValue(particle.opacityProperty(), 0.0)
+                    )
+            );
+            // Remove the particle once its animation is finished.
+            particleTimeline.setOnFinished(e -> pane.getChildren().remove(particle));
+            particleTimeline.play();
+            pane.getChildren().add(particle);
+        }));
+        emitterTimeline.setCycleCount(Timeline.INDEFINITE);
+        emitterTimeline.play();
+        return pane;
     }
 
+    /**
+     * Wraps the given content Node in a StackPane that adds the paper airplane particle effect overlay.
+     * Because the particle effect is added as an overlay, your background images and content remain visible.
+     *
+     * @param content the main content node of the scene
+     * @return a StackPane with the content and the particle effect overlay
+     */
     private StackPane addParticleEffect(Node content) {
         StackPane root = new StackPane();
+        // Allow the root to expand with the scene.
         root.setMaxSize(Double.MAX_VALUE, Double.MAX_VALUE);
+        // Add your main content (which includes the background image).
         root.getChildren().add(content);
 
-        Pane particlePane = createParticlePane(800, 600);
-        particlePane.prefWidthProperty().bind(root.widthProperty());
-        particlePane.prefHeightProperty().bind(root.heightProperty());
-        root.getChildren().add(particlePane);
+        // Add the paper airplane particle effect overlay.
+        Pane paperAirplanePane = createPaperAirplaneParticlePane(800, 600);
+        // Bind the particle pane's size to the root so it always fills the scene.
+        paperAirplanePane.prefWidthProperty().bind(root.widthProperty());
+        paperAirplanePane.prefHeightProperty().bind(root.heightProperty());
+        root.getChildren().add(paperAirplanePane);
 
         return root;
     }
 
-    private void pushCurrentScene() {
-        Scene currentScene = primaryStage.getScene();
-        if (currentScene != null) {
-            sceneStack.push(currentScene);
-        }
-    }
-
+    /**
+     * Creates a back button that, when clicked, sets the Scene's root to the previous one.
+     */
     private Button createBackButton() {
         Button backButton = new Button("←");
         backButton.setStyle("-fx-font-size: 24px; -fx-background-color: transparent; -fx-text-fill: #333333;");
         backButton.setOnAction(e -> {
-            if (!sceneStack.isEmpty()) {
-                Scene previousScene = sceneStack.pop();
-                primaryStage.setScene(previousScene);
+            if (!rootStack.isEmpty()) {
+                Parent previousRoot = rootStack.pop();
+                mainScene.setRoot(previousRoot);
             }
         });
         StackPane.setAlignment(backButton, Pos.TOP_LEFT);
@@ -103,19 +188,210 @@ public class myProject extends Application {
         return backButton;
     }
 
+    /**
+     * Creates a dynamic "Sign Up" button that stays at the top right corner.
+     * When clicked, it navigates to the appropriate sign up scene based on the given role.
+     *
+     * @param role the current role ("Student", "Peer", or "Teacher")
+     * @return a Button configured as described
+     */
+    private Button createSignUpButton(String role) {
+        Button signUpButton = new Button("Sign Up");
+        // Give it a box shape with border styling.
+        signUpButton.setStyle("-fx-font-size: 18px; -fx-background-color: #eeeeee; -fx-border-color: #333333; -fx-border-width: 1px;");
+        signUpButton.setOnAction(e -> {
+            if (role.equalsIgnoreCase("Student")) {
+                showStudentSignUp();
+            } else if (role.equalsIgnoreCase("Peer")) {
+                showPeerSignUp();
+            } else if (role.equalsIgnoreCase("Teacher")) {
+                showTeacherSignUp();
+            }
+        });
+        return signUpButton;
+    }
+
+    /**
+     * Shows the Student Sign Up scene which includes three selectable buttons:
+     * Dyslexic, Blind, and Regular. The Blind button requires five ENTER key presses.
+     */
+    private void showStudentSignUp() {
+        pushCurrentRoot();
+
+        Font dyslexicFont = FontUtil.loadDyslexicFont();
+        VBox layout = new VBox(20);
+        layout.setAlignment(Pos.CENTER);
+        layout.setMaxSize(Double.MAX_VALUE, Double.MAX_VALUE);
+        // You can set a background image if desired.
+        Background bg = getBackground("bg1.jpg");
+        if (bg != null) {
+            layout.setBackground(bg);
+        }
+
+        Label label = new Label("Student Sign Up");
+        label.setFont(dyslexicFont);
+        label.setStyle("-fx-text-fill: #333333;");
+
+        Button dyslexicButton = new Button("Visually Impaired");
+        Button blindButton = new Button("Dyslexic");
+        Button regularButton = new Button("Regular");
+
+        dyslexicButton.setFont(dyslexicFont);
+        blindButton.setFont(dyslexicFont);
+        regularButton.setFont(dyslexicFont);
+
+        // For the Blind button, count ENTER presses.
+        final int[] enterCount = {0};
+        blindButton.setOnKeyPressed(event -> {
+            if (event.getCode() == KeyCode.ENTER) {
+                enterCount[0]++;
+                if (enterCount[0] >= 5) {
+                    System.out.println("Blind student sign up selected.");
+                    // Reset counter after selection.
+                    enterCount[0] = 0;
+                }
+            }
+        });
+
+        dyslexicButton.setOnAction(e -> System.out.println("Dyslexic student sign up selected."));
+        regularButton.setOnAction(e -> System.out.println("Regular student sign up selected."));
+
+        HBox buttonBox = new HBox(20, dyslexicButton, blindButton, regularButton);
+        buttonBox.setAlignment(Pos.CENTER);
+
+        layout.getChildren().addAll(label, buttonBox);
+
+        StackPane root = addParticleEffect(layout);
+        root.getChildren().add(createBackButton());
+        // (No Sign Up button in a sign up scene.)
+        mainScene.setRoot(root);
+    }
+
+    /**
+     * Shows the Peer Sign Up scene with four entries: Email, Username, Password, and Confirm Password.
+     */
+    private void showPeerSignUp() {
+        pushCurrentRoot();
+
+        Font dyslexicFont = FontUtil.loadDyslexicFont();
+        VBox layout = new VBox(20);
+        layout.setAlignment(Pos.CENTER);
+        layout.setMaxSize(Double.MAX_VALUE, Double.MAX_VALUE);
+        Background bg = getBackground("bg7.jpg");
+        if (bg != null) {
+            layout.setBackground(bg);
+        }
+
+        Label label = new Label("Peer Sign Up");
+        label.setFont(dyslexicFont);
+        label.setStyle("-fx-text-fill: #333333;");
+
+        TextField mailField = new TextField();
+        mailField.setPromptText("Email");
+        TextField usernameField = new TextField();
+        usernameField.setPromptText("Username");
+        PasswordField passwordField = new PasswordField();
+        passwordField.setPromptText("Password");
+        PasswordField confirmPasswordField = new PasswordField();
+        confirmPasswordField.setPromptText("Confirm Password");
+
+        // Set maximum width for responsiveness.
+        mailField.setMaxWidth(250);
+        usernameField.setMaxWidth(250);
+        passwordField.setMaxWidth(250);
+        confirmPasswordField.setMaxWidth(250);
+
+        Button signUpButton = new Button("Sign Up");
+        signUpButton.setFont(dyslexicFont);
+        signUpButton.setOnAction(e -> {
+            System.out.println("Peer Sign Up: " + mailField.getText() + ", " + usernameField.getText());
+            // Add additional sign up logic here.
+        });
+
+        layout.getChildren().addAll(label, mailField, usernameField, passwordField, confirmPasswordField, signUpButton);
+
+        StackPane root = addParticleEffect(layout);
+        root.getChildren().add(createBackButton());
+        mainScene.setRoot(root);
+    }
+
+    /**
+     * Shows the Teacher Sign Up scene with four entries: Email, Username, Password, and Confirm Password.
+     */
+    private void showTeacherSignUp() {
+        pushCurrentRoot();
+
+        Font dyslexicFont = FontUtil.loadDyslexicFont();
+        VBox layout = new VBox(20);
+        layout.setAlignment(Pos.CENTER);
+        layout.setMaxSize(Double.MAX_VALUE, Double.MAX_VALUE);
+        Background bg = getBackground("bg7.jpg");
+        if (bg != null) {
+            layout.setBackground(bg);
+        }
+
+        Label label = new Label("Teacher Sign Up");
+        label.setFont(dyslexicFont);
+        label.setStyle("-fx-text-fill: #333333;");
+
+        TextField mailField = new TextField();
+        mailField.setPromptText("Email");
+        TextField usernameField = new TextField();
+        usernameField.setPromptText("Username");
+        PasswordField passwordField = new PasswordField();
+        passwordField.setPromptText("Password");
+        PasswordField confirmPasswordField = new PasswordField();
+        confirmPasswordField.setPromptText("Confirm Password");
+
+        mailField.setMaxWidth(250);
+        usernameField.setMaxWidth(250);
+        passwordField.setMaxWidth(250);
+        confirmPasswordField.setMaxWidth(250);
+
+        Button signUpButton = new Button("Sign Up");
+        signUpButton.setFont(dyslexicFont);
+        signUpButton.setOnAction(e -> {
+            System.out.println("Teacher Sign Up: " + mailField.getText() + ", " + usernameField.getText());
+            // Add additional sign up logic here.
+        });
+
+        layout.getChildren().addAll(label, mailField, usernameField, passwordField, confirmPasswordField, signUpButton);
+
+        StackPane root = addParticleEffect(layout);
+        root.getChildren().add(createBackButton());
+        mainScene.setRoot(root);
+    }
+
+    /**
+     * Pushes the current root onto the back stack.
+     */
+    private void pushCurrentRoot() {
+        Parent currentRoot = mainScene.getRoot();
+        if (currentRoot != null) {
+            rootStack.push(currentRoot);
+        }
+    }
+
     @Override
     public void start(Stage primaryStage) {
         this.primaryStage = primaryStage;
 
-        Image icon = new Image("/icon.png");
+        // Set the application icon.
+        Image icon = new Image(Objects.requireNonNull(getClass().getResourceAsStream("/icon.png")));
         primaryStage.getIcons().add(icon);
 
-        Font dyslexicFont = FontUtil.loadDyslexicFont();
+        // Load the dyslexic font from resources.
+        Font dyslexicFont = Font.loadFont(getClass().getResourceAsStream("/fonts/FuzzyBubbles-Bold.ttf"), 14);
+        if (dyslexicFont == null) {
+            System.out.println("Dyslexic font not loaded, using default.");
+            dyslexicFont = Font.font(14);
+        }
 
+        // Build the initial "Select your role" scene.
         VBox roleSelectionLayout = new VBox(20);
         roleSelectionLayout.setAlignment(Pos.CENTER);
         roleSelectionLayout.setMaxSize(Double.MAX_VALUE, Double.MAX_VALUE);
-        Background bg = getBackground();
+        Background bg = getBackground("bg1.jpg");
         if (bg != null) {
             roleSelectionLayout.setBackground(bg);
         }
@@ -139,30 +415,34 @@ public class myProject extends Application {
         teacherButton.setFont(dyslexicFont);
         teacherButton.setStyle("-fx-text-fill: #333333;");
 
+        // For the purpose of this demo, clicking a role leads to the corresponding login scene.
         studentButton.setOnAction(e -> showStudentLoginOptions());
         peerButton.setOnAction(e -> showLoginScene("Peer"));
         teacherButton.setOnAction(e -> showLoginScene("Teacher"));
 
         roleSelectionLayout.getChildren().addAll(welcomeLabel, roleLabel, studentButton, peerButton, teacherButton);
 
+        // Wrap the content with the particle effect.
         StackPane root = addParticleEffect(roleSelectionLayout);
-
-        Scene roleSelectionScene = new Scene(root);
+        // (No Sign Up button in the initial "Select your role" scene.)
+        mainScene = new Scene(root, 800, 600);
         primaryStage.setTitle("EQUILEARN");
-        primaryStage.setScene(roleSelectionScene);
-        primaryStage.setWidth(800);
-        primaryStage.setHeight(600);
+        primaryStage.setScene(mainScene);
         primaryStage.show();
     }
 
+    /**
+     * Displays a student login options scene.
+     * (This scene is one of the login scenes that will now include a dynamic Sign Up button.)
+     */
     private void showStudentLoginOptions() {
-        pushCurrentScene();
+        pushCurrentRoot();
 
         Font dyslexicFont = FontUtil.loadDyslexicFont();
         VBox loginOptionsLayout = new VBox(20);
         loginOptionsLayout.setAlignment(Pos.CENTER);
         loginOptionsLayout.setMaxSize(Double.MAX_VALUE, Double.MAX_VALUE);
-        Background bg = getBackground();
+        Background bg = getBackground("bg2.jpg");
         if (bg != null) {
             loginOptionsLayout.setBackground(bg);
         }
@@ -189,18 +469,26 @@ public class myProject extends Application {
         loginOptionsLayout.getChildren().addAll(loginOptionsLabel, speechToTextButton, dyslexicButton, conventionalButton);
 
         StackPane root = addParticleEffect(loginOptionsLayout);
+        // Add Back button at top left.
         root.getChildren().add(createBackButton());
-        Scene loginOptionsScene = new Scene(root);
-        primaryStage.setScene(loginOptionsScene);
+        // Add dynamic Sign Up button at top right (for Student sign up).
+        Button signUp = createSignUpButton("Student");
+        StackPane.setAlignment(signUp, Pos.TOP_RIGHT);
+        StackPane.setMargin(signUp, new Insets(10));
+        root.getChildren().add(signUp);
+        mainScene.setRoot(root);
     }
 
+    /**
+     * Displays a Speech to Text login scene (student-related) with a dynamic Sign Up button.
+     */
     private void showSpeechToTextScene() {
-        pushCurrentScene();
+        pushCurrentRoot();
 
         VBox layout = new VBox(20);
         layout.setAlignment(Pos.CENTER);
         layout.setMaxSize(Double.MAX_VALUE, Double.MAX_VALUE);
-        Background bg = getBackground();
+        Background bg = getBackground("bg5.jpg");
         if (bg != null) {
             layout.setBackground(bg);
         }
@@ -210,18 +498,25 @@ public class myProject extends Application {
 
         StackPane root = addParticleEffect(layout);
         root.getChildren().add(createBackButton());
-        Scene speechToTextScene = new Scene(root);
-        primaryStage.setScene(speechToTextScene);
+        // Add Sign Up button for Student.
+        Button signUp = createSignUpButton("Student");
+        StackPane.setAlignment(signUp, Pos.TOP_RIGHT);
+        StackPane.setMargin(signUp, new Insets(10));
+        root.getChildren().add(signUp);
+        mainScene.setRoot(root);
     }
 
+    /**
+     * Displays a Dyslexic Student login scene with a dynamic Sign Up button.
+     */
     private void showDyslexicLoginScene() {
-        pushCurrentScene();
+        pushCurrentRoot();
 
         Font dyslexicFont = FontUtil.loadDyslexicFont();
         VBox dyslexicLoginLayout = new VBox(20);
         dyslexicLoginLayout.setAlignment(Pos.CENTER);
         dyslexicLoginLayout.setMaxSize(Double.MAX_VALUE, Double.MAX_VALUE);
-        Background bg = getBackground();
+        Background bg = getBackground("bg6.jpg");
         if (bg != null) {
             dyslexicLoginLayout.setBackground(bg);
         }
@@ -235,7 +530,7 @@ public class myProject extends Application {
         usernameLabel.setStyle("-fx-text-fill: #333333;");
         TextField usernameField = new TextField();
         usernameField.setPromptText("Enter your username");
-        usernameField.setMaxSize(200, 200);
+        usernameField.setMaxWidth(200);
         usernameField.setStyle("-fx-font-size: 18px; -fx-pref-height: 40px;");
 
         Label question1Label = new Label("What is the name of your first pet?");
@@ -243,7 +538,7 @@ public class myProject extends Application {
         question1Label.setStyle("-fx-text-fill: #333333;");
         TextField answer1Field = new TextField();
         answer1Field.setPromptText("Enter your answer");
-        answer1Field.setMaxSize(200, 200);
+        answer1Field.setMaxWidth(200);
         answer1Field.setStyle("-fx-font-size: 18px; -fx-pref-height: 40px;");
 
         Label question2Label = new Label("What is your favorite color?");
@@ -251,7 +546,7 @@ public class myProject extends Application {
         question2Label.setStyle("-fx-text-fill: #333333;");
         TextField answer2Field = new TextField();
         answer2Field.setPromptText("Enter your answer");
-        answer2Field.setMaxSize(200, 200);
+        answer2Field.setMaxWidth(200);
         answer2Field.setStyle("-fx-font-size: 18px; -fx-pref-height: 40px;");
 
         Label question3Label = new Label("What is your mother's maiden name?");
@@ -259,7 +554,7 @@ public class myProject extends Application {
         question3Label.setStyle("-fx-text-fill: #333333;");
         TextField answer3Field = new TextField();
         answer3Field.setPromptText("Enter your answer");
-        answer3Field.setMaxSize(200, 200);
+        answer3Field.setMaxWidth(200);
         answer3Field.setStyle("-fx-font-size: 18px; -fx-pref-height: 40px;");
 
         Button submitButton = new Button("Submit");
@@ -282,18 +577,26 @@ public class myProject extends Application {
 
         StackPane root = addParticleEffect(dyslexicLoginLayout);
         root.getChildren().add(createBackButton());
-        Scene dyslexicLoginScene = new Scene(root);
-        primaryStage.setScene(dyslexicLoginScene);
+        // Add Sign Up button for Student.
+        Button signUp = createSignUpButton("Student");
+        StackPane.setAlignment(signUp, Pos.TOP_RIGHT);
+        StackPane.setMargin(signUp, new Insets(10));
+        root.getChildren().add(signUp);
+        mainScene.setRoot(root);
     }
 
+    /**
+     * Displays a login scene for the given role (Peer, Teacher, or Student)
+     * with Username/Password fields and a dynamic Sign Up button.
+     */
     private void showLoginScene(String role) {
-        pushCurrentScene();
+        pushCurrentRoot();
 
         Font dyslexicFont = FontUtil.loadDyslexicFont();
         VBox loginLayout = new VBox(20);
         loginLayout.setAlignment(Pos.CENTER);
         loginLayout.setMaxSize(Double.MAX_VALUE, Double.MAX_VALUE);
-        Background bg = getBackground();
+        Background bg = getBackground("bg7.jpg");
         if (bg != null) {
             loginLayout.setBackground(bg);
         }
@@ -306,14 +609,14 @@ public class myProject extends Application {
         usernameLabel.setFont(dyslexicFont);
         usernameLabel.setStyle("-fx-text-fill: #333333;");
         TextField usernameField = new TextField();
-        usernameField.setMaxSize(200, 200);
+        usernameField.setMaxWidth(200);
         usernameField.setStyle("-fx-font-size: 18px; -fx-pref-height: 40px;");
 
         Label passwordLabel = new Label("Password:");
         passwordLabel.setFont(dyslexicFont);
         passwordLabel.setStyle("-fx-text-fill: #333333;");
         PasswordField passwordField = new PasswordField();
-        passwordField.setMaxSize(200, 200);
+        passwordField.setMaxWidth(200);
         passwordField.setStyle("-fx-font-size: 18px; -fx-pref-height: 40px;");
 
         CheckBox showPasswordCheckBox = new CheckBox("Show Password");
@@ -324,7 +627,7 @@ public class myProject extends Application {
             if (showPasswordCheckBox.isSelected()) {
                 passwordField.setVisible(false);
                 TextField visiblePasswordField = new TextField(passwordField.getText());
-                visiblePasswordField.setMaxSize(200, 40);
+                visiblePasswordField.setMaxWidth(200);
                 visiblePasswordField.setStyle("-fx-font-size: 18px; -fx-pref-height: 40px; -fx-text-fill: #333333;");
                 loginLayout.getChildren().set(4, visiblePasswordField);
             } else {
@@ -341,8 +644,12 @@ public class myProject extends Application {
 
         StackPane root = addParticleEffect(loginLayout);
         root.getChildren().add(createBackButton());
-        Scene loginScene = new Scene(root);
-        primaryStage.setScene(loginScene);
+        // Add dynamic Sign Up button using the current role.
+        Button signUp = createSignUpButton(role);
+        StackPane.setAlignment(signUp, Pos.TOP_RIGHT);
+        StackPane.setMargin(signUp, new Insets(10));
+        root.getChildren().add(signUp);
+        mainScene.setRoot(root);
     }
 
     public static void main(String[] args) {
