@@ -107,7 +107,7 @@ public class myProject extends Application {
     public void start(Stage primaryStage) {
         this.primaryStage = primaryStage;
 
-        Image icon = new Image("F:\\JAVA PROJECT\\javaproject\\src\\main\\resources\\icon.png");
+        Image icon = new Image("/icon.png");
         primaryStage.getIcons().add(icon);
 
         Font dyslexicFont = FontUtil.loadDyslexicFont();
@@ -121,7 +121,7 @@ public class myProject extends Application {
         }
 
         Label welcomeLabel = new Label("Welcome to your learning platform!");
-        welcomeLabel.setFont(Font.loadFont("file:F:\\JAVA PROJECT\\javaproject\\src\\main\\resources\\FuzzyBubbles-Bold.ttf", 48));
+        welcomeLabel.setFont(Font.loadFont(getClass().getResourceAsStream("/fonts/FuzzyBubbles-Bold.ttf"), 48));
         welcomeLabel.setStyle("-fx-text-fill: #333333;");
 
         Label roleLabel = new Label("Please select your role:");
