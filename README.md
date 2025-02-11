@@ -9,3 +9,4 @@ Problems:
 2)show password moves the password box FIXED
 3)back and forward button to navigate between scenes WILL IMPLEMENT LATER IF NECESSARY
 ~Yeaser Ahmad
+Separated the scenes into different classes. All the helper methods into different classes. Made main class from 700+ lines to 41 lines.
