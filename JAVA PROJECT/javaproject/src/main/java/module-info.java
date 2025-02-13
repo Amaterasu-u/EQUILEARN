@@ -11,6 +11,9 @@ module com.example.javaproject {
     requires eu.hansolo.tilesfx;
     requires com.almasb.fxgl.all;
     requires java.desktop;
+    requires org.mongodb.driver.sync.client;
+    requires org.mongodb.bson;
+    requires org.mongodb.driver.core;
 
     opens com.example.javaproject to javafx.fxml;
     exports com.example.javaproject;
