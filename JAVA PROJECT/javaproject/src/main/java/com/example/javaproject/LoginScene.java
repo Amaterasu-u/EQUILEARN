@@ -8,6 +8,8 @@ import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.scene.layout.Background;
 import javafx.scene.text.Font;
+import com.mongodb.client.MongoCollection;
+import org.bson.Document;
 
 public class LoginScene {
 
@@ -49,21 +51,63 @@ public class LoginScene {
                 loginLayout.getChildren().set(4, passwordField);
             }
         });
+        Label errorMessage = new Label();
+        errorMessage.setFont(dyslexicFont);
+        errorMessage.setStyle("-fx-text-fill: red;");
+        Button loginFailedButton = new Button("Login Failed");
+        loginFailedButton.setFont(dyslexicFont);
+        loginFailedButton.setStyle("-fx-background-color: red; -fx-text-fill: white;");
+        loginFailedButton.setVisible(false);
+        Button tryAgainButton = new Button("Try Again");
+        tryAgainButton.setFont(dyslexicFont);
+        tryAgainButton.setStyle("-fx-background-color: orange; -fx-text-fill: white;");
+        tryAgainButton.setVisible(false);
+        tryAgainButton.setOnAction(e -> {
+            errorMessage.setText("");
+            loginFailedButton.setVisible(false);
+            tryAgainButton.setVisible(false);
+        });
         Button submitButton = new Button("Login");
         submitButton.setFont(dyslexicFont);
         submitButton.setStyle("-fx-text-fill: #333333;");
         submitButton.setOnAction(e -> {
-            if (role.equalsIgnoreCase("Teacher")) {
-                nav.pushCurrentRoot();
-                nav.setRoot(TeacherDashboardScene.build(nav, dyslexicFont));
-            } else if (role.equalsIgnoreCase("Peer")) {
-                nav.pushCurrentRoot();
-                nav.setRoot(PeerDashboardScene.build(nav, dyslexicFont));
+            String username = usernameField.getText();
+            String password = passwordField.getText();
+
+            MongoDBConnection dbConnection = new MongoDBConnection();
+            MongoCollection<Document> collection = dbConnection.getCollection();
+
+            Document query = new Document("username", username);
+            Document user = collection.find(query).first();
+
+            if (user != null) {
+                String storedPassword = user.getString("password");
+                if (storedPassword.equals(password)) {
+                    System.out.println("Login successful for: " + username);
+                    nav.pushCurrentRoot();
+                    if (role.equalsIgnoreCase("Teacher")) {
+                        nav.setRoot(TeacherDashboardScene.build(nav, dyslexicFont, username));
+                    } else if (role.equalsIgnoreCase("Peer")) {
+                        nav.setRoot(PeerDashboardScene.build(nav, dyslexicFont, username));
+                    } else if (role.equalsIgnoreCase("Student")) {
+                        nav.setRoot(StudentLoginOptionsScene.build(nav, dyslexicFont));
+                    } else {
+                        System.out.println("Login for " + role + " not implemented yet.");
+                    }
+                } else {
+                    errorMessage.setText("Incorrect password!");
+                    loginFailedButton.setVisible(true);
+                    tryAgainButton.setVisible(true);
+                }
             } else {
-                System.out.println("Login for " + role + " not implemented yet.");
+                errorMessage.setText("Username not found!");
+                loginFailedButton.setVisible(true);
+                tryAgainButton.setVisible(true);
             }
+
+            dbConnection.close();
         });
-        loginLayout.getChildren().addAll(loginLabel, usernameLabel, usernameField, passwordLabel, passwordField, showPasswordCheckBox, submitButton);
+        loginLayout.getChildren().addAll(loginLabel, usernameLabel, usernameField, passwordLabel, passwordField, showPasswordCheckBox, submitButton, errorMessage, loginFailedButton, tryAgainButton);
         StackPane root = UIHelper.addParticleEffect(loginLayout);
         root.getChildren().add(UIHelper.createBackButton(nav));
         Button signUp = UIHelper.createSignUpButton(role, nav, dyslexicFont);

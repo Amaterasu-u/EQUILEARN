@@ -22,9 +22,10 @@ public class TeacherDashboardScene {
      *
      * @param nav           the SceneNavigator for handling back navigation
      * @param dyslexicFont  the custom font to use in the UI
+     * @param username      the username of the logged-in user
      * @return the dashboard view as a Parent node.
      */
-    public static Parent build(SceneNavigator nav, Font dyslexicFont) {
+    public static Parent build(SceneNavigator nav, Font dyslexicFont, String username) {
         // Main layout using BorderPane
         BorderPane dashboard = new BorderPane();
         dashboard.setPadding(new Insets(20));
@@ -46,7 +47,7 @@ public class TeacherDashboardScene {
         topBar.setLeft(nameButton);
 
         // Top center: Welcome label
-        Label welcomeLabel = new Label("Welcome user_name");
+        Label welcomeLabel = new Label("Welcome " + username);
         welcomeLabel.setFont(dyslexicFont);
         welcomeLabel.setAlignment(Pos.CENTER);
         topBar.setCenter(welcomeLabel);
@@ -98,6 +99,9 @@ public class TeacherDashboardScene {
         }
         // Arrange the square buttons in 2 rows and 3 columns.
         grid6.add(btn1, 0, 0);
+        grid6.add(btn2, 1, 0);
+        grid6.add(btn3, 2, 0);
+         grid6.add(btn1, 0, 0);
         grid6.add(btn2, 1, 0);
         grid6.add(btn3, 2, 0);
         grid6.add(btn4, 0, 1);
