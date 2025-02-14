@@ -49,7 +49,19 @@ public class DyslexicLoginScene {
         TextField answer3Field = new TextField();
         answer3Field.setPromptText("Enter your answer");
         answer3Field.setMaxWidth(200);
-        answer3Field.setStyle("-fx-font-size: 18px; -fx-pref-height: 40px;");
+        Label question4Label = new Label("What is your favourite subject in school?");
+        question4Label.setFont(dyslexicFont);
+        question4Label.setStyle("-fx-text-fill: #333333;");
+        TextField answer4Field = new TextField();
+        answer4Field.setPromptText("Enter your answer");
+        answer4Field.setMaxWidth(200);
+        Label question5Label = new Label("What is the name of your best friend?");
+        question5Label.setFont(dyslexicFont);
+        question5Label.setStyle("-fx-text-fill: #333333;");
+        TextField answer5Field = new TextField();
+        answer5Field.setPromptText("Enter your answer");
+        answer5Field.setMaxWidth(200);
+        answer5Field.setStyle("-fx-font-size: 18px; -fx-pref-height: 40px;");
         Button submitButton = new Button("Submit");
         submitButton.setFont(dyslexicFont);
         submitButton.setStyle("-fx-text-fill: #333333;");
@@ -58,9 +70,11 @@ public class DyslexicLoginScene {
             System.out.println("Answer 1: " + answer1Field.getText());
             System.out.println("Answer 2: " + answer2Field.getText());
             System.out.println("Answer 3: " + answer3Field.getText());
+            System.out.println("Answer 4: " + answer4Field.getText());
+            System.out.println("Answer 5: " + answer5Field.getText());
         });
         layout.getChildren().addAll(loginLabel, usernameLabel, usernameField, question1Label, answer1Field,
-                question2Label, answer2Field, question3Label, answer3Field, submitButton);
+                question2Label, answer2Field, question3Label, answer3Field, question4Label, answer4Field, question5Label, answer5Field, submitButton);
         StackPane root = UIHelper.addParticleEffect(layout);
         root.getChildren().add(UIHelper.createBackButton(nav));
         Button signUp = UIHelper.createSignUpButton("Student", nav, dyslexicFont);

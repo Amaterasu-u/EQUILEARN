@@ -27,7 +27,21 @@ public class SceneNavigator {
         }
     }
 
+    public void navigateTo(Parent root) {
+        pushCurrentRoot();
+        mainScene.setRoot(root);
+    }
+
     public void setRoot(Parent root) {
         mainScene.setRoot(root);
+    }
+
+    // Add the missing goBack() method
+    public void goBack() {
+        if (!rootStack.isEmpty()) {
+            mainScene.setRoot(rootStack.pop());
+        } else {
+            System.out.println("No previous scene available");
+        }
     }
 }
