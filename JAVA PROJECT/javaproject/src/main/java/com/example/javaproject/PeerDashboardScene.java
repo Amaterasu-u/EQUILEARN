@@ -15,7 +15,7 @@ import javafx.scene.text.Font;
 
 public class PeerDashboardScene {
 
-    public static Parent build(SceneNavigator nav, Font dyslexicFont) {
+    public static Parent build(SceneNavigator nav, Font dyslexicFont, String username) {
         BorderPane dashboard = new BorderPane();
         dashboard.setPadding(new Insets(20));
         Background bg = UIHelper.getBackground("bg3.jpg");

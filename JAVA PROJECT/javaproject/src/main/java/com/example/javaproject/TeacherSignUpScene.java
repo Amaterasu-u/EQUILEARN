@@ -1,5 +1,6 @@
 package com.example.javaproject;
 
+import com.mongodb.client.MongoCollection;
 import javafx.geometry.Pos;
 import javafx.scene.Parent;
 import javafx.scene.control.Button;
@@ -10,6 +11,7 @@ import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.scene.layout.Background;
 import javafx.scene.text.Font;
+import org.bson.Document;
 
 public class TeacherSignUpScene {
 
@@ -40,6 +42,27 @@ public class TeacherSignUpScene {
         signUpButton.setFont(dyslexicFont);
         signUpButton.setOnAction(e -> {
             System.out.println("Teacher Sign Up: " + mailField.getText() + ", " + usernameField.getText());
+            String email = mailField.getText();
+            String username = usernameField.getText();
+            String password = passwordField.getText();
+            String confirmPassword = confirmPasswordField.getText();
+
+            if (!password.equals(confirmPassword)) {
+                System.out.println("Passwords do not match!");
+                return;
+            }
+
+            MongoDBConnection dbConnection = new MongoDBConnection();
+            MongoCollection<Document> collection = dbConnection.getCollection();
+
+            Document newUser = new Document("email", email)
+                    .append("username", username)
+                    .append("password", password);
+
+            collection.insertOne(newUser);
+            dbConnection.close();
+
+            System.out.println("User Sign Up: " + email + ", " + username);
         });
         layout.getChildren().addAll(label, mailField, usernameField, passwordField, confirmPasswordField, signUpButton);
         StackPane root = UIHelper.addParticleEffect(layout);
