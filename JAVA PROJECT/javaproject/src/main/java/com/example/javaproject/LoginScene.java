@@ -53,14 +53,33 @@ public class LoginScene {
         submitButton.setFont(dyslexicFont);
         submitButton.setStyle("-fx-text-fill: #333333;");
         submitButton.setOnAction(e -> {
-            if (role.equalsIgnoreCase("Teacher")) {
+            String collectionName = role.toLowerCase() + "s";
+            boolean isAuthenticated = AuthenticationService.authenticateUser(collectionName, usernameField.getText(), passwordField.getText());
+            if (isAuthenticated) {
                 nav.pushCurrentRoot();
-                nav.setRoot(TeacherDashboardScene.build(nav, dyslexicFont));
-            } else if (role.equalsIgnoreCase("Peer")) {
-                nav.pushCurrentRoot();
-                nav.setRoot(PeerDashboardScene.build(nav, dyslexicFont));
+                if (role.equalsIgnoreCase("Teacher")) {
+                    nav.setRoot(TeacherDashboardScene.build(nav, dyslexicFont));
+                } else if (role.equalsIgnoreCase("Peer")) {
+                    nav.setRoot(PeerDashboardScene.build(nav, dyslexicFont));
+                } else {
+                    System.out.println("Login for " + role + " not implemented yet.");
+                }
             } else {
-                System.out.println("Login for " + role + " not implemented yet.");
+                if (!AuthenticationService.isUsernameValid(collectionName, usernameField.getText())) {
+                    usernameField.setStyle("-fx-border-color: red;");
+                } else {
+                    usernameField.setStyle("");
+                }
+                if (!AuthenticationService.isPasswordValid(collectionName, usernameField.getText(), passwordField.getText())) {
+                    passwordField.setStyle("-fx-border-color: red;");
+                } else {
+                    passwordField.setStyle("");
+                }
+                Alert alert = new Alert(Alert.AlertType.ERROR);
+                alert.setTitle("Login Failed");
+                alert.setHeaderText(null);
+                alert.setContentText("Invalid username or password");
+                alert.showAndWait();
             }
         });
         loginLayout.getChildren().addAll(loginLabel, usernameLabel, usernameField, passwordLabel, passwordField, showPasswordCheckBox, submitButton);
