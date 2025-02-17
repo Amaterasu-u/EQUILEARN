@@ -2,7 +2,11 @@
 <project version="4">
   <component name="ProjectModuleManager">
     <modules>
+<<<<<<< HEAD
       <module fileurl="file://$PROJECT_DIR$/.idea/JAVA PROJECT.iml" filepath="$PROJECT_DIR$/.idea/JAVA PROJECT.iml" />
+=======
+      <module fileurl="file://$PROJECT_DIR$/.idea/JAVA-PROJECT.iml" filepath="$PROJECT_DIR$/.idea/JAVA-PROJECT.iml" />
+>>>>>>> cb98f4d0883f4aa8ead85fbbe35042864ebb1e9f
     </modules>
   </component>
 </project>
