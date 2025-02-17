@@ -165,7 +165,11 @@ public class TeacherDashboardScene {
                 "-fx-background-radius: 50%; -fx-border-radius: 50%;";
         Button circBtn1 = new Button("Individualized Education Plans (IEPs)");
         Button circBtn2 = new Button("Extend Deadlines");
-        Button circBtn3 = new Button("Scheduled Check-ins");
+        Button circBtn3 = new Button("Create Schedules");
+        circBtn3.setOnAction(e -> {
+            nav.pushCurrentRoot();
+            nav.setRoot(ScheduleScene.build(nav, dyslexicFont));
+        });
 
         Button[] circularButtonsArr = {circBtn1, circBtn2, circBtn3};
         for (Button btn : circularButtonsArr) {

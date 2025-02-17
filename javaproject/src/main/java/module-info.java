@@ -11,6 +11,7 @@ module com.example.javaproject {
     requires eu.hansolo.tilesfx;
     requires com.almasb.fxgl.all;
     requires java.desktop;
+    requires javafx.swing;
 
     opens com.example.javaproject to javafx.fxml;
     exports com.example.javaproject;

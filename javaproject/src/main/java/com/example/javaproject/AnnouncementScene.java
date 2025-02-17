@@ -79,7 +79,8 @@ public class AnnouncementScene {
         submitButton.setOnAction(e -> {
             String announcementText = announcementField.getText();
             String dateText = dateField.getText();
-            // Here you could add code to persist the announcement.
+            // Save the announcement persistently
+            AnnouncementPersistence.saveAnnouncement(announcementText, dateText);
             Alert confirmation = new Alert(Alert.AlertType.INFORMATION);
             confirmation.setTitle("Announcement Submitted");
             confirmation.setHeaderText(null);

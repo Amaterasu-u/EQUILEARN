@@ -174,6 +174,10 @@ public class PeerDashboardScene {
                 "-fx-font-size: 14px; -fx-border-color: #333333; -fx-border-width: 1px; " +
                 "-fx-background-radius: 50%; -fx-border-radius: 50%;";
         Button circBtn1 = new Button("Hand Writing practice");
+        circBtn1.setOnAction(e -> {
+            nav.pushCurrentRoot();
+            nav.setRoot(HandWritingHelpScene.build(nav, dyslexicFont));
+        });
         Button circBtn2 = new Button("Read Story Book");
         Button circBtn3 = new Button("Study Buddy");
         Button[] circularButtonsArr = {circBtn1, circBtn2, circBtn3};
