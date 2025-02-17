@@ -29,7 +29,7 @@ public class myProject extends Application {
         StackPane initialRoot = UIHelper.addParticleEffect(new StackPane());
         mainScene = new Scene(initialRoot, 800, 600);
         nav = new SceneNavigator(primaryStage, mainScene);
-        // Set the initial scene to RoleSelectionScene.
+        // Set the initial scene to RoleSegit clectionScene.
         Parent root = RoleSelectionScene.build(nav, dyslexicFont);
         nav.setRoot(root);
         primaryStage.setTitle("EQUILEARN");
