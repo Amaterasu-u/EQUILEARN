@@ -1,103 +1,164 @@
 package com.example.javaproject;
 
+import javafx.animation.Animation;
+import javafx.animation.KeyFrame;
+import javafx.animation.Timeline;
+import javafx.animation.TranslateTransition;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
+import javafx.scene.Node;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
+import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
+import javafx.scene.control.ComboBox;
+import javafx.scene.control.ContextMenu;
+import javafx.scene.control.Label;
+import javafx.scene.control.MenuItem;
+import javafx.scene.control.ScrollPane;
+import javafx.scene.control.TextField;
+import javafx.scene.control.TextInputDialog;
+import javafx.scene.control.ToggleButton;
+import javafx.scene.input.Dragboard;
+import javafx.scene.input.TransferMode;
+import javafx.scene.layout.Background;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
-import javafx.scene.layout.Background;
-import javafx.scene.control.Label;
 import javafx.scene.text.Font;
-import javafx.scene.control.Alert;
-import javafx.scene.control.Alert.AlertType;
+import javafx.stage.FileChooser;
+import javafx.util.Duration;
+
+import java.awt.Desktop;
+import java.io.File;
+import java.io.IOException;
+import java.time.LocalTime;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+
 public class PeerDashboardScene {
 
+    private static Button draggedButton = null;
+    private static boolean darkMode = false;
+
     public static Parent build(SceneNavigator nav, Font dyslexicFont) {
-        // Create the main dashboard pane.
+        // ----- Main Dashboard Layout -----
         BorderPane dashboard = new BorderPane();
         dashboard.setPadding(new Insets(20));
+
         Background bg = UIHelper.getBackground("bg3.jpg");
         if (bg != null) {
             dashboard.setBackground(bg);
         }
 
-        // Build the top bar that includes the name button, welcome label, and logout button.
+        // --- Top Bar ---
         BorderPane topBar = new BorderPane();
         topBar.setPadding(new Insets(10));
 
+        // LEFT: Create a VBox to hold the name button and the digital clock
         Button nameButton = new Button("Name");
         nameButton.setFont(dyslexicFont);
         nameButton.setStyle("-fx-background-color: peachpuff; -fx-text-fill: #333333; -fx-font-size: 14px;");
-        topBar.setLeft(nameButton);
 
+        // Digital Clock with a light purple container
+        Label clockLabel = new Label();
+        clockLabel.setFont(dyslexicFont);
+        Timeline clockTimeline = new Timeline(new KeyFrame(Duration.seconds(1), event -> {
+            clockLabel.setText(LocalTime.now().withNano(0).toString());
+        }));
+        clockTimeline.setCycleCount(Animation.INDEFINITE);
+        clockTimeline.play();
+
+        HBox clockContainer = new HBox();
+        clockContainer.setAlignment(Pos.CENTER);
+        clockContainer.setPadding(new Insets(5));
+        clockContainer.setStyle("-fx-background-color: #E6E6FA; "    // light purple background
+                + "-fx-background-radius: 5; "                    // rounded corners
+                + "-fx-border-color: #D8BFD8; "                   // light border for effect
+                + "-fx-border-width: 1px; "
+                + "-fx-border-radius: 5;");
+        clockContainer.getChildren().add(clockLabel);
+
+        VBox leftVBox = new VBox(10); // spacing between name and clock
+        leftVBox.setAlignment(Pos.CENTER_LEFT);
+        leftVBox.getChildren().addAll(nameButton, clockContainer);
+        topBar.setLeft(leftVBox);
+
+        // CENTER: Welcome Label
         Label welcomeLabel = new Label("Welcome user_name");
         welcomeLabel.setFont(dyslexicFont);
         welcomeLabel.setAlignment(Pos.CENTER);
         topBar.setCenter(welcomeLabel);
 
-// Other necessary imports
+        // RIGHT: Dark Mode toggle, Help button, and Logout button
+        HBox rightControls = new HBox(10);
+        rightControls.setAlignment(Pos.CENTER_RIGHT);
 
-// Inside your PeerDashboardScene.build(...) method:
+        ToggleButton darkModeToggle = new ToggleButton("Dark Mode");
+        darkModeToggle.setFont(dyslexicFont);
+        darkModeToggle.setOnAction(e -> toggleDarkMode(dashboard, darkModeToggle.isSelected()));
+
+        Button helpButton = new Button("Help");
+        helpButton.setFont(dyslexicFont);
+        helpButton.setOnAction(e -> {
+            Alert helpAlert = new Alert(Alert.AlertType.INFORMATION);
+            helpAlert.setTitle("Help");
+            helpAlert.setHeaderText("Peer Dashboard Help");
+            helpAlert.setContentText("Instructions:\n"
+                    + "- Use the square and circular buttons to navigate functionalities.\n"
+                    + "- Use the File Manager to add files, filter, sort, or clear the file list.\n"
+                    + "- Toggle Dark Mode for a different visual style.\n"
+                    + "- Drag and drop file buttons to reorder them.\n"
+                    + "- Right-click a file button for options to rename or remove it.");
+            helpAlert.showAndWait();
+        });
+
         Button logoutButton = new Button("Logout");
         logoutButton.setFont(dyslexicFont);
         logoutButton.setStyle("-fx-background-color: lavender; -fx-text-fill: #333333; -fx-font-size: 14px;");
-        topBar.setRight(logoutButton);
-
-// Set up the logout button action:
         logoutButton.setOnAction(e -> {
-            // Clear session data.
             SessionManager.clearSession();
-
-            // Display an information alert indicating the user has been logged out.
-            Alert alert = new Alert(AlertType.INFORMATION);
+            Alert alert = new Alert(Alert.AlertType.INFORMATION);
             alert.setTitle("Logout");
             alert.setHeaderText(null);
             alert.setContentText("You have been logged out");
-            alert.showAndWait();  // Wait until the user dismisses the alert.
-
-            // After the user acknowledges the alert, reset the UI to the login scene.
+            alert.showAndWait();
             nav.pushCurrentRoot();
             nav.setRoot(LoginScene.build(nav, dyslexicFont, "Peer"));
         });
 
-
-
-        // Place the top bar into the dashboard.
+        rightControls.getChildren().addAll(darkModeToggle, helpButton, logoutButton);
+        topBar.setRight(rightControls);
         dashboard.setTop(topBar);
 
-        // Build the center content that contains various feature buttons.
+        // --- Center Content: Square & Circular Buttons ---
         VBox centerContent = new VBox(30);
         centerContent.setAlignment(Pos.CENTER);
 
+        // Grid of Square Buttons (Peer-specific functionalities)
         GridPane grid6 = new GridPane();
         grid6.setHgap(20);
         grid6.setVgap(20);
         grid6.setAlignment(Pos.CENTER);
-
         String squareButtonStyle = "-fx-background-color: lightblue; -fx-text-fill: #333333; " +
                 "-fx-font-size: 14px; -fx-border-color: #333333; -fx-border-width: 1px;";
-
         Button btn1 = new Button("Sign Language Practice");
         Button btn2 = new Button("Play online Games");
         Button btn3 = new Button("Group Project Collaboration");
         Button btn4 = new Button("Career Guide");
         Button btn5 = new Button("Homework Help");
-        Button btn6 = new Button("PLay Instrument");
-        btn1.setPrefSize(150, 150);
-        btn2.setPrefSize(150, 150);
-        btn3.setPrefSize(150, 150);
-        btn4.setPrefSize(150, 150);
-        btn5.setPrefSize(150, 150);
-        btn6.setPrefSize(150, 150);
+        Button btn6 = new Button("Play Instrument");
         Button[] squareButtons = {btn1, btn2, btn3, btn4, btn5, btn6};
         for (Button btn : squareButtons) {
             btn.setStyle(squareButtonStyle);
             btn.setFont(dyslexicFont);
+            btn.setPrefSize(150, 150);
+            btn.setWrapText(true);
+            btn.setAlignment(Pos.CENTER);
+            addHoverEffect(btn, squareButtonStyle);
         }
         grid6.add(btn1, 0, 0);
         grid6.add(btn2, 1, 0);
@@ -106,6 +167,7 @@ public class PeerDashboardScene {
         grid6.add(btn5, 1, 1);
         grid6.add(btn6, 2, 1);
 
+        // HBox of Circular Buttons (Peer-specific functionalities)
         HBox circleButtons = new HBox(20);
         circleButtons.setAlignment(Pos.CENTER);
         String circularButtonStyle = "-fx-background-color: lightpink; -fx-text-fill: #333333; " +
@@ -114,23 +176,322 @@ public class PeerDashboardScene {
         Button circBtn1 = new Button("Hand Writing practice");
         Button circBtn2 = new Button("Read Story Book");
         Button circBtn3 = new Button("Study Buddy");
-        circBtn1.setPrefSize(120, 120);
-        circBtn2.setPrefSize(120, 120);
-        circBtn3.setPrefSize(120, 120);
         Button[] circularButtonsArr = {circBtn1, circBtn2, circBtn3};
         for (Button btn : circularButtonsArr) {
             btn.setStyle(circularButtonStyle);
             btn.setFont(dyslexicFont);
+            btn.setPrefSize(120, 120);
+            btn.setWrapText(true);
+            btn.setAlignment(Pos.CENTER);
+            addHoverEffect(btn, circularButtonStyle);
         }
         circleButtons.getChildren().addAll(circBtn1, circBtn2, circBtn3);
 
         centerContent.getChildren().addAll(grid6, circleButtons);
         dashboard.setCenter(centerContent);
 
-        // Optionally, add additional visual effects and navigation buttons.
+        // Wrap with particle effect & add the back button (stays at TOP_LEFT)
         StackPane root = UIHelper.addParticleEffect(dashboard);
-        root.getChildren().add(UIHelper.createBackButton(nav));
+        Node backButton = UIHelper.createBackButton(nav);
+        StackPane.setAlignment(backButton, Pos.TOP_LEFT);
+        StackPane.setMargin(backButton, new Insets(10, 0, 0, 10));
+        root.getChildren().add(backButton);
+
+        // ----- File Manager Panel Setup -----
+        VBox fileManagerPanel = new VBox(10);
+        fileManagerPanel.setPadding(new Insets(10));
+        fileManagerPanel.setPrefWidth(400);
+        fileManagerPanel.prefHeightProperty().bind(root.heightProperty().multiply(0.1));
+        fileManagerPanel.setStyle("-fx-background-color: rgba(255,255,255,0.7); -fx-border-color: #333333;");
+
+        final boolean[] panelVisible = {false};
+        fileManagerPanel.heightProperty().addListener((obs, oldH, newH) -> {
+            if (!panelVisible[0]) {
+                fileManagerPanel.setTranslateY(newH.doubleValue());
+            }
+        });
+
+        Label fmTitle = new Label("Your Files");
+        fmTitle.setFont(dyslexicFont);
+        fileManagerPanel.getChildren().add(fmTitle);
+
+        TextField searchField = new TextField();
+        searchField.setPromptText("Search files...");
+        searchField.setFont(dyslexicFont);
+        fileManagerPanel.getChildren().add(searchField);
+
+        HBox fileManagerButtons = new HBox(10);
+        Button addFilesButton = new Button("ADD FILES");
+        addFilesButton.setFont(dyslexicFont);
+        addFilesButton.setStyle("-fx-background-color: lightgreen; -fx-text-fill: #333333;");
+        Button clearFilesButton = new Button("Clear Files");
+        clearFilesButton.setFont(dyslexicFont);
+        clearFilesButton.setStyle("-fx-background-color: tomato; -fx-text-fill: white;");
+        fileManagerButtons.getChildren().addAll(addFilesButton, clearFilesButton);
+        fileManagerPanel.getChildren().add(fileManagerButtons);
+
+        ComboBox<String> sortComboBox = new ComboBox<>();
+        sortComboBox.getItems().addAll("Sort by: Name Ascending", "Sort by: Name Descending");
+        sortComboBox.setPromptText("Sort Files");
+        fileManagerPanel.getChildren().add(sortComboBox);
+
+        final VBox pdfBox = new VBox(5);
+        Label pdfLabel = new Label("PDF Files");
+        pdfLabel.setFont(dyslexicFont);
+        pdfBox.getChildren().add(pdfLabel);
+
+        final VBox docBox = new VBox(5);
+        Label docLabel = new Label("Doc Files");
+        docLabel.setFont(dyslexicFont);
+        docBox.getChildren().add(docLabel);
+
+        final VBox imageBox = new VBox(5);
+        Label imageLabel = new Label("Image Files");
+        imageLabel.setFont(dyslexicFont);
+        imageBox.getChildren().add(imageLabel);
+
+        final VBox videoBox = new VBox(5);
+        Label videoLabel = new Label("Video Files");
+        videoLabel.setFont(dyslexicFont);
+        videoBox.getChildren().add(videoLabel);
+
+        VBox fileListContainer = new VBox(10);
+        fileListContainer.getChildren().addAll(pdfBox, docBox, imageBox, videoBox);
+        ScrollPane scrollPane = new ScrollPane(fileListContainer);
+        scrollPane.setFitToWidth(true);
+        scrollPane.setPrefHeight(500);
+        fileManagerPanel.getChildren().add(scrollPane);
+
+        searchField.textProperty().addListener((obs, oldVal, newVal) -> {
+            filterFileButtons(pdfBox, newVal);
+            filterFileButtons(docBox, newVal);
+            filterFileButtons(imageBox, newVal);
+            filterFileButtons(videoBox, newVal);
+        });
+
+        addFilesButton.setOnAction(e -> {
+            FileChooser fileChooser = new FileChooser();
+            fileChooser.setTitle("Select File(s)");
+            FileChooser.ExtensionFilter docFilter = new FileChooser.ExtensionFilter("Documents", "*.pdf", "*.doc", "*.docx");
+            FileChooser.ExtensionFilter imageFilter = new FileChooser.ExtensionFilter("Images", "*.jpg", "*.jpeg", "*.png");
+            FileChooser.ExtensionFilter videoFilter = new FileChooser.ExtensionFilter("Videos", "*.mp4");
+            fileChooser.getExtensionFilters().addAll(docFilter, imageFilter, videoFilter);
+            List<File> selectedFiles = fileChooser.showOpenMultipleDialog(root.getScene().getWindow());
+            if (selectedFiles != null) {
+                for (File file : selectedFiles) {
+                    createFileButton(file, dyslexicFont, pdfBox, docBox, imageBox, videoBox);
+                }
+                updateUserFilesPersistence();
+            }
+        });
+
+        clearFilesButton.setOnAction(e -> {
+            clearFileButtons(pdfBox);
+            clearFileButtons(docBox);
+            clearFileButtons(imageBox);
+            clearFileButtons(videoBox);
+            updateUserFilesPersistence();
+        });
+
+        sortComboBox.valueProperty().addListener((obs, oldVal, newVal) -> {
+            if (newVal != null) {
+                boolean ascending = newVal.contains("Ascending");
+                sortFileButtons(pdfBox, ascending);
+                sortFileButtons(docBox, ascending);
+                sortFileButtons(imageBox, ascending);
+                sortFileButtons(videoBox, ascending);
+            }
+        });
+
+        Button fileManagerToggleButton = new Button("Files");
+        fileManagerToggleButton.setFont(dyslexicFont);
+        fileManagerToggleButton.setStyle("-fx-background-color: lightcoral; -fx-text-fill: #333333; -fx-background-radius: 50%;");
+        fileManagerToggleButton.setPrefSize(60, 60);
+        StackPane.setAlignment(fileManagerToggleButton, Pos.BOTTOM_LEFT);
+        StackPane.setMargin(fileManagerToggleButton, new Insets(10));
+
+        fileManagerToggleButton.setOnAction(e -> {
+            TranslateTransition transition = new TranslateTransition(Duration.millis(300), fileManagerPanel);
+            double targetY;
+            if (!panelVisible[0]) {
+                targetY = 0;
+                panelVisible[0] = true;
+            } else {
+                targetY = fileManagerPanel.getHeight();
+                panelVisible[0] = false;
+            }
+            transition.setToY(targetY);
+            transition.play();
+        });
+
+        StackPane.setAlignment(fileManagerPanel, Pos.BOTTOM_LEFT);
+        StackPane.setMargin(fileManagerPanel, new Insets(80, 0, 10, 10));
+        root.getChildren().addAll(fileManagerPanel, fileManagerToggleButton);
 
         return root;
+    }
+
+    // -------------------- Helper Methods --------------------
+
+    private static void addHoverEffect(Button btn, String originalStyle) {
+        btn.setOnMouseEntered(e -> btn.setStyle(originalStyle + " -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.5), 10, 0, 0, 0);"));
+        btn.setOnMouseExited(e -> btn.setStyle(originalStyle));
+    }
+
+    private static void createFileButton(File file, Font font, VBox pdfBox, VBox docBox, VBox imageBox, VBox videoBox) {
+        String fileName = file.getName();
+        Button fileButton = new Button(fileName);
+        fileButton.setFont(font);
+        fileButton.setStyle("-fx-background-color: white; -fx-text-fill: #333333;");
+        fileButton.setPrefWidth(120);
+        fileButton.setWrapText(true);
+
+        ContextMenu contextMenu = new ContextMenu();
+        MenuItem renameItem = new MenuItem("Rename");
+        renameItem.setOnAction(event -> {
+            TextInputDialog dialog = new TextInputDialog(fileButton.getText());
+            dialog.setTitle("Rename File");
+            dialog.setHeaderText(null);
+            dialog.setContentText("Enter new name:");
+            Optional<String> result = dialog.showAndWait();
+            result.ifPresent(newName -> fileButton.setText(newName));
+        });
+        MenuItem removeItem = new MenuItem("Remove");
+        removeItem.setOnAction(event -> {
+            ((VBox) fileButton.getParent()).getChildren().remove(fileButton);
+            updateUserFilesPersistence();
+        });
+        contextMenu.getItems().addAll(renameItem, removeItem);
+        fileButton.setOnContextMenuRequested(event ->
+                contextMenu.show(fileButton, event.getScreenX(), event.getScreenY())
+        );
+
+        fileButton.setOnDragDetected(event -> {
+            draggedButton = fileButton;
+            Dragboard db = fileButton.startDragAndDrop(TransferMode.MOVE);
+            db.setDragView(fileButton.snapshot(null, null));
+            event.consume();
+        });
+        fileButton.setOnDragOver(event -> {
+            if (draggedButton != null && draggedButton != fileButton) {
+                event.acceptTransferModes(TransferMode.MOVE);
+            }
+            event.consume();
+        });
+        fileButton.setOnDragDropped(event -> {
+            if (draggedButton != null) {
+                VBox parent = (VBox) fileButton.getParent();
+                int index = parent.getChildren().indexOf(fileButton);
+                parent.getChildren().remove(draggedButton);
+                parent.getChildren().add(index, draggedButton);
+                event.setDropCompleted(true);
+                draggedButton = null;
+                updateUserFilesPersistence();
+            } else {
+                event.setDropCompleted(false);
+            }
+            event.consume();
+        });
+
+        fileButton.setOnAction(e -> {
+            try {
+                Desktop.getDesktop().open(file);
+            } catch (IOException ex) {
+                ex.printStackTrace();
+                Alert alert = new Alert(Alert.AlertType.ERROR, "Could not open file: " + ex.getMessage());
+                alert.showAndWait();
+            }
+        });
+
+        String lowerName = fileName.toLowerCase();
+        if (lowerName.endsWith(".pdf")) {
+            pdfBox.getChildren().add(fileButton);
+        } else if (lowerName.endsWith(".doc") || lowerName.endsWith(".docx")) {
+            docBox.getChildren().add(fileButton);
+        } else if (lowerName.endsWith(".jpg") || lowerName.endsWith(".jpeg") || lowerName.endsWith(".png")) {
+            imageBox.getChildren().add(fileButton);
+        } else if (lowerName.endsWith(".mp4")) {
+            videoBox.getChildren().add(fileButton);
+        }
+    }
+
+    private static void clearFileButtons(VBox container) {
+        if (container.getChildren().size() > 1) {
+            container.getChildren().remove(1, container.getChildren().size());
+        }
+    }
+
+    private static void filterFileButtons(VBox container, String query) {
+        String lowerQuery = query.toLowerCase();
+        for (int i = 1; i < container.getChildren().size(); i++) {
+            if (container.getChildren().get(i) instanceof Button) {
+                Button btn = (Button) container.getChildren().get(i);
+                btn.setVisible(btn.getText().toLowerCase().contains(lowerQuery));
+            }
+        }
+    }
+
+    private static void sortFileButtons(VBox container, boolean ascending) {
+        if (container.getChildren().size() <= 1) return;
+        List<Button> buttons = new ArrayList<>();
+        for (int i = 1; i < container.getChildren().size(); i++) {
+            if (container.getChildren().get(i) instanceof Button) {
+                buttons.add((Button) container.getChildren().get(i));
+            }
+        }
+        List<Button> sortedButtons = mergeSortButtons(buttons, ascending);
+        clearFileButtons(container);
+        container.getChildren().addAll(sortedButtons);
+    }
+
+    private static List<Button> mergeSortButtons(List<Button> buttons, boolean ascending) {
+        if (buttons.size() <= 1) {
+            return buttons;
+        }
+        int mid = buttons.size() / 2;
+        List<Button> left = mergeSortButtons(new ArrayList<>(buttons.subList(0, mid)), ascending);
+        List<Button> right = mergeSortButtons(new ArrayList<>(buttons.subList(mid, buttons.size())), ascending);
+        return merge(left, right, ascending);
+    }
+
+    private static List<Button> merge(List<Button> left, List<Button> right, boolean ascending) {
+        List<Button> merged = new ArrayList<>();
+        int i = 0, j = 0;
+        while (i < left.size() && j < right.size()) {
+            int cmp = left.get(i).getText().compareTo(right.get(j).getText());
+            if (ascending) {
+                if (cmp <= 0) {
+                    merged.add(left.get(i++));
+                } else {
+                    merged.add(right.get(j++));
+                }
+            } else {
+                if (cmp >= 0) {
+                    merged.add(left.get(i++));
+                } else {
+                    merged.add(right.get(j++));
+                }
+            }
+        }
+        while (i < left.size()) {
+            merged.add(left.get(i++));
+        }
+        while (j < right.size()) {
+            merged.add(right.get(j++));
+        }
+        return merged;
+    }
+
+    private static void updateUserFilesPersistence() {
+        System.out.println("User file information updated (stub).");
+    }
+
+    private static void toggleDarkMode(Parent root, boolean dark) {
+        darkMode = dark;
+        if (dark) {
+            root.setStyle("-fx-background-color: #2b2b2b; -fx-text-fill: white;");
+        } else {
+            root.setStyle("");
+        }
     }
 }
