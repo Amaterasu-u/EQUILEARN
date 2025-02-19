@@ -6,7 +6,7 @@ import com.mongodb.client.model.Updates;
 import org.bson.Document;
 
 public class AuthenticationService {
-    private static final String DATABASE_NAME = "your_database_name";
+    private static final String DATABASE_NAME = "EquiLearnDB";
 
     public static boolean authenticateUser(String collectionName, String username, String password) {
         MongoCollection<Document> collection = DatabaseConnection.getCollection(DATABASE_NAME, collectionName);
