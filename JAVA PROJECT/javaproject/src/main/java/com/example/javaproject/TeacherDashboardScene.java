@@ -21,7 +21,6 @@ import java.io.File;
 import java.io.IOException;
 import java.time.LocalTime;
 import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 
@@ -53,11 +52,25 @@ public class TeacherDashboardScene {
         }));
         clockTimeline.setCycleCount(Animation.INDEFINITE);
         clockTimeline.play();
+
         HBox leftBox = new HBox();
         leftBox.setPrefWidth(150); // Fixed width to prevent resizing
         leftBox.setAlignment(Pos.CENTER_LEFT);
         leftBox.setPadding(new Insets(0, 0, 0, 80)); // Left padding so clock doesn't overlap back button
-        leftBox.getChildren().add(clockLabel);
+
+        // Create a container for the clock with a light purple background
+        HBox clockContainer = new HBox();
+        clockContainer.setAlignment(Pos.CENTER);
+        clockContainer.setPadding(new Insets(5));
+        clockContainer.setStyle("-fx-background-color: #E6E6FA; "  // light purple background
+                + "-fx-background-radius: 5; "                   // rounded corners
+                + "-fx-border-color: #D8BFD8; "                  // light border for effect
+                + "-fx-border-width: 1px; "
+                + "-fx-border-radius: 5;");
+        clockContainer.getChildren().add(clockLabel);
+
+        // Add the styled clock container to the left box
+        leftBox.getChildren().add(clockContainer);
         topBar.setLeft(leftBox);
 
         // Center - Welcome Message (remains centered)
@@ -117,7 +130,12 @@ public class TeacherDashboardScene {
         grid6.setAlignment(Pos.CENTER);
         String squareButtonStyle = "-fx-background-color: lightblue; -fx-text-fill: #333333; " +
                 "-fx-font-size: 14px; -fx-border-color: #333333; -fx-border-width: 1px;";
+        // "Create Announcements" button now navigates to AnnouncementScene
         Button btn1 = new Button("Create Announcements");
+        btn1.setOnAction(e -> {
+            nav.pushCurrentRoot();
+            nav.setRoot(AnnouncementScene.build(nav, dyslexicFont));
+        });
         Button btn2 = new Button("Join Discussions");
         Button btn3 = new Button("Grade Assignments");
         Button btn4 = new Button("Upcoming Events");
@@ -146,8 +164,12 @@ public class TeacherDashboardScene {
                 "-fx-font-size: 14px; -fx-border-color: #333333; -fx-border-width: 1px; " +
                 "-fx-background-radius: 50%; -fx-border-radius: 50%;";
         Button circBtn1 = new Button("Individualized Education Plans (IEPs)");
-        Button circBtn2 = new Button("Extended Time for Assignments/Tests");
-        Button circBtn3 = new Button("Scheduled Check-ins");
+        Button circBtn2 = new Button("Extend Deadlines");
+        Button circBtn3 = new Button("Create Schedules");
+        circBtn3.setOnAction(e -> {
+            nav.pushCurrentRoot();
+            nav.setRoot(ScheduleScene.build(nav, dyslexicFont));
+        });
 
         Button[] circularButtonsArr = {circBtn1, circBtn2, circBtn3};
         for (Button btn : circularButtonsArr) {
@@ -458,7 +480,6 @@ public class TeacherDashboardScene {
         }
         return merged;
     }
-
 
     private static void updateUserFilesPersistence() {
         System.out.println("User file information updated (stub).");

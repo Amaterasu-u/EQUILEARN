@@ -10,11 +10,11 @@ module com.example.javaproject {
     requires org.kordamp.bootstrapfx.core;
     requires eu.hansolo.tilesfx;
     requires com.almasb.fxgl.all;
-    requires java.desktop;
     requires org.mongodb.driver.sync.client;
     requires org.mongodb.bson;
     requires org.mongodb.driver.core;
     requires java.mail;
+    requires javafx.swing;
 
     opens com.example.javaproject to javafx.fxml;
     exports com.example.javaproject;

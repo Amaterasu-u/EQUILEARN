@@ -24,7 +24,7 @@ import java.io.IOException;
 import java.util.Stack;
 
 public class WhiteboardScene {
-
+clear
     private static final int CANVAS_WIDTH = 800;
     private static final int CANVAS_HEIGHT = 600;
 
