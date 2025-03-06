@@ -4,43 +4,169 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="2bf47309-fe09-4e60-a936-9f24e2ef561f" name="Changes" comment="" />
+    <list default="true" id="d9427107-6b1d-4cca-a66b-646d3044066c" name="Changes" comment="">
+      <change beforePath="$PROJECT_DIR$/../.idea/.gitignore" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../.idea/JAVA PROJECT.iml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../.idea/JAVA-PROJECT.iml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../.idea/compiler.xml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../.idea/encodings.xml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../.idea/jarRepositories.xml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../.idea/misc.xml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../.idea/modules.xml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../.idea/vcs.xml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../JAVA PROJECT/demo/mvnw" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../JAVA PROJECT/demo/mvnw.cmd" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../JAVA PROJECT/demo/pom.xml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../JAVA PROJECT/demo/src/main/java/com/example/demo/HelloApplication.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../JAVA PROJECT/demo/src/main/java/com/example/demo/HelloController.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../JAVA PROJECT/demo/src/main/java/module-info.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../JAVA PROJECT/demo/src/main/resources/com/example/demo/hello-view.fxml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../JAVA PROJECT/javaproject/mvnw" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../JAVA PROJECT/javaproject/mvnw.cmd" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../JAVA PROJECT/javaproject/pom.xml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../JAVA PROJECT/javaproject/src/main/java/com/example/javaproject/AnnouncementPersistence.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../JAVA PROJECT/javaproject/src/main/java/com/example/javaproject/AnnouncementScene.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../JAVA PROJECT/javaproject/src/main/java/com/example/javaproject/AuthenticationService.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../JAVA PROJECT/javaproject/src/main/java/com/example/javaproject/DatabaseConnection.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../JAVA PROJECT/javaproject/src/main/java/com/example/javaproject/DyslexicLoginScene.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../JAVA PROJECT/javaproject/src/main/java/com/example/javaproject/DyslexicstudentSignUp.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../JAVA PROJECT/javaproject/src/main/java/com/example/javaproject/EmailSender.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../JAVA PROJECT/javaproject/src/main/java/com/example/javaproject/FontUtil.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../JAVA PROJECT/javaproject/src/main/java/com/example/javaproject/HandWritingHelpScene.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../JAVA PROJECT/javaproject/src/main/java/com/example/javaproject/HelloController.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../JAVA PROJECT/javaproject/src/main/java/com/example/javaproject/LoginScene.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../JAVA PROJECT/javaproject/src/main/java/com/example/javaproject/OTPService.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../JAVA PROJECT/javaproject/src/main/java/com/example/javaproject/PasswordResetScene.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../JAVA PROJECT/javaproject/src/main/java/com/example/javaproject/PeerDashboardScene.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../JAVA PROJECT/javaproject/src/main/java/com/example/javaproject/PeerSignUpScene.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../JAVA PROJECT/javaproject/src/main/java/com/example/javaproject/ProjectInfoScene.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../JAVA PROJECT/javaproject/src/main/java/com/example/javaproject/RoleSelectionScene.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../JAVA PROJECT/javaproject/src/main/java/com/example/javaproject/SceneNavigator.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../JAVA PROJECT/javaproject/src/main/java/com/example/javaproject/ScheduleScene.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../JAVA PROJECT/javaproject/src/main/java/com/example/javaproject/SessionManager.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../JAVA PROJECT/javaproject/src/main/java/com/example/javaproject/SpeechToTextScene.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../JAVA PROJECT/javaproject/src/main/java/com/example/javaproject/StudentLoginOptionsScene.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../JAVA PROJECT/javaproject/src/main/java/com/example/javaproject/StudentSignUpScene.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../JAVA PROJECT/javaproject/src/main/java/com/example/javaproject/TeacherDashboard.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../JAVA PROJECT/javaproject/src/main/java/com/example/javaproject/TeacherDashboardScene.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../JAVA PROJECT/javaproject/src/main/java/com/example/javaproject/TeacherSignUpScene.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../JAVA PROJECT/javaproject/src/main/java/com/example/javaproject/UIHelper.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../JAVA PROJECT/javaproject/src/main/java/com/example/javaproject/WhiteboardScene.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../JAVA PROJECT/javaproject/src/main/java/com/example/javaproject/hello-view.fxml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../JAVA PROJECT/javaproject/src/main/java/com/example/javaproject/myProject.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../JAVA PROJECT/javaproject/src/main/java/com/example/javaproject/regularstudentSignUp.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../JAVA PROJECT/javaproject/src/main/java/module-info.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../JAVA PROJECT/javaproject/src/main/resources/FuzzyBubbles-Bold.ttf" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../JAVA PROJECT/javaproject/src/main/resources/LexendDeca-VariableFont_wght.ttf" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../JAVA PROJECT/javaproject/src/main/resources/com/example/javaproject/hello-view.fxml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../JAVA PROJECT/javaproject/src/main/resources/fonts/FuzzyBubbles-Bold.ttf" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../JAVA PROJECT/javaproject/src/main/resources/fonts/LexendDeca-VariableFont_wght.ttf" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../JAVA PROJECT/javaproject/src/main/resources/icon.png" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../JAVA PROJECT/javaproject/src/main/resources/images/bg.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../JAVA PROJECT/javaproject/src/main/resources/images/bg1.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../JAVA PROJECT/javaproject/src/main/resources/images/bg2.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../JAVA PROJECT/javaproject/src/main/resources/images/bg3.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../JAVA PROJECT/javaproject/src/main/resources/images/bg5.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../JAVA PROJECT/javaproject/src/main/resources/images/bg6.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../JAVA PROJECT/javaproject/src/main/resources/images/bg7.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../JAVA PROJECT/javaproject/src/main/resources/images/particle.png" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../JAVA PROJECT/javaproject/target/classes/FuzzyBubbles-Bold.ttf" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../JAVA PROJECT/javaproject/target/classes/LexendDeca-VariableFont_wght.ttf" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../JAVA PROJECT/javaproject/target/classes/com/example/javaproject/AnnouncementPersistence.class" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../JAVA PROJECT/javaproject/target/classes/com/example/javaproject/AnnouncementScene.class" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../JAVA PROJECT/javaproject/target/classes/com/example/javaproject/AuthenticationService.class" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../JAVA PROJECT/javaproject/target/classes/com/example/javaproject/DatabaseConnection.class" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../JAVA PROJECT/javaproject/target/classes/com/example/javaproject/DyslexicLoginScene.class" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../JAVA PROJECT/javaproject/target/classes/com/example/javaproject/DyslexicstudentSignUp.class" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../JAVA PROJECT/javaproject/target/classes/com/example/javaproject/EmailSender$1.class" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../JAVA PROJECT/javaproject/target/classes/com/example/javaproject/EmailSender.class" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../JAVA PROJECT/javaproject/target/classes/com/example/javaproject/FontUtil.class" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../JAVA PROJECT/javaproject/target/classes/com/example/javaproject/HandWritingHelpScene.class" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../JAVA PROJECT/javaproject/target/classes/com/example/javaproject/HelloApplication.class" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../JAVA PROJECT/javaproject/target/classes/com/example/javaproject/HelloController.class" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../JAVA PROJECT/javaproject/target/classes/com/example/javaproject/LoginScene.class" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../JAVA PROJECT/javaproject/target/classes/com/example/javaproject/OTPService.class" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../JAVA PROJECT/javaproject/target/classes/com/example/javaproject/PasswordResetScene.class" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../JAVA PROJECT/javaproject/target/classes/com/example/javaproject/PeerDashboardScene.class" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../JAVA PROJECT/javaproject/target/classes/com/example/javaproject/PeerSignUpScene.class" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../JAVA PROJECT/javaproject/target/classes/com/example/javaproject/ProjectInfoScene.class" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../JAVA PROJECT/javaproject/target/classes/com/example/javaproject/RoleSelectionScene.class" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../JAVA PROJECT/javaproject/target/classes/com/example/javaproject/SceneNavigator.class" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../JAVA PROJECT/javaproject/target/classes/com/example/javaproject/ScheduleScene.class" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../JAVA PROJECT/javaproject/target/classes/com/example/javaproject/SessionManager.class" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../JAVA PROJECT/javaproject/target/classes/com/example/javaproject/SpeechToTextScene.class" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../JAVA PROJECT/javaproject/target/classes/com/example/javaproject/StudentLoginOptionsScene.class" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../JAVA PROJECT/javaproject/target/classes/com/example/javaproject/StudentSignUpScene.class" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../JAVA PROJECT/javaproject/target/classes/com/example/javaproject/TeacherDashboard.class" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../JAVA PROJECT/javaproject/target/classes/com/example/javaproject/TeacherDashboardScene.class" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../JAVA PROJECT/javaproject/target/classes/com/example/javaproject/TeacherSignUpScene.class" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../JAVA PROJECT/javaproject/target/classes/com/example/javaproject/UIHelper.class" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../JAVA PROJECT/javaproject/target/classes/com/example/javaproject/WhiteboardScene.class" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../JAVA PROJECT/javaproject/target/classes/com/example/javaproject/hello-view.fxml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../JAVA PROJECT/javaproject/target/classes/com/example/javaproject/myProject.class" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../JAVA PROJECT/javaproject/target/classes/com/example/javaproject/regularstudentSignUp.class" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../JAVA PROJECT/javaproject/target/classes/fonts/FuzzyBubbles-Bold.ttf" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../JAVA PROJECT/javaproject/target/classes/fonts/LexendDeca-VariableFont_wght.ttf" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../JAVA PROJECT/javaproject/target/classes/icon.png" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../JAVA PROJECT/javaproject/target/classes/images/bg.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../JAVA PROJECT/javaproject/target/classes/images/bg1.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../JAVA PROJECT/javaproject/target/classes/images/bg2.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../JAVA PROJECT/javaproject/target/classes/images/bg3.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../JAVA PROJECT/javaproject/target/classes/images/bg5.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../JAVA PROJECT/javaproject/target/classes/images/bg6.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../JAVA PROJECT/javaproject/target/classes/images/bg7.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../JAVA PROJECT/javaproject/target/classes/images/particle.png" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../JAVA PROJECT/javaproject/target/classes/module-info.class" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../JAVA-PROJECT" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/misc.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/misc.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" />
+    </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
     <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
     <option name="LAST_RESOLUTION" value="IGNORE" />
   </component>
+  <component name="Git.Settings">
+    <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$/.." />
+  </component>
+  <component name="GitHubPullRequestSearchHistory"><![CDATA[{
+  "lastFilter": {
+    "state": "OPEN",
+    "assignee": "ladybird0303"
+  }
+}]]></component>
+  <component name="GithubPullRequestsUISettings"><![CDATA[{
+  "selectedUrlAndAccountId": {
+    "url": "https://github.com/Amaterasu-u/JAVA-PROJECT.git",
+    "accountId": "5406fbb4-2db3-4159-a029-2e48efa95df7"
+  }
+}]]></component>
   <component name="MavenImportPreferences">
     <option name="generalSettings">
       <MavenGeneralSettings>
-        <option name="mavenHomeTypeForPersistence" value="WRAPPER" />
+        <option name="localRepository" value="C:\Users\hp\.m2\repository" />
+        <option name="userSettingsFile" value="C:\Users\hp\.m2\settings.xml" />
       </MavenGeneralSettings>
     </option>
   </component>
-  <component name="ProjectColorInfo">{
-  &quot;associatedIndex&quot;: 1
-}</component>
-  <component name="ProjectId" id="2rwGQl7RfAeUgid6lEBKoit8PC9" />
+  <component name="ProjectColorInfo"><![CDATA[{
+  "customColor": "",
+  "associatedIndex": 1
+}]]></component>
+  <component name="ProjectId" id="2tOa0FizvY2kezm9QnqrzuvT7ng" />
   <component name="ProjectViewState">
     <option name="hideEmptyMiddlePackages" value="true" />
     <option name="showLibraryContents" value="true" />
   </component>
   <component name="PropertiesComponent"><![CDATA[{
   "keyToString": {
-    "Application.HelloApplication.executor": "Run",
-    "Application.myProject.executor": "Run",
     "RunOnceActivity.ShowReadmeOnStart": "true",
+    "RunOnceActivity.git.unshallow": "true",
+    "git-widget-placeholder": "main",
     "kotlin-language-version-configured": "true",
-    "last_opened_file_path": "C:/JavaFX/openjfx-23.0.1_windows-x64_bin-sdk/javafx-sdk-23.0.1/lib",
-    "node.js.detected.package.eslint": "true",
-    "node.js.detected.package.tslint": "true",
-    "node.js.selected.package.eslint": "(autodetect)",
-    "node.js.selected.package.tslint": "(autodetect)",
+    "last_opened_file_path": "C:/JAVA PROJECT/javaproject/pom.xml",
     "nodejs_package_manager_path": "npm",
-    "project.structure.last.edited": "Global Libraries",
-    "project.structure.proportion": "0.15",
-    "project.structure.side.proportion": "0.2",
-    "settings.editor.selected.configurable": "vcs.Git",
+    "settings.editor.selected.configurable": "MavenSettings",
     "vue.rearranger.settings.migration": "true"
   }
 }]]></component>
@@ -55,13 +181,12 @@
   <component name="SpellCheckerSettings" RuntimeDictionaries="0" Folders="0" CustomDictionaries="0" DefaultDictionary="application-level" UseSingleDictionary="true" transferred="true" />
   <component name="TaskManager">
     <task active="true" id="Default" summary="Default task">
-      <changelist id="2bf47309-fe09-4e60-a936-9f24e2ef561f" name="Changes" comment="" />
-      <created>1737462712138</created>
+      <changelist id="d9427107-6b1d-4cca-a66b-646d3044066c" name="Changes" comment="" />
+      <created>1740225350061</created>
       <option name="number" value="Default" />
       <option name="presentableId" value="Default" />
-      <updated>1737462712138</updated>
-      <workItem from="1737462713254" duration="2342000" />
-      <workItem from="1739172859294" duration="2312000" />
+      <updated>1740225350061</updated>
+      <workItem from="1740225351217" duration="297000" />
     </task>
     <servers />
   </component>
