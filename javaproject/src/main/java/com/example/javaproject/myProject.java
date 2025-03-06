@@ -17,7 +17,7 @@ public class myProject extends Application {
     @Override
     public void start(Stage primaryStage) {
         // Updated resource path for the icon
-        Image icon = new Image(Objects.requireNonNull(getClass().getResourceAsStream("/images/icon.png")));
+        Image icon = new Image(Objects.requireNonNull(getClass().getResourceAsStream("/icon.png")));
         primaryStage.getIcons().add(icon);
 
         Font dyslexicFont = Font.loadFont(getClass().getResourceAsStream("/fonts/FuzzyBubbles-Bold.ttf"), 14);
