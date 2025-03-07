@@ -134,6 +134,10 @@ public class TeacherDashboardScene {
         Button btn3 = new Button("Grade Assignments");
         Button btn4 = new Button("Upcoming Events");
         Button btn5 = new Button("Issue Certificate");
+        btn5.setOnAction(e -> {
+            nav.pushCurrentRoot();
+            nav.setRoot(CertificateIssueScene.build(nav, dyslexicFont));
+        });
         Button btn6 = new Button("Review Feedback");
 
         Button[] squareButtons = {btn1, btn2, btn3, btn4, btn5, btn6};
