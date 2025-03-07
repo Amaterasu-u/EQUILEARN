@@ -28,7 +28,7 @@ public class IndividualizedEducationPlanScene {
             "1. The student regularly completes homework on time.",
             "2. The student actively participates in class discussions.",
             "3. The student demonstrates effective time management skills.",
-            "4. The student uses study aids effectively.",
+            "4. The student uses study gitaids effectively.",
             "5. The student seeks help when encountering difficult topics.",
             "6. The student organizes study materials efficiently.",
             "7. The student maintains focus during lessons.",
