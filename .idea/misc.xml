@@ -4,11 +4,10 @@
   <component name="MavenProjectsManager">
     <option name="originalFiles">
       <list>
-<<<<<<< HEAD
+        <option value="$PROJECT_DIR$/demo/pom.xml" />
         <option value="$PROJECT_DIR$/javaproject/pom.xml" />
-=======
+        <option value="$PROJECT_DIR$/JAVA PROJECT/demo/pom.xml" />
         <option value="$PROJECT_DIR$/JAVA PROJECT/javaproject/pom.xml" />
->>>>>>> cb98f4d0883f4aa8ead85fbbe35042864ebb1e9f
       </list>
     </option>
   </component>
