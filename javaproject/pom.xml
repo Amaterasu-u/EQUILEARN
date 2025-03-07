@@ -12,8 +12,17 @@
   <properties>
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
 <junit.version>5.10.2</junit.version>  </properties>
+  <repositories>
+    <repository>
+      <id>azure-cognitiveservices</id>
+      <name>Azure Cognitive Services</name>
+      <url>https://azure-sdk-for-java.azureedge.net/public/</url>
+    </repository>
+  </repositories>
+
 
   <dependencies>
+
     <dependency>
       <groupId>org.openjfx</groupId>
       <artifactId>javafx-controls</artifactId>
@@ -34,6 +43,7 @@
         <artifactId>javafx-swing</artifactId>
         <version>17.0.6</version>
       </dependency>
+
 <dependency>
       <groupId>org.openjfx</groupId>
       <artifactId>javafx-media</artifactId>
@@ -62,7 +72,9 @@
           <artifactId>*</artifactId>
         </exclusion>
       </exclusions>
-    </dependency><dependency>
+
+    </dependency>
+   <dependency>
       <groupId>org.kordamp.ikonli</groupId>
       <artifactId>ikonli-javafx</artifactId>
       <version>12.3.1</version>
