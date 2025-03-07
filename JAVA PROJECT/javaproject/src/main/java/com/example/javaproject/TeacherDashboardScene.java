@@ -73,12 +73,6 @@ public class TeacherDashboardScene {
         leftBox.getChildren().add(clockContainer);
         topBar.setLeft(leftBox);
 
-        // Center - Welcome Message (remains centered)
-        Label welcomeLabel = new Label("Welcome user_name");
-        welcomeLabel.setFont(dyslexicFont);
-        welcomeLabel.setAlignment(Pos.CENTER);
-        topBar.setCenter(welcomeLabel);
-
         // Right Side Controls: Dark Mode, Help, Logout
         HBox rightControls = new HBox(10);
         rightControls.setAlignment(Pos.CENTER_RIGHT);
@@ -163,7 +157,12 @@ public class TeacherDashboardScene {
         String circularButtonStyle = "-fx-background-color: lightpink; -fx-text-fill: #333333; " +
                 "-fx-font-size: 14px; -fx-border-color: #333333; -fx-border-width: 1px; " +
                 "-fx-background-radius: 50%; -fx-border-radius: 50%;";
+        // Modified IEP button now navigates to the new Individualized Education Plan Wizard
         Button circBtn1 = new Button("Individualized Education Plans (IEPs)");
+        circBtn1.setOnAction(e -> {
+            nav.pushCurrentRoot();
+            nav.setRoot(IndividualizedEducationPlanScene.build(nav, dyslexicFont));
+        });
         Button circBtn2 = new Button("Extend Deadlines");
         Button circBtn3 = new Button("Create Schedules");
         circBtn3.setOnAction(e -> {
@@ -186,18 +185,18 @@ public class TeacherDashboardScene {
         dashboard.setCenter(centerContent);
 
         // Wrap with particle effect & add the back button (unchanged)
-        StackPane root = UIHelper.addParticleEffect(dashboard);
+        StackPane rootStack = UIHelper.addParticleEffect(dashboard);
         // Reposition back button explicitly so it stays at TOP_LEFT
         Node backButton = UIHelper.createBackButton(nav);
         StackPane.setAlignment(backButton, Pos.TOP_LEFT);
         StackPane.setMargin(backButton, new Insets(10, 0, 0, 10));
-        root.getChildren().add(backButton);
+        rootStack.getChildren().add(backButton);
 
-        // ----- File Manager Panel Setup -----
+        // ----- File Manager Panel Setup (unchanged) -----
         VBox fileManagerPanel = new VBox(10);
         fileManagerPanel.setPadding(new Insets(10));
         fileManagerPanel.setPrefWidth(400);
-        fileManagerPanel.prefHeightProperty().bind(root.heightProperty().multiply(0.1));
+        fileManagerPanel.prefHeightProperty().bind(rootStack.heightProperty().multiply(0.1));
         fileManagerPanel.setStyle("-fx-background-color: rgba(255,255,255,0.7); -fx-border-color: #333333;");
 
         final boolean[] panelVisible = {false};
@@ -253,10 +252,10 @@ public class TeacherDashboardScene {
 
         VBox fileListContainer = new VBox(10);
         fileListContainer.getChildren().addAll(pdfBox, docBox, imageBox, videoBox);
-        ScrollPane scrollPane = new ScrollPane(fileListContainer);
-        scrollPane.setFitToWidth(true);
-        scrollPane.setPrefHeight(500);
-        fileManagerPanel.getChildren().add(scrollPane);
+        ScrollPane scrollPaneFM = new ScrollPane(fileListContainer);
+        scrollPaneFM.setFitToWidth(true);
+        scrollPaneFM.setPrefHeight(500);
+        fileManagerPanel.getChildren().add(scrollPaneFM);
 
         searchField.textProperty().addListener((obs, oldVal, newVal) -> {
             filterFileButtons(pdfBox, newVal);
@@ -272,7 +271,7 @@ public class TeacherDashboardScene {
             FileChooser.ExtensionFilter imageFilter = new FileChooser.ExtensionFilter("Images", "*.jpg", "*.jpeg", "*.png");
             FileChooser.ExtensionFilter videoFilter = new FileChooser.ExtensionFilter("Videos", "*.mp4");
             fileChooser.getExtensionFilters().addAll(docFilter, imageFilter, videoFilter);
-            List<File> selectedFiles = fileChooser.showOpenMultipleDialog(root.getScene().getWindow());
+            List<File> selectedFiles = fileChooser.showOpenMultipleDialog(rootStack.getScene().getWindow());
             if (selectedFiles != null) {
                 for (File file : selectedFiles) {
                     createFileButton(file, dyslexicFont, pdfBox, docBox, imageBox, videoBox);
@@ -322,9 +321,9 @@ public class TeacherDashboardScene {
 
         StackPane.setAlignment(fileManagerPanel, Pos.BOTTOM_LEFT);
         StackPane.setMargin(fileManagerPanel, new Insets(80, 0, 10, 10));
-        root.getChildren().addAll(fileManagerPanel, fileManagerToggleButton);
+        rootStack.getChildren().addAll(fileManagerPanel, fileManagerToggleButton);
 
-        return root;
+        return rootStack;
     }
 
     private static void addHoverEffect(Button btn, String originalStyle) {
@@ -456,7 +455,6 @@ public class TeacherDashboardScene {
         List<Button> merged = new ArrayList<>();
         int i = 0, j = 0;
         while (i < left.size() && j < right.size()) {
-            // Compare based on button text
             int cmp = left.get(i).getText().compareTo(right.get(j).getText());
             if (ascending) {
                 if (cmp <= 0) {
