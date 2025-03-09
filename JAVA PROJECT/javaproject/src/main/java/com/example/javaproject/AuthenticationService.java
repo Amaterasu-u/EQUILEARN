@@ -8,6 +8,12 @@ import org.bson.Document;
 public class AuthenticationService {
     private static final String DATABASE_NAME = "EquiLearnDB";
 
+    public static boolean authenticateUser(String collectionName, Document query) {
+        MongoCollection<Document> collection = DatabaseConnection.getCollection(DATABASE_NAME, collectionName);
+        Document user = collection.find(query).first();
+        return user != null;
+    }
+
     public static boolean authenticateUser(String collectionName, String username, String password) {
         MongoCollection<Document> collection = DatabaseConnection.getCollection(DATABASE_NAME, collectionName);
         Document query = new Document("username", username).append("password", password);

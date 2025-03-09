@@ -1,8 +1,8 @@
 package com.example.javaproject;
 
-import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Parent;
+import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
@@ -10,6 +10,7 @@ import javafx.scene.layout.Background;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.scene.text.Font;
+import org.bson.Document;
 
 public class DyslexicstudentSignUp {
 
@@ -86,15 +87,24 @@ public class DyslexicstudentSignUp {
         Button signUpButton = new Button("Submit");
         signUpButton.setFont(dyslexicFont);
         signUpButton.setOnAction(e -> {
-            // For demonstration purposes, print the entered values.
-            System.out.println("Dyslexic Student Sign Up:");
-            System.out.println("Email: " + mailField.getText());
-            System.out.println("Username: " + usernameField.getText());
-            System.out.println("Answer 1: " + answer1Field.getText());
-            System.out.println("Answer 2: " + answer2Field.getText());
-            System.out.println("Answer 3: " + answer3Field.getText());
-            System.out.println("Answer 4: " + answer4Field.getText());
-            System.out.println("Answer 5: " + answer5Field.getText());
+            Document newUser = new Document("email", mailField.getText())
+                    .append("username", usernameField.getText())
+                    .append("answer1", answer1Field.getText())
+                    .append("answer2", answer2Field.getText())
+                    .append("answer3", answer3Field.getText())
+                    .append("answer4", answer4Field.getText())
+                    .append("answer5", answer5Field.getText());
+            AuthenticationService.addUser("dyslexicstudent", newUser);
+            System.out.println("Dyslexic Student Sign Up: " + mailField.getText() + ", " + usernameField.getText());
+
+            Alert alert = new Alert(Alert.AlertType.INFORMATION);
+            alert.setTitle("Sign Up Successful");
+            alert.setHeaderText(null);
+            alert.setContentText("You have successfully signed up!");
+            alert.showAndWait();
+
+            // Navigate to Student Login Page
+            nav.setRoot(LoginScene.build(nav, dyslexicFont, "Student"));
         });
 
         // Add all components to the VBox layout
@@ -118,7 +128,6 @@ public class DyslexicstudentSignUp {
         // Now wrap the fully built layout in the particle-effect StackPane
         StackPane root = UIHelper.addParticleEffect(layout);
         // Finally, add the back button on top
-
         root.getChildren().add(UIHelper.createBackButton(nav));
 
         return root;

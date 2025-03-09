@@ -113,6 +113,19 @@ public class LoginScene {
             }
         });
 
+        // Forgot Password Button
+        Button forgotPasswordButton = new Button("Forgot Password");
+        forgotPasswordButton.setFont(dyslexicFont);
+        forgotPasswordButton.setStyle("-fx-text-fill: #333333;");
+        forgotPasswordButton.setOnAction(e -> {
+            String email = usernameField.getText();
+            OTPService.sendOTP(email);
+            System.out.println("OTP sent to: " + email);
+
+            // Navigate to Reset Password Scene
+            nav.setRoot(ResetPasswordScene.build(nav, dyslexicFont, email));
+        });
+
         // Add all nodes to the login layout
         // The order ensures that the appropriate password field is visible.
         loginLayout.getChildren().addAll(
@@ -123,7 +136,8 @@ public class LoginScene {
                 passwordField,
                 visiblePasswordField, // Will be hidden unless "Show Password" is checked
                 showPasswordCheckBox,
-                submitButton
+                submitButton,
+                forgotPasswordButton
         );
 
         // Wrap the layout in a StackPane to allow for additional UI elements (particle effects, back button, etc.)
