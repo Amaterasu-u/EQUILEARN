@@ -144,13 +144,22 @@ public class PeerDashboardScene {
             nav.pushCurrentRoot();
             nav.setRoot(SignLanguagePracticeScene.build(nav, dyslexicFont));
         });
-
-        Button btn2 = new Button("Play online Games");
+        // Removed "Play online Games" button
         Button btn3 = new Button("Group Project Collaboration");
+        // In PeerDashboardScene, inside the grid setup...
         Button btn4 = new Button("Career Guide");
-        Button btn5 = new Button("Homework Help");
+        btn4.setOnAction(e -> {
+            nav.pushCurrentRoot();
+            nav.setRoot(CareerGuideScene.build(nav, dyslexicFont));
+        });
         Button btn6 = new Button("Play Instrument");
-        Button[] squareButtons = {btn1, btn2, btn3, btn4, btn5, btn6};
+
+        btn6.setOnAction(e -> {
+            nav.pushCurrentRoot();
+            nav.setRoot(InstrumentLearningScene.build(nav, dyslexicFont));
+        });
+
+        Button[] squareButtons = {btn1, btn3, btn4, btn6};
         for (Button btn : squareButtons) {
             btn.setStyle(squareButtonStyle);
             btn.setFont(dyslexicFont);
@@ -159,12 +168,11 @@ public class PeerDashboardScene {
             btn.setAlignment(Pos.CENTER);
             addHoverEffect(btn, squareButtonStyle);
         }
+        // Arrange the 4 buttons in a 2x2 grid
         grid6.add(btn1, 0, 0);
-        grid6.add(btn2, 1, 0);
-        grid6.add(btn3, 2, 0);
+        grid6.add(btn3, 1, 0);
         grid6.add(btn4, 0, 1);
-        grid6.add(btn5, 1, 1);
-        grid6.add(btn6, 2, 1);
+        grid6.add(btn6, 1, 1);
 
         // HBox of Circular Buttons for additional functionalities
         HBox circleButtons = new HBox(20);
