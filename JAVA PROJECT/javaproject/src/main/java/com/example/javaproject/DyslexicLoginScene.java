@@ -1,3 +1,4 @@
+
 package com.example.javaproject;
 
 import javafx.geometry.Insets;
@@ -92,9 +93,9 @@ public class DyslexicLoginScene {
                 alert.setContentText("You have successfully logged in!");
                 alert.showAndWait();
 
-                // Navigate to Dyslexic Student Dashboard
-                //Yeaser implement this later
-                //nav.setRoot(DyslexicStudentDashboardScene.build(nav, dyslexicFont));
+                // Navigate to the Student Dashboard Scene
+                nav.pushCurrentRoot();
+                nav.setRoot(StudentDashboardScene.build(nav, dyslexicFont));
             } else {
                 Alert alert = new Alert(Alert.AlertType.ERROR);
                 alert.setTitle("Login Failed");
