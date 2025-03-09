@@ -3,11 +3,14 @@ package com.example.javaproject;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Parent;
+import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
 import javafx.scene.control.Hyperlink;
 import javafx.scene.control.Label;
+import javafx.scene.control.ProgressBar;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.layout.BorderPane;
+import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 import javafx.scene.text.Font;
 
@@ -90,12 +93,20 @@ public class SignLanguagePracticeScene {
         lessonsContainer.setPadding(new Insets(20));
         lessonsContainer.setAlignment(Pos.TOP_CENTER);
 
-        // For each lesson, create a component with its title above and link below
+        // Create a progress bar to track completion
+        ProgressBar progressBar = new ProgressBar(0);
+        progressBar.setPrefWidth(400);
+        // Total number of lessons for tracking
+        final int totalLessons = lessons.size();
+        // Counter for completed lessons
+        final int[] completedCount = {0};
+
+        // For each lesson, create a component with its title, link, and a tick button
         for (Lesson lesson : lessons) {
-            VBox lessonBox = new VBox(5);
+            HBox lessonBox = new HBox(10);
             lessonBox.setAlignment(Pos.CENTER_LEFT);
 
-            // Label for the lesson title (number and name)
+            // Label for the lesson title
             Label titleLabel = new Label(lesson.title);
             titleLabel.setFont(dyslexicFont);
 
@@ -110,7 +121,34 @@ public class SignLanguagePracticeScene {
                 }
             });
 
-            lessonBox.getChildren().addAll(titleLabel, lessonLink);
+            // Tick button: starts with yellow background
+            Button tickButton = new Button("✓");
+            tickButton.setFont(dyslexicFont);
+            tickButton.setStyle("-fx-background-color: yellow; -fx-text-fill: black;");
+            // Use a flag to ensure the button only counts once
+            final boolean[] isTicked = {false};
+            tickButton.setOnAction(e -> {
+                if (!isTicked[0]) {
+                    // Change button color to green
+                    tickButton.setStyle("-fx-background-color: green; -fx-text-fill: white;");
+                    isTicked[0] = true;
+                    // Update progress
+                    completedCount[0]++;
+                    double progress = (double) completedCount[0] / totalLessons;
+                    progressBar.setProgress(progress);
+                    // If all lessons are complete, show notification
+                    if (completedCount[0] == totalLessons) {
+                        Alert alert = new Alert(Alert.AlertType.INFORMATION);
+                        alert.setTitle("Congratulations!");
+                        alert.setHeaderText(null);
+                        alert.setContentText("Congratulations! You have completed your preliminary Sign Language lessons");
+                        alert.showAndWait();
+                    }
+                }
+            });
+
+            // Combine title, link, and tick button into the lessonBox
+            lessonBox.getChildren().addAll(titleLabel, lessonLink, tickButton);
             lessonsContainer.getChildren().add(lessonBox);
         }
 
@@ -118,15 +156,19 @@ public class SignLanguagePracticeScene {
         ScrollPane scrollPane = new ScrollPane(lessonsContainer);
         scrollPane.setFitToWidth(true);
 
+        // Create a container for the progress bar and the back button at the bottom
+        VBox bottomContainer = new VBox(10);
+        bottomContainer.setAlignment(Pos.CENTER);
+
         // Back button to return to the dashboard
         Button backButton = new Button("Back");
         backButton.setFont(dyslexicFont);
         backButton.setOnAction(e -> nav.popCurrentRoot());
-        BorderPane.setAlignment(backButton, Pos.CENTER);
-        BorderPane.setMargin(backButton, new Insets(10));
+
+        bottomContainer.getChildren().addAll(progressBar, backButton);
 
         root.setCenter(scrollPane);
-        root.setBottom(backButton);
+        root.setBottom(bottomContainer);
         return root;
     }
 }
