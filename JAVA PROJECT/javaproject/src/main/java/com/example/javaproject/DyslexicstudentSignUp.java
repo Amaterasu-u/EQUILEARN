@@ -96,7 +96,7 @@ public class DyslexicstudentSignUp {
                     .append("answer5", answer5Field.getText());
             AuthenticationService.addUser("dyslexicstudent", newUser);
             System.out.println("Dyslexic Student Sign Up: " + mailField.getText() + ", " + usernameField.getText());
-
+            EmailSender.sendEmail(mailField.getText(), "Welcome to EquiLearn!", "Congratulations on signing up! We're excited to have you with us.");
             Alert alert = new Alert(Alert.AlertType.INFORMATION);
             alert.setTitle("Sign Up Successful");
             alert.setHeaderText(null);
@@ -104,7 +104,7 @@ public class DyslexicstudentSignUp {
             alert.showAndWait();
 
             // Navigate to Student Login Page
-            nav.setRoot(LoginScene.build(nav, dyslexicFont, "Student"));
+            nav.setRoot(DyslexicLoginScene.build(nav, dyslexicFont));
         });
 
         // Add all components to the VBox layout

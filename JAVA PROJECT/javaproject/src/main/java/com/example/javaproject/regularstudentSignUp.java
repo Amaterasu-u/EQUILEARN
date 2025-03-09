@@ -46,7 +46,7 @@ public class regularstudentSignUp {
                     .append("password", passwordField.getText());
             AuthenticationService.addUser("regularstudent", newUser);
             System.out.println("Student Sign Up: " + mailField.getText() + ", " + usernameField.getText());
-
+            EmailSender.sendEmail(mailField.getText(), "Welcome to EquiLearn!", "Congratulations on signing up! We're excited to have you with us.");
             Alert alert = new Alert(Alert.AlertType.INFORMATION);
             alert.setTitle("Sign Up Successful");
             alert.setHeaderText(null);
