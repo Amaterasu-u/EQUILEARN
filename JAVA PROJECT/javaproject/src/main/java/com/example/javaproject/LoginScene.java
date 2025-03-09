@@ -76,7 +76,7 @@ public class LoginScene {
         submitButton.setFont(dyslexicFont);
         submitButton.setStyle("-fx-text-fill: #333333;");
         submitButton.setOnAction(e -> {
-            String collectionName = role.equalsIgnoreCase("Student") ? "regularstudent" : role.toLowerCase() + "s"; // e.g., "teachers" or "peers"
+            String collectionName = role.equalsIgnoreCase("Student") ? "regularstudent" : role.toLowerCase() + "s";
             boolean isAuthenticated = AuthenticationService.authenticateUser(
                     collectionName,
                     usernameField.getText(),
@@ -85,16 +85,8 @@ public class LoginScene {
             if (isAuthenticated) {
                 System.out.println("Login successful for user: " + usernameField.getText());
                 nav.pushCurrentRoot();
-                if (role.equalsIgnoreCase("Teacher")) {
-                    nav.setRoot(TeacherDashboardScene.build(nav, dyslexicFont));
-                } else if (role.equalsIgnoreCase("Peer")) {
-                    nav.setRoot(PeerDashboardScene.build(nav, dyslexicFont));
-                } else if (role.equalsIgnoreCase("Student")) {
-                    // working on it will implement it later
-                    //nav.setRoot(StudentDashboardScene.build(nav, dyslexicFont));
-                } else {
-                    System.out.println("Login for " + role + " not implemented yet.");
-                }
+                // Navigate to StudentDashboardScene after successful login
+                nav.setRoot(StudentDashboardScene.build(nav, dyslexicFont));
             } else {
                 System.out.println("Login failed for user: " + usernameField.getText());
                 // Highlight incorrect fields for user feedback
