@@ -85,10 +85,18 @@ public class LoginScene {
             if (isAuthenticated) {
                 System.out.println("Login successful for user: " + usernameField.getText());
                 nav.pushCurrentRoot();
-                // Navigate to StudentDashboardScene after successful login
-                nav.setRoot(StudentDashboardScene.build(nav, dyslexicFont));
+
+                // Navigate to different dashboards based on role
+                if (role.equalsIgnoreCase("Peer")) {
+                    nav.setRoot(PeerDashboardScene.build(nav, dyslexicFont));
+                } else if (role.equalsIgnoreCase("Teacher")) {
+                    nav.setRoot(TeacherDashboardScene.build(nav, dyslexicFont));
+                } else { // Default to StudentDashboardScene
+                    nav.setRoot(StudentDashboardScene.build(nav, dyslexicFont));
+                }
             } else {
                 System.out.println("Login failed for user: " + usernameField.getText());
+
                 // Highlight incorrect fields for user feedback
                 if (!AuthenticationService.isUsernameValid(collectionName, usernameField.getText())) {
                     usernameField.setStyle("-fx-border-color: red; -fx-font-size: 18px; -fx-pref-height: 40px;");
@@ -102,12 +110,14 @@ public class LoginScene {
                     passwordField.setStyle("-fx-font-size: 18px; -fx-pref-height: 40px;");
                     visiblePasswordField.setStyle("-fx-font-size: 18px; -fx-pref-height: 40px; -fx-text-fill: #333333;");
                 }
+
                 Alert alert = new Alert(Alert.AlertType.ERROR);
                 alert.setTitle("Login Failed");
                 alert.setHeaderText(null);
                 alert.setContentText("Invalid username or password");
                 alert.showAndWait();
             }
+
         });
 
         // Forgot Password Button
