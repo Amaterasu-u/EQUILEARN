@@ -23,14 +23,14 @@ public class DataManager {
         return instance;
     }
 
-    // Set assignment with deadline
+    // Store assignment with deadline
     public void setAssignment(String grade, String assignment, List<File> files, LocalDate deadline) {
         assignments.put(grade, assignment);
         examFiles.put(grade, new ArrayList<>(files));
         assignmentDeadlines.put(grade, deadline);
     }
 
-    // Overloaded for backwards compatibility (without deadline)
+    // Overloaded method for backwards compatibility (without deadline)
     public void setAssignment(String grade, String assignment, List<File> files) {
         assignments.put(grade, assignment);
         examFiles.put(grade, new ArrayList<>(files));
