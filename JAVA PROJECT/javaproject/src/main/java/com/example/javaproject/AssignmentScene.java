@@ -18,13 +18,14 @@ import java.util.List;
 
 public class AssignmentScene {
 
+    // This list holds the files selected during the current session.
     private static List<File> selectedFiles = new ArrayList<>();
 
     public static Parent build(SceneNavigator nav, Font dyslexicFont) {
         BorderPane assignmentPane = new BorderPane();
         assignmentPane.setPadding(new Insets(20));
 
-        // Background
+        // Set background
         Background bg = UIHelper.getBackground("bg5.jpg");
         if (bg != null) {
             assignmentPane.setBackground(bg);
@@ -66,7 +67,7 @@ public class AssignmentScene {
         DatePicker deadlinePicker = new DatePicker();
         deadlinePicker.setPromptText("Select Deadline");
 
-        // File Upload Button
+        // File Upload Button & File List Container
         Button fileUploadButton = new Button("Select PDFs");
         VBox fileListContainer = new VBox(5);
 
@@ -87,19 +88,27 @@ public class AssignmentScene {
             String grade = gradeField.getText();
             LocalDate deadline = deadlinePicker.getValue();
             if (assignment.isEmpty() || grade.isEmpty() || selectedFiles.isEmpty() || deadline == null) {
-                Alert alert = new Alert(Alert.AlertType.ERROR, "Please fill all fields, select at least one PDF file, and choose a deadline!");
+                Alert alert = new Alert(Alert.AlertType.ERROR, "Please fill all fields, select at least one PDF, and choose a deadline!");
                 alert.showAndWait();
             } else {
                 DataManager.getInstance().setAssignment(grade, assignment, selectedFiles, deadline);
                 Alert alert = new Alert(Alert.AlertType.INFORMATION, "Assignment Submitted!");
                 alert.showAndWait();
+
+                // Clear all fields and file selections
+                assignmentArea.clear();
+                gradeField.clear();
+                deadlinePicker.setValue(null);
+                selectedFiles.clear();
+                fileListContainer.getChildren().clear();
             }
         });
 
-        formContainer.getChildren().addAll(titleLabel, assignmentArea, gradeLabel, gradeField, deadlineLabel, deadlinePicker, fileUploadButton, fileListContainer, submitButton);
+        formContainer.getChildren().addAll(titleLabel, assignmentArea, gradeLabel, gradeField,
+                deadlineLabel, deadlinePicker, fileUploadButton, fileListContainer, submitButton);
         assignmentPane.setCenter(formContainer);
 
-        // Animation
+        // Animation for form entry
         TranslateTransition transition = new TranslateTransition(Duration.millis(300), formContainer);
         transition.setFromY(50);
         transition.setToY(0);
