@@ -137,6 +137,10 @@ public class StudentDashboardScene {
             nav.pushCurrentRoot();
             nav.setRoot(StudentSubmitWorkScene.build(nav, dyslexicFont));
         });
+          btn2.setOnAction(e -> {
+            nav.pushCurrentRoot();
+            nav.setRoot(BreakActivityScene.build(nav, dyslexicFont));
+        });
         // Set action for Education button to navigate to EducationScene
         btn3.setOnAction(e -> {
             nav.pushCurrentRoot();
