@@ -4,6 +4,7 @@ import javafx.animation.KeyFrame;
 import javafx.animation.Timeline;
 import javafx.animation.TranslateTransition;
 import javafx.animation.Animation;
+import javafx.animation.FadeTransition;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
@@ -17,8 +18,6 @@ import javafx.scene.text.Font;
 import javafx.stage.FileChooser;
 import javafx.util.Callback;
 import javafx.util.Duration;
-import javafx.animation.FadeTransition;
-
 import java.awt.Desktop;
 import java.io.File;
 import java.io.IOException;
@@ -190,8 +189,14 @@ public class TeacherDashboardScene {
             nav.pushCurrentRoot();
             nav.setRoot(ScheduleScene.build(nav, dyslexicFont));
         });
+        // NEW: "Grade Assignment" button with same styling as the circular buttons
+        Button circBtn4 = new Button("Grade Assignment");
+        circBtn4.setOnAction(e -> {
+            nav.pushCurrentRoot();
+            nav.setRoot(GradeAssignmentScene.build(nav, dyslexicFont));
+        });
 
-        Button[] circularButtonsArr = {circBtn1, circBtn2, circBtn3};
+        Button[] circularButtonsArr = {circBtn1, circBtn2, circBtn3, circBtn4};
         for (Button btn : circularButtonsArr) {
             btn.setStyle(circularButtonStyle);
             btn.setFont(dyslexicFont);
@@ -200,7 +205,7 @@ public class TeacherDashboardScene {
             btn.setAlignment(Pos.CENTER);
             addHoverEffect(btn, circularButtonStyle);
         }
-        circleButtons.getChildren().addAll(circBtn1, circBtn2, circBtn3);
+        circleButtons.getChildren().addAll(circBtn1, circBtn2, circBtn3, circBtn4);
 
         centerContent.getChildren().addAll(grid6, circleButtons);
         dashboard.setCenter(centerContent);
@@ -208,10 +213,10 @@ public class TeacherDashboardScene {
         // Wrap with particle effect & add the back button (unchanged)
         StackPane rootStack = UIHelper.addParticleEffect(dashboard);
         // Reposition back button explicitly so it stays at TOP_LEFT
-        Node backButton = UIHelper.createBackButton(nav);
-        StackPane.setAlignment(backButton, Pos.TOP_LEFT);
-        StackPane.setMargin(backButton, new Insets(10, 0, 0, 10));
-        rootStack.getChildren().add(backButton);
+        Node backButton2 = UIHelper.createBackButton(nav);
+        StackPane.setAlignment(backButton2, Pos.TOP_LEFT);
+        StackPane.setMargin(backButton2, new Insets(10, 0, 0, 10));
+        rootStack.getChildren().add(backButton2);
 
         // Add the notification label for reminders (overlay on dashboard)
         notificationLabel.setVisible(false);
@@ -353,8 +358,6 @@ public class TeacherDashboardScene {
         return rootStack;
     }
 
-
-
     private static void addHoverEffect(Button btn, String originalStyle) {
         btn.setOnMouseEntered(e -> btn.setStyle(originalStyle + " -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.5), 10, 0, 0, 0);"));
         btn.setOnMouseExited(e -> btn.setStyle(originalStyle));
@@ -455,18 +458,14 @@ public class TeacherDashboardScene {
 
     private static void sortFileButtons(VBox container, boolean ascending) {
         if (container.getChildren().size() <= 1) return;
-        // Extract the buttons (skipping the header at index 0)
         List<Button> buttons = new ArrayList<>();
         for (int i = 1; i < container.getChildren().size(); i++) {
             if (container.getChildren().get(i) instanceof Button) {
                 buttons.add((Button) container.getChildren().get(i));
             }
         }
-        // Sort the list using merge sort
         List<Button> sortedButtons = mergeSortButtons(buttons, ascending);
-        // Clear the container (keeping header intact)
         clearFileButtons(container);
-        // Add the sorted buttons
         container.getChildren().addAll(sortedButtons);
     }
 
@@ -485,18 +484,10 @@ public class TeacherDashboardScene {
         int i = 0, j = 0;
         while (i < left.size() && j < right.size()) {
             int cmp = left.get(i).getText().compareTo(right.get(j).getText());
-            if (ascending) {
-                if (cmp <= 0) {
-                    merged.add(left.get(i++));
-                } else {
-                    merged.add(right.get(j++));
-                }
+            if (ascending ? (cmp <= 0) : (cmp >= 0)) {
+                merged.add(left.get(i++));
             } else {
-                if (cmp >= 0) {
-                    merged.add(left.get(i++));
-                } else {
-                    merged.add(right.get(j++));
-                }
+                merged.add(right.get(j++));
             }
         }
         while (i < left.size()) {
@@ -527,16 +518,13 @@ public class TeacherDashboardScene {
         notificationLabel.setOpacity(1);
         notificationLabel.setVisible(true);
 
-        // Use a FadeTransition to hide the label after 5 seconds
         FadeTransition fade = new FadeTransition(Duration.seconds(5), notificationLabel);
         fade.setFromValue(1.0);
         fade.setToValue(0.0);
         fade.setOnFinished(e -> {
             notificationLabel.setVisible(false);
-            notificationLabel.setOpacity(1); // Reset opacity for future notifications
+            notificationLabel.setOpacity(1);
         });
         fade.play();
     }
-
-
 }

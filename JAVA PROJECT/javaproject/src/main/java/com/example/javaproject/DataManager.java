@@ -13,9 +13,10 @@ public class DataManager {
     private Map<String, String> assignments = new HashMap<>();
     private Map<String, List<File>> examFiles = new HashMap<>();
     private Map<String, LocalDate> assignmentDeadlines = new HashMap<>();
-
-    // New: Store schedule information keyed by grade
     private Map<String, String> schedules = new HashMap<>();
+
+    // Student submissions (keyed by grade)
+    private Map<String, List<File>> studentSubmissions = new HashMap<>();
 
     private DataManager() {}
 
@@ -33,7 +34,6 @@ public class DataManager {
         assignmentDeadlines.put(grade, deadline);
     }
 
-    // Overloaded for backwards compatibility (without deadline)
     public void setAssignment(String grade, String assignment, List<File> files) {
         assignments.put(grade, assignment);
         examFiles.put(grade, new ArrayList<>(files));
@@ -61,7 +61,7 @@ public class DataManager {
         }
     }
 
-    // New: Schedule methods
+    // Schedule methods
     public void setSchedule(String grade, String scheduleData) {
         schedules.put(grade, scheduleData);
     }
@@ -72,5 +72,23 @@ public class DataManager {
 
     public boolean hasSchedule(String grade) {
         return schedules.containsKey(grade);
+    }
+
+    // Clears all stored schedules.
+    public void clearSchedules() {
+        schedules.clear();
+    }
+
+    // Student submissions methods
+    public void setStudentSubmissions(String grade, List<File> files) {
+        studentSubmissions.put(grade, new ArrayList<>(files));
+    }
+
+    public List<File> getStudentSubmissions(String grade) {
+        return studentSubmissions.getOrDefault(grade, new ArrayList<>());
+    }
+
+    public boolean hasStudentSubmissions(String grade) {
+        return studentSubmissions.containsKey(grade);
     }
 }

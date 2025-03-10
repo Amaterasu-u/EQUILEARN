@@ -133,7 +133,10 @@ public class StudentDashboardScene {
         Button btn3 = new Button("Education");
         Button btn4 = new Button("Focus Mode");
         Button btn5 = new Button("Exam");
-
+        btn1.setOnAction(e -> {
+            nav.pushCurrentRoot();
+            nav.setRoot(StudentSubmitWorkScene.build(nav, dyslexicFont));
+        });
         // Set action for Education button to navigate to EducationScene
         btn3.setOnAction(e -> {
             nav.pushCurrentRoot();
