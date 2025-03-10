@@ -1,0 +1,54 @@
+/* peer_dashboard.css */
+
+/* Square buttons: pastel background, border, subtle hover animation */
+.square-button {
+    -fx-background-color: #45a3bb; /* a pastel yellow or pick your own pastel */
+    -fx-text-fill: #333333;
+    -fx-font-size: 14px;
+    -fx-border-color: #333333;
+    -fx-border-width: 1px;
+    -fx-border-radius: 10; /* Slight rounding to soften corners */
+    -fx-background-radius: 10;
+    -fx-padding: 10 15;
+    -fx-alignment: center;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0), 0, 0, 0, 0); /* no shadow initially */
+    -fx-transition: all 0.2s ease; /* smooth transitions */
+}
+
+/* Hover & press states for square buttons */
+.square-button:hover {
+    -fx-background-color: #FFE082; /* a slightly deeper pastel yellow on hover */
+    -fx-scale-x: 1.05;             /* gently enlarge */
+    -fx-scale-y: 1.05;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.3), 10, 0, 0, 0);
+}
+.square-button:pressed {
+    -fx-scale-x: 0.98;
+    -fx-scale-y: 0.98;
+}
+
+/* Circle buttons: pastel pink, fully circular, same animations */
+.circle-button {
+    -fx-background-color: #F8BBD0; /* pastel pink */
+    -fx-text-fill: #333333;
+    -fx-font-size: 14px;
+    -fx-border-color: #333333;
+    -fx-border-width: 1px;
+    -fx-background-radius: 50%; /* perfect circle */
+    -fx-border-radius: 50%;
+    -fx-padding: 15 20;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0), 0, 0, 0, 0);
+    -fx-transition: all 0.2s ease;
+}
+.circle-button:hover {
+    -fx-background-color: #F48FB1; /* slightly darker pink on hover */
+    -fx-scale-x: 1.05;
+    -fx-scale-y: 1.05;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.3), 10, 0, 0, 0);
+}
+.circle-button:pressed {
+    -fx-scale-x: 0.98;
+    -fx-scale-y: 0.98;
+}
+
+/* If you have a dark-mode class, you can also define changes for these buttons inside .dark-mode .square-button, etc. */

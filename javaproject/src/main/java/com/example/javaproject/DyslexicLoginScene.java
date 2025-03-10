@@ -1,13 +1,18 @@
+
 package com.example.javaproject;
 
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Parent;
-import javafx.scene.control.*;
+import javafx.scene.control.Alert;
+import javafx.scene.control.Button;
+import javafx.scene.control.Label;
+import javafx.scene.control.TextField;
+import javafx.scene.layout.Background;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
-import javafx.scene.layout.Background;
 import javafx.scene.text.Font;
+import org.bson.Document;
 
 public class DyslexicLoginScene {
 
@@ -66,12 +71,38 @@ public class DyslexicLoginScene {
         submitButton.setFont(dyslexicFont);
         submitButton.setStyle("-fx-text-fill: #333333;");
         submitButton.setOnAction(e -> {
-            System.out.println("Username: " + usernameField.getText());
-            System.out.println("Answer 1: " + answer1Field.getText());
-            System.out.println("Answer 2: " + answer2Field.getText());
-            System.out.println("Answer 3: " + answer3Field.getText());
-            System.out.println("Answer 4: " + answer4Field.getText());
-            System.out.println("Answer 5: " + answer5Field.getText());
+            String username = usernameField.getText();
+            String answer1 = answer1Field.getText();
+            String answer2 = answer2Field.getText();
+            String answer3 = answer3Field.getText();
+            String answer4 = answer4Field.getText();
+            String answer5 = answer5Field.getText();
+
+            Document query = new Document("username", username)
+                    .append("answer1", answer1)
+                    .append("answer2", answer2)
+                    .append("answer3", answer3)
+                    .append("answer4", answer4)
+                    .append("answer5", answer5);
+
+            boolean isAuthenticated = AuthenticationService.authenticateUser("dyslexicstudent", query);
+            if (isAuthenticated) {
+                Alert alert = new Alert(Alert.AlertType.INFORMATION);
+                alert.setTitle("Login Successful");
+                alert.setHeaderText(null);
+                alert.setContentText("You have successfully logged in!");
+                alert.showAndWait();
+
+                // Navigate to the Student Dashboard Scene
+                nav.pushCurrentRoot();
+                nav.setRoot(StudentDashboardScene.build(nav, dyslexicFont));
+            } else {
+                Alert alert = new Alert(Alert.AlertType.ERROR);
+                alert.setTitle("Login Failed");
+                alert.setHeaderText(null);
+                alert.setContentText("Invalid username or answers to security questions.");
+                alert.showAndWait();
+            }
         });
         layout.getChildren().addAll(loginLabel, usernameLabel, usernameField, question1Label, answer1Field,
                 question2Label, answer2Field, question3Label, answer3Field, question4Label, answer4Field, question5Label, answer5Field, submitButton);

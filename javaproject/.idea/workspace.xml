@@ -1,0 +1,140 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="AutoImportSettings">
+    <option name="autoReloadType" value="SELECTIVE" />
+  </component>
+  <component name="ChangeListManager">
+    <list default="true" id="fcd50079-15b5-454a-bed0-d288648a8fd7" name="Changes" comment="">
+      <change afterPath="$PROJECT_DIR$/src/main/java/com/example/javaproject/AdvancedCalculatorScene.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/java/com/example/javaproject/AssignmentScene.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/java/com/example/javaproject/CareerGuideScene.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/java/com/example/javaproject/CareerSuggestionsScene.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/java/com/example/javaproject/ClassPreparationScene.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/java/com/example/javaproject/EquationSolverScene.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/java/com/example/javaproject/FlashcardsScene.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/java/com/example/javaproject/GuitarLessonsScene.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/java/com/example/javaproject/InstrumentLearningScene.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/java/com/example/javaproject/MindMappingScene.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/java/com/example/javaproject/PianoLessonsScene.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/java/com/example/javaproject/Reminder.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/java/com/example/javaproject/ReminderManager.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/java/com/example/javaproject/ReminderScene.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/java/com/example/javaproject/StudyBuddyScene.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/java/com/example/javaproject/ViolinLessonsScene.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/jarRepositories.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/jarRepositories.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/pom.xml" beforeDir="false" afterPath="$PROJECT_DIR$/pom.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/example/javaproject/AnnouncementPersistence.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/example/javaproject/AnnouncementPersistence.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/example/javaproject/AnnouncementScene.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/example/javaproject/AnnouncementScene.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/example/javaproject/DyslexicLoginScene.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/example/javaproject/DyslexicLoginScene.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/example/javaproject/DyslexicstudentSignUp.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/example/javaproject/DyslexicstudentSignUp.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/example/javaproject/HandWritingHelpScene.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/example/javaproject/HandWritingHelpScene.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/example/javaproject/LoginScene.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/example/javaproject/LoginScene.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/example/javaproject/PeerDashboardScene.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/example/javaproject/PeerDashboardScene.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/example/javaproject/PeerSignUpScene.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/example/javaproject/PeerSignUpScene.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/example/javaproject/ProfileScene.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/example/javaproject/ProfileScene.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/example/javaproject/ProjectInfoScene.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/example/javaproject/ProjectInfoScene.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/example/javaproject/ScheduleScene.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/example/javaproject/ScheduleScene.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/example/javaproject/StoryBookScene.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/example/javaproject/StoryBookScene.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/example/javaproject/StudentLoginOptionsScene.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/example/javaproject/StudentLoginOptionsScene.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/example/javaproject/TeacherDashboard.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/example/javaproject/TeacherDashboard.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/example/javaproject/TeacherDashboardScene.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/example/javaproject/TeacherDashboardScene.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/example/javaproject/TeacherSignUpScene.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/example/javaproject/TeacherSignUpScene.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/example/javaproject/UIHelper.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/example/javaproject/UIHelper.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/example/javaproject/WhiteboardScene.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/example/javaproject/WhiteboardScene.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/example/javaproject/myProject.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/example/javaproject/myProject.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/example/javaproject/regularstudentSignUp.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/example/javaproject/regularstudentSignUp.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/module-info.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/module-info.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/com/example/javaproject/DyslexicLoginScene.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/com/example/javaproject/DyslexicLoginScene.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/com/example/javaproject/DyslexicstudentSignUp.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/com/example/javaproject/DyslexicstudentSignUp.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/com/example/javaproject/LoginScene.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/com/example/javaproject/LoginScene.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/com/example/javaproject/PeerDashboardScene.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/com/example/javaproject/PeerDashboardScene.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/com/example/javaproject/PeerSignUpScene.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/com/example/javaproject/PeerSignUpScene.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/com/example/javaproject/StudentLoginOptionsScene.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/com/example/javaproject/StudentLoginOptionsScene.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/com/example/javaproject/TeacherDashboardScene.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/com/example/javaproject/TeacherDashboardScene.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/com/example/javaproject/TeacherSignUpScene.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/com/example/javaproject/TeacherSignUpScene.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/com/example/javaproject/UIHelper.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/com/example/javaproject/UIHelper.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/com/example/javaproject/regularstudentSignUp.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/com/example/javaproject/regularstudentSignUp.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/module-info.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/module-info.class" afterDir="false" />
+    </list>
+    <option name="SHOW_DIALOG" value="false" />
+    <option name="HIGHLIGHT_CONFLICTS" value="true" />
+    <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
+    <option name="LAST_RESOLUTION" value="IGNORE" />
+  </component>
+  <component name="FileTemplateManagerImpl">
+    <option name="RECENT_TEMPLATES">
+      <list>
+        <option value="Class" />
+      </list>
+    </option>
+  </component>
+  <component name="Git.Settings">
+    <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$/.." />
+  </component>
+  <component name="GitHubPullRequestSearchHistory">{
+  &quot;lastFilter&quot;: {
+    &quot;state&quot;: &quot;OPEN&quot;,
+    &quot;assignee&quot;: &quot;ladybird0303&quot;
+  }
+}</component>
+  <component name="GithubPullRequestsUISettings">{
+  &quot;selectedUrlAndAccountId&quot;: {
+    &quot;url&quot;: &quot;https://github.com/Amaterasu-u/JAVA-PROJECT.git&quot;,
+    &quot;accountId&quot;: &quot;5406fbb4-2db3-4159-a029-2e48efa95df7&quot;
+  }
+}</component>
+  <component name="ProjectColorInfo">{
+  &quot;associatedIndex&quot;: 1
+}</component>
+  <component name="ProjectId" id="2tzsP0sc6ICCIvpUdsIsVWqnY7u" />
+  <component name="ProjectViewState">
+    <option name="hideEmptyMiddlePackages" value="true" />
+    <option name="showLibraryContents" value="true" />
+  </component>
+  <component name="PropertiesComponent">{
+  &quot;keyToString&quot;: {
+    &quot;Application.myProject.executor&quot;: &quot;Run&quot;,
+    &quot;RunOnceActivity.ShowReadmeOnStart&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.git.unshallow&quot;: &quot;true&quot;,
+    &quot;git-widget-placeholder&quot;: &quot;main&quot;,
+    &quot;ignore.virus.scanning.warn.message&quot;: &quot;true&quot;,
+    &quot;kotlin-language-version-configured&quot;: &quot;true&quot;,
+    &quot;node.js.detected.package.eslint&quot;: &quot;true&quot;,
+    &quot;node.js.detected.package.tslint&quot;: &quot;true&quot;,
+    &quot;node.js.selected.package.eslint&quot;: &quot;(autodetect)&quot;,
+    &quot;node.js.selected.package.tslint&quot;: &quot;(autodetect)&quot;,
+    &quot;nodejs_package_manager_path&quot;: &quot;npm&quot;,
+    &quot;vue.rearranger.settings.migration&quot;: &quot;true&quot;
+  }
+}</component>
+  <component name="SharedIndexes">
+    <attachedChunks>
+      <set>
+        <option value="bundled-jdk-9823dce3aa75-125ca727e0f0-intellij.indexing.shared.core-IU-243.23654.117" />
+        <option value="bundled-js-predefined-d6986cc7102b-822845ee3bb5-JavaScript-IU-243.23654.117" />
+      </set>
+    </attachedChunks>
+  </component>
+  <component name="SpellCheckerSettings" RuntimeDictionaries="0" Folders="0" CustomDictionaries="0" DefaultDictionary="application-level" UseSingleDictionary="true" transferred="true" />
+  <component name="TaskManager">
+    <task active="true" id="Default" summary="Default task">
+      <changelist id="fcd50079-15b5-454a-bed0-d288648a8fd7" name="Changes" comment="" />
+      <created>1741366211510</created>
+      <option name="number" value="Default" />
+      <option name="presentableId" value="Default" />
+      <updated>1741366211510</updated>
+      <workItem from="1741366213458" duration="2912000" />
+      <workItem from="1741418942544" duration="399000" />
+      <workItem from="1741432693422" duration="10664000" />
+      <workItem from="1741512242251" duration="6635000" />
+      <workItem from="1741536377711" duration="4133000" />
+      <workItem from="1741541820564" duration="1168000" />
+      <workItem from="1741578741275" duration="812000" />
+      <workItem from="1741579605239" duration="5115000" />
+    </task>
+    <servers />
+  </component>
+  <component name="TypeScriptGeneratedFilesManager">
+    <option name="version" value="3" />
+  </component>
+</project>

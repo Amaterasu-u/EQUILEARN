@@ -9,7 +9,7 @@ import javafx.scene.layout.Background;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.VBox;
 import javafx.scene.text.Font;
-git add
+
 public class ProfileScene {
 
     public static Parent build(SceneNavigator nav, Font dyslexicFont) {

@@ -61,6 +61,14 @@ public class UIHelper {
      * @param height the height of the pane.
      * @return a Pane with particle effects.
      */
+    /**
+     * Creates a Pane with an animated paper airplane particle effect.
+     * Now the particles are interactive: clicking a particle makes it vanish quickly.
+     *
+     * @param width  the width of the pane.
+     * @param height the height of the pane.
+     * @return a Pane with particle effects.
+     */
     public static Pane createPaperAirplaneParticlePane(double width, double height) {
         Pane pane = new Pane();
         pane.setPickOnBounds(false);
@@ -119,12 +127,28 @@ public class UIHelper {
             );
             particleTimeline.setOnFinished(e -> pane.getChildren().remove(particle));
             particleTimeline.play();
+
+            // Make the particle interactive: on click, fade it out quickly.
+            particle.setOnMouseClicked(e -> {
+                Timeline vanishTimeline = new Timeline(
+                        new KeyFrame(Duration.ZERO,
+                                new KeyValue(particle.opacityProperty(), particle.getOpacity())
+                        ),
+                        new KeyFrame(Duration.millis(300),
+                                new KeyValue(particle.opacityProperty(), 0.0)
+                        )
+                );
+                vanishTimeline.setOnFinished(ev -> pane.getChildren().remove(particle));
+                vanishTimeline.play();
+            });
+
             pane.getChildren().add(particle);
         }));
         emitterTimeline.setCycleCount(Timeline.INDEFINITE);
         emitterTimeline.play();
         return pane;
     }
+
 
     /**
      * Wraps the given Node in a StackPane and adds a dynamic particle effect layer.
