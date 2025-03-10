@@ -56,8 +56,6 @@ public class TicTacToeScene {
         boardGrid.setVgap(10);
 
         Button[][] board = new Button[SIZE][SIZE];
-        // Current player, starting with "X"
-        final String[] currentPlayer = {"X"};
         // Flag to disable board after game round ends
         final boolean[] gameOver = {false};
 
@@ -70,16 +68,20 @@ public class TicTacToeScene {
                 final int r = row;
                 final int c = col;
                 cell.setOnAction(e -> {
+                    // If cell is empty and game is not over, process user's move.
                     if (cell.getText().isEmpty() && !gameOver[0]) {
-                        cell.setText(currentPlayer[0]);
-                        if (checkWinner(board, currentPlayer[0])) {
+                        // User move: mark as "X"
+                        cell.setText("X");
+                        // Check if user wins
+                        if (checkWinner(board, "X")) {
                             gameOver[0] = true;
                             Alert winAlert = new Alert(Alert.AlertType.INFORMATION);
                             winAlert.setTitle("Game Over");
                             winAlert.setHeaderText(null);
-                            winAlert.setContentText("Player " + currentPlayer[0] + " wins!");
+                            winAlert.setContentText("You win!");
                             winAlert.showAndWait();
-                            resetGame(board, currentPlayer, gameOver);
+                            resetGame(board, gameOver);
+                            return;
                         } else if (isBoardFull(board)) {
                             gameOver[0] = true;
                             Alert drawAlert = new Alert(Alert.AlertType.INFORMATION);
@@ -87,10 +89,39 @@ public class TicTacToeScene {
                             drawAlert.setHeaderText(null);
                             drawAlert.setContentText("It's a draw!");
                             drawAlert.showAndWait();
-                            resetGame(board, currentPlayer, gameOver);
-                        } else {
-                            // Switch player
-                            currentPlayer[0] = currentPlayer[0].equals("X") ? "O" : "X";
+                            resetGame(board, gameOver);
+                            return;
+                        }
+                        // Software move: choose the first available empty cell and mark it as "O"
+                        boolean moveMade = false;
+                        for (int i = 0; i < SIZE && !moveMade; i++) {
+                            for (int j = 0; j < SIZE; j++) {
+                                if (board[i][j].getText().isEmpty()) {
+                                    board[i][j].setText("O");
+                                    moveMade = true;
+                                    break;
+                                }
+                            }
+                        }
+                        // Check if computer wins
+                        if (checkWinner(board, "O")) {
+                            gameOver[0] = true;
+                            Alert compAlert = new Alert(Alert.AlertType.INFORMATION);
+                            compAlert.setTitle("Game Over");
+                            compAlert.setHeaderText(null);
+                            compAlert.setContentText("Computer wins!");
+                            compAlert.showAndWait();
+                            resetGame(board, gameOver);
+                            return;
+                        } else if (isBoardFull(board)) {
+                            gameOver[0] = true;
+                            Alert drawAlert = new Alert(Alert.AlertType.INFORMATION);
+                            drawAlert.setTitle("Game Over");
+                            drawAlert.setHeaderText(null);
+                            drawAlert.setContentText("It's a draw!");
+                            drawAlert.showAndWait();
+                            resetGame(board, gameOver);
+                            return;
                         }
                     }
                 });
@@ -111,13 +142,13 @@ public class TicTacToeScene {
             int seconds = elapsedSeconds[0] % 60;
             timerLabel.setText(String.format("%02d:%02d", minutes, seconds));
 
-
             if (!warningShown[0] && elapsedSeconds[0] == 5 * 60) {
                 warningShown[0] = true;
                 Alert warning = new Alert(Alert.AlertType.WARNING, "You have 5 minutes left till your break ends");
                 warning.setHeaderText(null);
                 warning.show();
-            }            // When break duration is reached, return to StudentDashboardScene
+            }
+            // When break duration is reached, return to StudentDashboardScene
             if (elapsedSeconds[0] >= totalSeconds) {
                 timelineRef[0].stop();
                 nav.setRoot(StudentDashboardScene.build(nav, dyslexicFont));
@@ -174,14 +205,13 @@ public class TicTacToeScene {
     }
 
     // Resets the board for a new round while keeping the timer running.
-    private static void resetGame(Button[][] board, String[] currentPlayer, boolean[] gameOver) {
+    private static void resetGame(Button[][] board, boolean[] gameOver) {
         for (int i = 0; i < SIZE; i++) {
             for (int j = 0; j < SIZE; j++) {
                 board[i][j].setText("");
                 board[i][j].setDisable(false);
             }
         }
-        currentPlayer[0] = "X";
         gameOver[0] = false;
     }
 }
