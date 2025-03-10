@@ -13,6 +13,7 @@ import javafx.scene.image.ImageView;
 import javafx.scene.layout.*;
 import javafx.scene.text.Font;
 import javafx.util.Duration;
+
 import java.util.Objects;
 
 public class UIHelper {
@@ -56,14 +57,6 @@ public class UIHelper {
 
     /**
      * Creates a Pane with an animated paper airplane particle effect.
-     *
-     * @param width  the width of the pane.
-     * @param height the height of the pane.
-     * @return a Pane with particle effects.
-     */
-    /**
-     * Creates a Pane with an animated paper airplane particle effect.
-     * Now the particles are interactive: clicking a particle makes it vanish quickly.
      *
      * @param width  the width of the pane.
      * @param height the height of the pane.
@@ -149,7 +142,6 @@ public class UIHelper {
         return pane;
     }
 
-
     /**
      * Wraps the given Node in a StackPane and adds a dynamic particle effect layer.
      *
@@ -198,7 +190,8 @@ public class UIHelper {
         signUpButton.setOnAction(e -> {
             nav.pushCurrentRoot();
             if (role.equalsIgnoreCase("Student")) {
-                nav.setRoot(StudentSignUpScene.build(nav, dyslexicFont));
+                // Pass SpeechService instance as the third parameter
+                nav.setRoot(StudentSignUpScene.build(nav, dyslexicFont, new SpeechService()));
             } else if (role.equalsIgnoreCase("Peer")) {
                 nav.setRoot(PeerSignUpScene.build(nav, dyslexicFont));
             } else if (role.equalsIgnoreCase("Teacher")) {

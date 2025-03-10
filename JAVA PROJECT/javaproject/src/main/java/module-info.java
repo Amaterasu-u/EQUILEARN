@@ -17,6 +17,7 @@ module com.example.javaproject {
     requires javafx.swing;
     requires client.sdk;
     requires org.apache.pdfbox;
+    requires com.google.gson;
 
     opens com.example.javaproject to javafx.fxml;
     exports com.example.javaproject;

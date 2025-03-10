@@ -13,7 +13,8 @@ import javafx.scene.text.Font;
 
 public class StudentSignUpScene {
 
-    public static Parent build(SceneNavigator nav, Font dyslexicFont) {
+    // Updated build method to accept SceneNavigator, Font, and SpeechService.
+    public static Parent build(SceneNavigator nav, Font dyslexicFont, SpeechService speechService) {
         // Main layout using a VBox with spacing and centered alignment
         VBox layout = new VBox(20);
         layout.setAlignment(Pos.CENTER);
@@ -52,22 +53,19 @@ public class StudentSignUpScene {
         signUpButton.setFont(dyslexicFont);
         signUpButton.setOnAction(e -> {
             if (dyslexicRadio.isSelected()) {
-                // Navigate to the Dyslexic student sign-up scene
-                nav.navigateTo(DyslexicstudentSignUp.build(nav, dyslexicFont));
+                // Navigate to the Dyslexic student sign-up scene (pass SpeechService)
+                nav.navigateTo(DyslexicstudentSignUp.build(nav, dyslexicFont, speechService));
             } else if (regularRadio.isSelected()) {
-        nav.navigateTo(regularstudentSignUp.build(nav, dyslexicFont));
-            }
-            else if (blindRadio.isSelected()) {
-                // If you have a RegularStudentSignUpScene, navigate there.
-                // For now, we print a message or you can implement navigation.
+                nav.navigateTo(regularstudentSignUp.build(nav, dyslexicFont));
+            } else if (blindRadio.isSelected()) {
+                // If you have a Blind Student Sign Up scene, navigate there.
+                // For now, we print a message.
                 System.out.println("Blind Student Sign Up not implemented yet.");
-                // Example (if implemented):
-                // nav.navigateTo(RegularStudentSignUpScene.build(nav, dyslexicFont));
             }
         });
 
         // Add all UI elements to the layout
-        layout.getChildren().addAll(titleLabel,blindRadio, dyslexicRadio, regularRadio, signUpButton);
+        layout.getChildren().addAll(titleLabel, blindRadio, dyslexicRadio, regularRadio, signUpButton);
 
         // Wrap the layout in a StackPane so that we can add a particle effect and a back button
         StackPane root = UIHelper.addParticleEffect(layout);

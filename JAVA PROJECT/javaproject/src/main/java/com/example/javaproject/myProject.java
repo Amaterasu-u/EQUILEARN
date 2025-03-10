@@ -13,25 +13,42 @@ public class myProject extends Application {
 
     private SceneNavigator nav;
     private Scene mainScene;
+    private SpeechService speechService; // Your SpeechService instance
 
     @Override
     public void start(Stage primaryStage) {
+        // Set system properties early
+        System.setProperty("AZURE_SUBSCRIPTION_KEY", "ETo9CsMHb5gwLiiBZmPRcQt9j6a2t9bjlHLhw7WgtNDDBBlKWawuJQQJ99BCAC3pKaRXJ3w3AAAYACOG72s2");
+        System.setProperty("AZURE_SERVICE_REGION", "eastasia");
+
         // Updated resource path for the icon
-        Image icon = new Image(Objects.requireNonNull(getClass().   getResourceAsStream("/icon.png")));
+        Image icon = new Image(Objects.requireNonNull(getClass().getResourceAsStream("/icon.png")));
         primaryStage.getIcons().add(icon);
 
+        // Load your font
         Font dyslexicFont = Font.loadFont(getClass().getResourceAsStream("/fonts/FuzzyBubbles-Bold.ttf"), 14);
         if (dyslexicFont == null) {
             System.out.println("Dyslexic font not loaded, using default.");
             dyslexicFont = Font.font(14);
         }
-        // Create an initial dummy root for the Scene.
-        StackPane initialRoot = UIHelper.addParticleEffect(new StackPane());
+
+        // Create your SpeechService instance
+        speechService = new SpeechService();
+
+        // Create the main scene with an initial root.
+        // It’s important to create a root that you can later replace.
+        StackPane initialRoot = new StackPane();
         mainScene = new Scene(initialRoot, 800, 600);
+
+        // Initialize your SceneNavigator BEFORE building the RoleSelectionScene.
         nav = new SceneNavigator(primaryStage, mainScene);
-        // Set the initial scene to RoleSelectionScene.
-        Parent root = RoleSelectionScene.build(nav, dyslexicFont);
-        nav.setRoot(root);
+
+        // Now build the RoleSelectionScene and pass the non-null nav and speechService.
+        Parent roleSelectionRoot = RoleSelectionScene.build(nav, dyslexicFont, speechService);
+
+        // Set the new root into your SceneNavigator.
+        nav.setRoot(roleSelectionRoot);
+
         primaryStage.setTitle("EQUILEARN");
         primaryStage.setScene(mainScene);
         primaryStage.show();
