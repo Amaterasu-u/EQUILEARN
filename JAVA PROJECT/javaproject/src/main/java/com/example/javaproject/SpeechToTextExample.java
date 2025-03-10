@@ -6,8 +6,8 @@ import com.microsoft.cognitiveservices.speech.audio.AudioConfig;
 public class SpeechToTextExample {
     public static void main(String[] args) {
         // Replace with your subscription key and service region
-        System.setProperty("AZURE_SUBSCRIPTION_KEY", "ETo9CsMHb5gwLiiBZmPRcQt9j6a2t9bjlHLhw7WgtNDDBBlKWawuJQQJ99BCAC3pKaRXJ3w3AAAYACOG72s2");
-        System.setProperty("AZURE_SERVICE_REGION", "eastasia");
+        System.setProperty("AZURE_SUBSCRIPTION_KEY", "BqOQEMz3B30h6InCczWPeDb50cjA7pmJRlWgcRVTt1SveyrnBCw9JQQJ99BCACYeBjFXJ3w3AAAYACOGTOOW");
+        System.setProperty("AZURE_SERVICE_REGION", "eastus");
         String speechSubscriptionKey = System.getProperty("AZURE_SUBSCRIPTION_KEY");
         String serviceRegion = System.getProperty("AZURE_SERVICE_REGION");
 

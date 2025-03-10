@@ -1,5 +1,7 @@
 package com.example.javaproject;
 
+import javafx.animation.KeyFrame;
+import javafx.animation.Timeline;
 import javafx.application.Platform;
 import javafx.geometry.Pos;
 import javafx.scene.Parent;
@@ -9,10 +11,19 @@ import javafx.scene.input.KeyCode;
 import javafx.scene.layout.VBox;
 import javafx.scene.layout.Background;
 import javafx.scene.text.Font;
+import javafx.util.Duration;
 
 public class RoleSelectionScene {
 
-    // Build method now accepts SceneNavigator, Font, and SpeechService
+    // Flags to track if the welcome message has been spoken and voice commands are activated.
+    private static boolean welcomeSpoken = false;
+    private static boolean voiceActivated = false;
+    // Timeline for handling delayed space bar activation.
+    private static Timeline spaceDelay;
+    // Timeline for the one-shot recognition timeout.
+    private static Timeline timeoutDelay;
+
+    // Build method accepts SceneNavigator, Font, and SpeechService.
     public static Parent build(SceneNavigator nav, Font dyslexicFont, SpeechService speechService) {
         VBox roleSelectionLayout = new VBox(20);
         roleSelectionLayout.setAlignment(Pos.CENTER);
@@ -39,10 +50,9 @@ public class RoleSelectionScene {
         teacherButton.setFont(dyslexicFont);
         teacherButton.setStyle("-fx-text-fill: #333333;");
 
-        // Navigation actions using the passed nav
+        // Navigation actions.
         studentButton.setOnAction(e -> {
             nav.pushCurrentRoot();
-            // Pass the speechService parameter here
             nav.setRoot(StudentLoginOptionsScene.build(nav, dyslexicFont, speechService));
         });
         peerButton.setOnAction(e -> {
@@ -54,39 +64,112 @@ public class RoleSelectionScene {
             nav.setRoot(LoginScene.build(nav, dyslexicFont, "Teacher"));
         });
 
-        // Create a TTS button to read the welcome message.
         Button ttsButton = new Button("🔊 Read Welcome Message");
         ttsButton.setOnAction(e -> {
             String textToRead = "Welcome to your learning platform! Please select your role: Student, Peer, or Teacher.";
             speechService.speakText(textToRead);
+            welcomeSpoken = true;
         });
 
-        roleSelectionLayout.getChildren().addAll(welcomeLabel, roleLabel, studentButton, peerButton, teacherButton, ttsButton);
-
-        // Initialize voice commands so that saying "student", "peer", or "teacher" triggers the respective action.
-        initializeVoiceCommands(nav, dyslexicFont, speechService);
-
-        // Add a key event handler to listen for the space bar.
-        roleSelectionLayout.setOnKeyPressed(event -> {
-            if (event.getCode() == KeyCode.SPACE) {
-                String textToRead = "Welcome to your learning platform! Please select your role: Student, Peer, or Teacher.";
-                speechService.speakText(textToRead);
+        // Toggle button for activating/deactivating voice commands.
+        Button toggleVoiceButton = new Button();
+        updateToggleVoiceButtonText(toggleVoiceButton);
+        toggleVoiceButton.setOnAction(e -> {
+            if (voiceActivated) {
+                // Deactivate voice commands.
+                speechService.stopSpeechToText();
+                voiceActivated = false;
+                speechService.speakText("Voice commands deactivated.");
+                updateToggleVoiceButtonText(toggleVoiceButton);
+            } else {
+                // Activate voice commands.
+                initializeVoiceCommands(nav, dyslexicFont, speechService);
+                voiceActivated = true;
+                speechService.speakText("Voice commands activated.");
+                updateToggleVoiceButtonText(toggleVoiceButton);
             }
         });
 
-        // Ensure the layout receives focus for key events.
+        roleSelectionLayout.getChildren().addAll(welcomeLabel, roleLabel, studentButton, peerButton, teacherButton, ttsButton, toggleVoiceButton);
+
+        // Speak the initial activation prompt.
+
+
+        // Key event handling: if the user presses the space bar and voice commands aren't activated,
+        // speak the combined prompt and then wait 5 seconds before invoking one-shot recognition.
+        roleSelectionLayout.setOnKeyPressed(event -> {
+            if (event.getCode() == KeyCode.SPACE) {
+                if (!voiceActivated) {
+                    String combinedPrompt = "Welcome to your learning platform! Please select your role: Student, Peer, or Teacher. Do you want to activate voice commands? Answer yes or no.";
+                    speechService.speakText(combinedPrompt);
+                    if (spaceDelay != null) {
+                        spaceDelay.stop();
+                    }
+                    spaceDelay = new Timeline(new KeyFrame(Duration.seconds(5), e -> {
+                        askToActivateVoiceCommand(nav, dyslexicFont, speechService);
+                    }));
+                    spaceDelay.play();
+                } else {
+                    String repeatText = "Welcome to your learning platform! Please select your role: Student, Peer, or Teacher.";
+                    speechService.speakText(repeatText);
+                }
+            }
+        });
+
         roleSelectionLayout.setFocusTraversable(true);
         roleSelectionLayout.requestFocus();
 
         return UIHelper.addParticleEffect(roleSelectionLayout);
     }
 
-    // This method starts speech recognition and triggers navigation based on the recognized command.
+    // Updates the toggle button text based on the activation state.
+    private static void updateToggleVoiceButtonText(Button btn) {
+        if (voiceActivated) {
+            btn.setText("Deactivate Voice Commands");
+        } else {
+            btn.setText("Activate Voice Commands");
+        }
+    }
+
+    // Listen for a one-shot verbal answer regarding activation.
+    private static void askToActivateVoiceCommand(SceneNavigator nav, Font dyslexicFont, SpeechService speechService) {
+        speechService.startSpeechToText(recognizedText -> {
+            String answer = recognizedText.toLowerCase().trim();
+            System.out.println("Activation answer recognized: " + answer);
+            if (timeoutDelay != null) {
+                timeoutDelay.stop();
+            }
+            if (answer.contains("yes")) {
+                Platform.runLater(() -> {
+                    if (!voiceActivated) {
+                        initializeVoiceCommands(nav, dyslexicFont, speechService);
+                        voiceActivated = true;
+                        speechService.speakText("Voice commands activated.");
+                    }
+                });
+            } else {
+                Platform.runLater(() -> {
+                    speechService.speakText("Voice commands remain deactivated.");
+                });
+            }
+            speechService.stopSpeechToText();
+        });
+
+        // Timeout: if no answer is received within 10 seconds, assume "no."
+        timeoutDelay = new Timeline(new KeyFrame(Duration.seconds(10), e -> {
+            Platform.runLater(() -> {
+                speechService.speakText("No response detected. Voice commands remain deactivated.");
+            });
+            speechService.stopSpeechToText();
+        }));
+        timeoutDelay.play();
+    }
+
+    // Starts continuous voice recognition for navigation commands.
     private static void initializeVoiceCommands(SceneNavigator nav, Font dyslexicFont, SpeechService speechService) {
         speechService.startSpeechToText(recognizedText -> {
             String command = recognizedText.toLowerCase().trim();
-            System.out.println("Voice command recognized: " + command);
-            // Check for keywords and trigger button actions accordingly
+            System.out.println("Continuous voice command recognized: " + command);
             if (command.contains("student")) {
                 Platform.runLater(() -> {
                     nav.pushCurrentRoot();

@@ -14,7 +14,6 @@ import javafx.scene.text.Font;
 
 public class StudentLoginOptionsScene {
 
-    // Updated build method to accept SceneNavigator, Font, and SpeechService
     public static Parent build(SceneNavigator nav, Font dyslexicFont, SpeechService speechService) {
         VBox layout = new VBox(20);
         layout.setAlignment(Pos.CENTER);
@@ -23,26 +22,19 @@ public class StudentLoginOptionsScene {
         if (bg != null) {
             layout.setBackground(bg);
         }
+
         Label loginOptionsLabel = new Label("Select Login Option");
         loginOptionsLabel.setFont(dyslexicFont);
         loginOptionsLabel.setStyle("-fx-text-fill: #333333;");
-        Button speechToTextButton = new Button("Speech to Text Authentication");
         Button dyslexicButton = new Button("Dyslexic Student Authentication");
         Button conventionalButton = new Button("Conventional Username & Password");
-        speechToTextButton.setFont(dyslexicFont);
-        speechToTextButton.setStyle("-fx-text-fill: #333333;");
         dyslexicButton.setFont(dyslexicFont);
         dyslexicButton.setStyle("-fx-text-fill: #333333;");
         conventionalButton.setFont(dyslexicFont);
         conventionalButton.setStyle("-fx-text-fill: #333333;");
 
-        speechToTextButton.setOnAction(e -> {
-            nav.pushCurrentRoot();
-            nav.setRoot(SpeechToTextScene.build(nav, dyslexicFont));
-        });
         dyslexicButton.setOnAction(e -> {
             nav.pushCurrentRoot();
-            // Now passing the SpeechService as a parameter
             nav.setRoot(DyslexicLoginScene.build(nav, dyslexicFont, speechService));
         });
         conventionalButton.setOnAction(e -> {
@@ -50,7 +42,7 @@ public class StudentLoginOptionsScene {
             nav.setRoot(LoginScene.build(nav, dyslexicFont, "Student"));
         });
 
-        layout.getChildren().addAll(loginOptionsLabel, speechToTextButton, dyslexicButton, conventionalButton);
+        layout.getChildren().addAll(loginOptionsLabel, dyslexicButton, conventionalButton);
         StackPane root = UIHelper.addParticleEffect(layout);
         root.getChildren().add(UIHelper.createBackButton(nav));
         Button signUp = UIHelper.createSignUpButton("Student", nav, dyslexicFont);
@@ -61,30 +53,24 @@ public class StudentLoginOptionsScene {
         // Key event handling: Press space to read options aloud.
         layout.setOnKeyPressed(event -> {
             if (event.getCode() == KeyCode.SPACE) {
-                String textToRead = "Select Login Option. Press Speech to Text Authentication for voice based login, Dyslexic Student Authentication for specialized login, or Conventional Username and Password for traditional login.";
+                String textToRead = "Select Login Option. Press Dyslexic Student Authentication for specialized login, or Conventional Username and Password for traditional login.";
                 speechService.speakText(textToRead);
             }
         });
         layout.setFocusTraversable(true);
         layout.requestFocus();
 
-        // Initialize voice commands: if user speaks commands like "speech", "dyslexic", or "conventional"
+        // Initialize voice commands: if user speaks commands like "dyslexic" or "conventional"
         initializeVoiceCommands(nav, dyslexicFont, speechService);
 
         return root;
     }
 
-    // Method to start speech recognition and navigate based on voice commands
     private static void initializeVoiceCommands(SceneNavigator nav, Font dyslexicFont, SpeechService speechService) {
         speechService.startSpeechToText(recognizedText -> {
             String command = recognizedText.toLowerCase().trim();
             System.out.println("Voice command recognized: " + command);
-            if (command.contains("speech")) {
-                Platform.runLater(() -> {
-                    nav.pushCurrentRoot();
-                    nav.setRoot(SpeechToTextScene.build(nav, dyslexicFont));
-                });
-            } else if (command.contains("dyslexic")) {
+            if (command.contains("dyslexic")) {
                 Platform.runLater(() -> {
                     nav.pushCurrentRoot();
                     nav.setRoot(DyslexicLoginScene.build(nav, dyslexicFont, speechService));

@@ -15,59 +15,44 @@ public class StudentSignUpScene {
 
     // Updated build method to accept SceneNavigator, Font, and SpeechService.
     public static Parent build(SceneNavigator nav, Font dyslexicFont, SpeechService speechService) {
-        // Main layout using a VBox with spacing and centered alignment
         VBox layout = new VBox(20);
         layout.setAlignment(Pos.CENTER);
         layout.setMaxSize(Double.MAX_VALUE, Double.MAX_VALUE);
-
-        // Set a background image if available (change filename as needed)
         Background bg = UIHelper.getBackground("bg8.jpg");
         if (bg != null) {
             layout.setBackground(bg);
         }
 
-        // Title for the scene
         Label titleLabel = new Label("Student Sign Up");
         titleLabel.setFont(dyslexicFont);
         titleLabel.setStyle("-fx-text-fill: #333333;");
 
-        // Create a toggle group for student type selection
         ToggleGroup studentTypeGroup = new ToggleGroup();
-        RadioButton blindRadio = new RadioButton("Blind");
-        blindRadio.setFont(dyslexicFont);
-        blindRadio.setToggleGroup(studentTypeGroup);
-        // Dyslexic student radio button (default selection)
+        RadioButton visuallyImpairedRadio = new RadioButton("Visually Impaired");
+        visuallyImpairedRadio.setFont(dyslexicFont);
+        visuallyImpairedRadio.setToggleGroup(studentTypeGroup);
         RadioButton dyslexicRadio = new RadioButton("Dyslexic");
         dyslexicRadio.setFont(dyslexicFont);
         dyslexicRadio.setToggleGroup(studentTypeGroup);
-        dyslexicRadio.setSelected(true); // default to Dyslexic
-
-        // (Optional) Regular student radio button – if you plan to implement a regular sign-up later
+        dyslexicRadio.setSelected(true);
         RadioButton regularRadio = new RadioButton("Regular");
         regularRadio.setFont(dyslexicFont);
         regularRadio.setToggleGroup(studentTypeGroup);
         regularRadio.setSelected(true);
 
-        // Sign Up button that checks the selected option
         Button signUpButton = new Button("Sign Up");
         signUpButton.setFont(dyslexicFont);
         signUpButton.setOnAction(e -> {
-            if (dyslexicRadio.isSelected()) {
-                // Navigate to the Dyslexic student sign-up scene (pass SpeechService)
+            if (visuallyImpairedRadio.isSelected()) {
+                nav.navigateTo(VisuallyImpairedSignUpScene.build(nav, dyslexicFont, speechService));
+            } else if (dyslexicRadio.isSelected()) {
                 nav.navigateTo(DyslexicstudentSignUp.build(nav, dyslexicFont, speechService));
             } else if (regularRadio.isSelected()) {
                 nav.navigateTo(regularstudentSignUp.build(nav, dyslexicFont));
-            } else if (blindRadio.isSelected()) {
-                // If you have a Blind Student Sign Up scene, navigate there.
-                // For now, we print a message.
-                System.out.println("Blind Student Sign Up not implemented yet.");
             }
         });
 
-        // Add all UI elements to the layout
-        layout.getChildren().addAll(titleLabel, blindRadio, dyslexicRadio, regularRadio, signUpButton);
-
-        // Wrap the layout in a StackPane so that we can add a particle effect and a back button
+        layout.getChildren().addAll(titleLabel, visuallyImpairedRadio, dyslexicRadio, regularRadio, signUpButton);
         StackPane root = UIHelper.addParticleEffect(layout);
         root.getChildren().add(UIHelper.createBackButton(nav));
 
