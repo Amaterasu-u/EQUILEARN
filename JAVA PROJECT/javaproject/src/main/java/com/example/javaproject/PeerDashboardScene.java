@@ -59,9 +59,7 @@ public class PeerDashboardScene {
         topBar.setPadding(new Insets(10));
 
         // LEFT: VBox with name button and digital clock
-        Button nameButton = new Button("Name");
-        nameButton.setFont(dyslexicFont);
-        nameButton.setStyle("-fx-background-color: peachpuff; -fx-text-fill: #333333; -fx-font-size: 14px;");
+
 
         Label clockLabel = new Label();
         clockLabel.setFont(dyslexicFont);
@@ -79,16 +77,10 @@ public class PeerDashboardScene {
 
         VBox leftVBox = new VBox(10);
         leftVBox.setAlignment(Pos.CENTER_LEFT);
-        leftVBox.getChildren().addAll(nameButton, clockContainer);
+        leftVBox.getChildren().addAll(clockContainer);
         topBar.setLeft(leftVBox);
 
-        // CENTER: Welcome Label
-        Label welcomeLabel = new Label("Welcome user_name");
-        welcomeLabel.setFont(dyslexicFont);
-        welcomeLabel.setAlignment(Pos.CENTER);
-        topBar.setCenter(welcomeLabel);
 
-        // RIGHT: Dark Mode toggle, Help button, and Logout button
         HBox rightControls = new HBox(10);
         rightControls.setAlignment(Pos.CENTER_RIGHT);
 
