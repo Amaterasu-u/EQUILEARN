@@ -180,7 +180,11 @@ public class StudentDashboardScene {
             addHoverEffect(btn, circularButtonStyle);
         }
         circleButtons.getChildren().addAll(circBtn1, circBtn2, circBtn3);
-
+// Add action for the "View Routine" button to navigate to the new scene
+        circBtn1.setOnAction(e -> {
+            nav.pushCurrentRoot();
+            nav.setRoot(ViewRoutineScene.build(nav, dyslexicFont));
+        });
         centerContent.getChildren().addAll(squareGrid, circleButtons);
         dashboard.setCenter(centerContent);
 
