@@ -140,7 +140,10 @@ public class StudentDashboardScene {
             nav.setRoot(EducationScene.build(nav, dyslexicFont));
         });
 
-        Button[] squareButtons = {btn1, btn2, btn3, btn4, btn5};
+        btn5.setOnAction(e -> {
+            nav.pushCurrentRoot();
+            nav.setRoot(ExamScene.build(nav, dyslexicFont));
+        });        Button[] squareButtons = {btn1, btn2, btn3, btn4, btn5};
         for (Button btn : squareButtons) {
             btn.setStyle(squareButtonStyle);
             btn.setFont(dyslexicFont);
