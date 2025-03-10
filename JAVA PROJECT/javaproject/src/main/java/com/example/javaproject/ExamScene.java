@@ -18,8 +18,6 @@ import java.util.List;
 
 public class ExamScene {
 
-    private static boolean allFilesDownloaded = false;
-
     public static Parent build(SceneNavigator nav, Font dyslexicFont) {
         BorderPane examPane = new BorderPane();
         examPane.setPadding(new Insets(20));
@@ -57,7 +55,7 @@ public class ExamScene {
         submitButton.setOnAction(e -> {
             String grade = gradeField.getText();
             if (DataManager.getInstance().hasAssignment(grade)) {
-                // Show deadline alert
+                // Show deadline alert only if assignment exists
                 LocalDate deadline = DataManager.getInstance().getAssignmentDeadline(grade);
                 if (deadline != null) {
                     Alert deadlineAlert = new Alert(Alert.AlertType.INFORMATION, "Assignment Deadline: " + deadline);
