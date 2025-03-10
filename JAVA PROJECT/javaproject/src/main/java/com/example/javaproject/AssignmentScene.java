@@ -1,46 +1,43 @@
 package com.example.javaproject;
 
+import javafx.animation.TranslateTransition;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
 import javafx.scene.Parent;
-import javafx.scene.Scene;
 import javafx.scene.control.*;
-import javafx.scene.control.DateCell;
 import javafx.scene.layout.*;
 import javafx.scene.text.Font;
-import javafx.stage.Stage;
-import javafx.util.Callback;
+import javafx.stage.FileChooser;
 import javafx.util.Duration;
-import javafx.animation.TranslateTransition;
+
+import java.io.File;
 import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
 
 public class AssignmentScene {
 
-    // In a real application, you would persist these per-user. Here we use static variables as a stub.
-    private static String submittedAssignment = "";
-    private static String studentNameStored = "";
-    private static String studentEmailStored = "";
-    private static LocalDate deadlineStored = null;
+    private static List<File> selectedFiles = new ArrayList<>();
 
     public static Parent build(SceneNavigator nav, Font dyslexicFont) {
         BorderPane assignmentPane = new BorderPane();
         assignmentPane.setPadding(new Insets(20));
 
-        // Set background to bg5
+        // Background
         Background bg = UIHelper.getBackground("bg5.jpg");
         if (bg != null) {
             assignmentPane.setBackground(bg);
         }
 
-        // Top Bar with Back Button (same as before)
+        // Top Bar with Back Button
         HBox topBar = new HBox();
         topBar.setAlignment(Pos.TOP_LEFT);
         Node backButton = UIHelper.createBackButton(nav);
         topBar.getChildren().add(backButton);
         assignmentPane.setTop(topBar);
 
-        // Center form for giving assignments
+        // Form Container
         VBox formContainer = new VBox(15);
         formContainer.setAlignment(Pos.CENTER);
         formContainer.setPadding(new Insets(20));
@@ -50,96 +47,90 @@ public class AssignmentScene {
         Label titleLabel = new Label("Give Assignment");
         titleLabel.setFont(dyslexicFont);
 
-        TextField studentNameField = new TextField();
-        studentNameField.setPromptText("Student's Name");
-        studentNameField.setFont(dyslexicFont);
-        if (!studentNameStored.isEmpty()) {
-            studentNameField.setText(studentNameStored);
-        }
-
-        TextField studentEmailField = new TextField();
-        studentEmailField.setPromptText("Student's Email");
-        studentEmailField.setFont(dyslexicFont);
-        if (!studentEmailStored.isEmpty()) {
-            studentEmailField.setText(studentEmailStored);
-        }
-
         TextArea assignmentArea = new TextArea();
         assignmentArea.setPromptText("Provide Assignment");
         assignmentArea.setFont(dyslexicFont);
         assignmentArea.setWrapText(true);
         assignmentArea.setPrefRowCount(5);
-        if (!submittedAssignment.isEmpty()) {
-            assignmentArea.setText(submittedAssignment);
-        }
 
-        // DatePicker restricted to the months of 2025
+        // Grade Input Field
+        Label gradeLabel = new Label("Enter Class/Grade:");
+        gradeLabel.setFont(dyslexicFont);
+        TextField gradeField = new TextField();
+        gradeField.setPromptText("e.g., Grade 5, Class 10");
+        gradeField.setFont(dyslexicFont);
+
+        // Deadline Selection (DatePicker)
+        Label deadlineLabel = new Label("Select Deadline:");
+        deadlineLabel.setFont(dyslexicFont);
         DatePicker deadlinePicker = new DatePicker();
-        deadlinePicker.setPromptText("Set a Deadline (2025)");
-        deadlinePicker.setEditable(false);
-        // Restrict selectable dates to 2025
-        final Callback<DatePicker, DateCell> dayCellFactory = new Callback<>() {
-            @Override
-            public DateCell call(final DatePicker datePicker) {
-                return new DateCell() {
-                    @Override
-                    public void updateItem(LocalDate item, boolean empty) {
-                        super.updateItem(item, empty);
-                        if (item != null) {
-                            if (item.getYear() != 2025) {
-                                setDisable(true);
-                                setStyle("-fx-background-color: #ffc0cb;"); // light pink to indicate disabled
-                            }
-                        }
-                    }
-                };
+        deadlinePicker.setPromptText("Select Deadline");
+
+        // File Upload Button
+        Button fileUploadButton = new Button("Select PDFs");
+        VBox fileListContainer = new VBox(5);
+
+        fileUploadButton.setOnAction(e -> {
+            FileChooser fileChooser = new FileChooser();
+            fileChooser.getExtensionFilters().add(new FileChooser.ExtensionFilter("PDF Files", "*.pdf"));
+            List<File> files = fileChooser.showOpenMultipleDialog(null);
+            if (files != null) {
+                selectedFiles.addAll(files);
+                updateFileList(fileListContainer);
             }
-        };
-        deadlinePicker.setDayCellFactory(dayCellFactory);
-        if (deadlineStored != null) {
-            deadlinePicker.setValue(deadlineStored);
-        }
+        });
 
-        // Buttons: Submit (light green) and Edit (light purple)
-        HBox buttonContainer = new HBox(20);
-        buttonContainer.setAlignment(Pos.CENTER);
-
+        // Submit Button
         Button submitButton = new Button("Submit");
-        submitButton.setFont(dyslexicFont);
-        submitButton.setStyle("-fx-background-color: lightgreen; -fx-text-fill: #333333;");
         submitButton.setOnAction(e -> {
-            // Save assignment details persistently (stub)
-            studentNameStored = studentNameField.getText();
-            studentEmailStored = studentEmailField.getText();
-            submittedAssignment = assignmentArea.getText();
-            deadlineStored = deadlinePicker.getValue();
-            Alert alert = new Alert(Alert.AlertType.INFORMATION, "Assignment Submitted Successfully!");
-            alert.showAndWait();
+            String assignment = assignmentArea.getText();
+            String grade = gradeField.getText();
+            LocalDate deadline = deadlinePicker.getValue();
+            if (assignment.isEmpty() || grade.isEmpty() || selectedFiles.isEmpty() || deadline == null) {
+                Alert alert = new Alert(Alert.AlertType.ERROR, "Please fill all fields, select at least one PDF file, and choose a deadline!");
+                alert.showAndWait();
+            } else {
+                DataManager.getInstance().setAssignment(grade, assignment, selectedFiles, deadline);
+                Alert alert = new Alert(Alert.AlertType.INFORMATION, "Assignment Submitted!");
+                alert.showAndWait();
+            }
         });
 
-        Button editButton = new Button("Edit");
-        editButton.setFont(dyslexicFont);
-        editButton.setStyle("-fx-background-color: lightpurple; -fx-text-fill: #333333;");
-        editButton.setOnAction(e -> {
-            // Allow editing the assignment message (for simplicity, we just allow editing the text area)
-            assignmentArea.setEditable(true);
-            Alert alert = new Alert(Alert.AlertType.INFORMATION, "You can now edit the assignment.");
-            alert.showAndWait();
-        });
-
-        buttonContainer.getChildren().addAll(submitButton, editButton);
-
-        formContainer.getChildren().addAll(titleLabel, studentNameField, studentEmailField, assignmentArea, deadlinePicker, buttonContainer);
+        formContainer.getChildren().addAll(titleLabel, assignmentArea, gradeLabel, gradeField, deadlineLabel, deadlinePicker, fileUploadButton, fileListContainer, submitButton);
         assignmentPane.setCenter(formContainer);
 
-        // Optionally add a slight animation for the form entering (similar to particle effect)
+        // Animation
         TranslateTransition transition = new TranslateTransition(Duration.millis(300), formContainer);
         transition.setFromY(50);
         transition.setToY(0);
         transition.play();
 
-        // Wrap in a StackPane if needed (to add other effects)
-        StackPane rootStack = new StackPane(assignmentPane);
-        return rootStack;
+        return assignmentPane;
+    }
+
+    private static void updateFileList(VBox fileListContainer) {
+        fileListContainer.getChildren().clear();
+        for (File file : selectedFiles) {
+            HBox fileEntry = new HBox(10);
+            Label fileName = new Label(file.getName());
+            Button viewButton = new Button("View");
+            Button removeButton = new Button("Remove");
+
+            viewButton.setOnAction(e -> {
+                try {
+                    java.awt.Desktop.getDesktop().open(file);
+                } catch (Exception ex) {
+                    ex.printStackTrace();
+                }
+            });
+
+            removeButton.setOnAction(e -> {
+                selectedFiles.remove(file);
+                updateFileList(fileListContainer);
+            });
+
+            fileEntry.getChildren().addAll(fileName, viewButton, removeButton);
+            fileListContainer.getChildren().add(fileEntry);
+        }
     }
 }
