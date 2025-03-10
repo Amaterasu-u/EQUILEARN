@@ -119,7 +119,8 @@ public class ScheduleScene {
         bottomBox.getChildren().addAll(gradeEntryField, gradeSubmitButton);
         borderPane.setBottom(bottomBox);
 
-        // When the teacher clicks the "Submit Grade" button, store the current schedule in DataManager.
+        // When the teacher clicks the "Submit Grade" button, store the current schedule in DataManager,
+        // then clear the schedule grid and navigate back.
         gradeSubmitButton.setOnAction(e -> {
             String grade = gradeEntryField.getText().trim();
             if (grade.isEmpty()) {
@@ -131,6 +132,8 @@ public class ScheduleScene {
                 Alert alert = new Alert(Alert.AlertType.INFORMATION, "Schedule for " + grade + " stored in the system!");
                 alert.showAndWait();
                 gradeEntryField.clear();
+                clearScheduleGrid();
+                nav.popCurrentRoot();
             }
         });
 
@@ -249,6 +252,15 @@ public class ScheduleScene {
             sb.append("\n");
         }
         return sb.toString();
+    }
+
+    // Clears all text in the schedule grid.
+    private static void clearScheduleGrid() {
+        for (int row = 0; row < rowCount; row++) {
+            for (int col = 0; col < colCount; col++) {
+                scheduleFields[row][col].clear();
+            }
+        }
     }
 
     private static void styleLightBlue(Button btn, Font font) {
