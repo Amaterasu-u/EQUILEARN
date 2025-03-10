@@ -9,19 +9,20 @@ import javafx.scene.control.Button;
 import javafx.scene.control.TextField;
 import javafx.scene.layout.*;
 import javafx.scene.text.Font;
-
 import java.io.*;
+import java.util.Scanner;
 
 /**
  * A dynamic schedule scene that allows adding/removing rows and columns,
- * persists table contents (and size) in "schedule.txt".
+ * persists table contents (and size) in "schedule.txt", and now also stores
+ * the schedule in the DataManager when a grade is submitted.
  */
 public class ScheduleScene {
 
     // The file where we store both the table dimensions and cell data
     private static final String SCHEDULE_FILE = "schedule.txt";
 
-    // Current row/col counts, initialized to 6×6 (can be changed via buttons).
+    // Current row/col counts, initialized to 6×6.
     private static int rowCount = 6;
     private static int colCount = 6;
 
@@ -40,7 +41,7 @@ public class ScheduleScene {
         }
 
         // ----- TOP BAR -----
-        // We'll place the row/col buttons on the left, the "Submit" button on the right.
+        // We'll place the row/col buttons on the left.
         HBox topBar = new HBox(10);
         topBar.setPadding(new Insets(10));
         topBar.setAlignment(Pos.CENTER_LEFT);
@@ -58,16 +59,9 @@ public class ScheduleScene {
         Button delColBtn = new Button("Delete Column");
         styleLightBlue(delColBtn, dyslexicFont);
 
-        // Spacer to push "Submit" button to the right
-        Region spacer = new Region();
-        HBox.setHgrow(spacer, Priority.ALWAYS);
+        // (Submit button removed here)
 
-        // "Submit" button at the top-right
-        Button submitButton = new Button("Submit");
-        submitButton.setFont(dyslexicFont);
-
-        // Add all buttons to topBar
-        topBar.getChildren().addAll(addRowBtn, delRowBtn, addColBtn, delColBtn, spacer, submitButton);
+        topBar.getChildren().addAll(addRowBtn, delRowBtn, addColBtn, delColBtn);
         borderPane.setTop(topBar);
 
         // ----- CENTER: The editable schedule grid -----
@@ -113,34 +107,45 @@ public class ScheduleScene {
             }
         });
 
-        // Save the schedule when user clicks "Submit"
-        submitButton.setOnAction(e -> {
-            saveSchedule();
-            Alert alert = new Alert(Alert.AlertType.INFORMATION);
-            alert.setTitle("Schedule Saved");
-            alert.setHeaderText(null);
-            alert.setContentText("Your schedule has been saved successfully!");
-            alert.showAndWait();
+        // ----- NEW: At the bottom, a space to "Enter Grade" and a "Submit Grade" Button -----
+        HBox bottomBox = new HBox(10);
+        bottomBox.setAlignment(Pos.CENTER);
+        bottomBox.setPadding(new Insets(10));
+        TextField gradeEntryField = new TextField();
+        gradeEntryField.setPromptText("Enter Grade (e.g., Grade 5)");
+        gradeEntryField.setPrefWidth(150);
+        Button gradeSubmitButton = new Button("Submit Grade");
+        gradeSubmitButton.setFont(dyslexicFont);
+        bottomBox.getChildren().addAll(gradeEntryField, gradeSubmitButton);
+        borderPane.setBottom(bottomBox);
+
+        // When the teacher clicks the "Submit Grade" button, store the current schedule in DataManager.
+        gradeSubmitButton.setOnAction(e -> {
+            String grade = gradeEntryField.getText().trim();
+            if (grade.isEmpty()) {
+                Alert alert = new Alert(Alert.AlertType.ERROR, "Please enter a grade.");
+                alert.showAndWait();
+            } else {
+                String scheduleData = getScheduleData();
+                DataManager.getInstance().setSchedule(grade, scheduleData);
+                Alert alert = new Alert(Alert.AlertType.INFORMATION, "Schedule for " + grade + " stored in the system!");
+                alert.showAndWait();
+                gradeEntryField.clear();
+            }
         });
 
         // Wrap everything in a StackPane so we can add a back button in the corner
         StackPane stackPane = new StackPane(borderPane);
-
-        // Add the back button (reuse your UIHelper method)
         Node backButton = UIHelper.createBackButton(nav);
         StackPane.setAlignment(backButton, Pos.TOP_LEFT);
-        StackPane.setMargin(backButton, new Insets(10));
+        StackPane.setMargin(backButton, new Insets(10, 0, 0, 10));
         stackPane.getChildren().add(backButton);
 
         return stackPane;
     }
 
-    /**
-     * Builds (or rebuilds) the grid using current rowCount and colCount,
-     * creating new TextField objects and adding them to the provided GridPane.
-     */
     private static void buildGrid(GridPane grid, Font font) {
-        grid.getChildren().clear();  // Clear existing cells
+        grid.getChildren().clear();
         for (int row = 0; row < rowCount; row++) {
             for (int col = 0; col < colCount; col++) {
                 TextField cell = new TextField();
@@ -153,15 +158,8 @@ public class ScheduleScene {
         }
     }
 
-    /**
-     * Rebuilds the scheduleFields array to the new row/col size, copying
-     * over existing data (if any), then rebuilds the grid.
-     */
     private static void rebuildGrid(GridPane grid, Font font) {
-        // Create a temporary new array of the new size
         TextField[][] newFields = new TextField[rowCount][colCount];
-
-        // Copy data from the old array (within bounds)
         int minRows = Math.min(scheduleFields.length, rowCount);
         int minCols = Math.min(scheduleFields[0].length, colCount);
 
@@ -170,7 +168,6 @@ public class ScheduleScene {
                 newFields[r][c] = scheduleFields[r][c];
             }
         }
-        // If newly added rows/columns exist, create new TextFields
         for (int r = 0; r < rowCount; r++) {
             for (int c = 0; c < colCount; c++) {
                 if (newFields[r][c] == null) {
@@ -182,8 +179,6 @@ public class ScheduleScene {
             }
         }
         scheduleFields = newFields;
-
-        // Now rebuild the actual GridPane
         grid.getChildren().clear();
         for (int r = 0; r < rowCount; r++) {
             for (int c = 0; c < colCount; c++) {
@@ -192,17 +187,10 @@ public class ScheduleScene {
         }
     }
 
-    /**
-     * Saves the schedule to SCHEDULE_FILE. The first line contains the row/col
-     * counts, then each subsequent line is one row of cell data (tab-separated).
-     */
     private static void saveSchedule() {
         File file = new File(SCHEDULE_FILE);
         try (PrintWriter writer = new PrintWriter(new FileWriter(file))) {
-            // First line: rowCount \t colCount
             writer.println(rowCount + "\t" + colCount);
-
-            // Then each row's data
             for (int row = 0; row < rowCount; row++) {
                 for (int col = 0; col < colCount; col++) {
                     String text = scheduleFields[row][col].getText().replace("\t", " ");
@@ -218,10 +206,6 @@ public class ScheduleScene {
         }
     }
 
-    /**
-     * Loads schedule (including dimensions) from SCHEDULE_FILE, if it exists,
-     * and updates the grid accordingly.
-     */
     private static void loadSchedule(GridPane grid, Font font) {
         File file = new File(SCHEDULE_FILE);
         if (!file.exists()) {
@@ -229,7 +213,6 @@ public class ScheduleScene {
         }
 
         try (BufferedReader reader = new BufferedReader(new FileReader(file))) {
-            // Read first line for rowCount & colCount
             String dimensionLine = reader.readLine();
             if (dimensionLine != null) {
                 String[] dims = dimensionLine.split("\t");
@@ -238,17 +221,11 @@ public class ScheduleScene {
                     colCount = Integer.parseInt(dims[1]);
                 }
             }
-
-            // Create the scheduleFields array with new dimension
             scheduleFields = new TextField[rowCount][colCount];
-
-            // Build the grid with blank fields
             buildGrid(grid, font);
-
-            // Read each row of data
             for (int r = 0; r < rowCount; r++) {
                 String line = reader.readLine();
-                if (line == null) break; // No more lines
+                if (line == null) break;
                 String[] parts = line.split("\t", -1);
                 for (int c = 0; c < colCount && c < parts.length; c++) {
                     scheduleFields[r][c].setText(parts[c]);
@@ -259,9 +236,21 @@ public class ScheduleScene {
         }
     }
 
-    /**
-     * Utility method to style the row/column buttons in light blue.
-     */
+    private static String getScheduleData() {
+        StringBuilder sb = new StringBuilder();
+        sb.append("Rows: ").append(rowCount).append(", Cols: ").append(colCount).append("\n");
+        for (int row = 0; row < rowCount; row++) {
+            for (int col = 0; col < colCount; col++) {
+                sb.append(scheduleFields[row][col].getText());
+                if (col < colCount - 1) {
+                    sb.append("\t");
+                }
+            }
+            sb.append("\n");
+        }
+        return sb.toString();
+    }
+
     private static void styleLightBlue(Button btn, Font font) {
         btn.setFont(font);
         btn.setStyle("-fx-background-color: lightblue; -fx-text-fill: #333333;");
