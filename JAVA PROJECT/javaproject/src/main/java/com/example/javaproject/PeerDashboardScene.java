@@ -8,7 +8,6 @@ import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
 import javafx.scene.Parent;
-import javafx.scene.Scene;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
@@ -39,6 +38,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
+// PeerDashboardScene class with modifications for the "Read Story Book" button.
 public class PeerDashboardScene {
 
     private static Button draggedButton = null;
@@ -58,12 +58,11 @@ public class PeerDashboardScene {
         BorderPane topBar = new BorderPane();
         topBar.setPadding(new Insets(10));
 
-        // LEFT: Create a VBox to hold the name button and the digital clock
+        // LEFT: VBox with name button and digital clock
         Button nameButton = new Button("Name");
         nameButton.setFont(dyslexicFont);
         nameButton.setStyle("-fx-background-color: peachpuff; -fx-text-fill: #333333; -fx-font-size: 14px;");
 
-        // Digital Clock with a light purple container
         Label clockLabel = new Label();
         clockLabel.setFont(dyslexicFont);
         Timeline clockTimeline = new Timeline(new KeyFrame(Duration.seconds(1), event -> {
@@ -75,14 +74,10 @@ public class PeerDashboardScene {
         HBox clockContainer = new HBox();
         clockContainer.setAlignment(Pos.CENTER);
         clockContainer.setPadding(new Insets(5));
-        clockContainer.setStyle("-fx-background-color: #E6E6FA; "    // light purple background
-                + "-fx-background-radius: 5; "                    // rounded corners
-                + "-fx-border-color: #D8BFD8; "                   // light border for effect
-                + "-fx-border-width: 1px; "
-                + "-fx-border-radius: 5;");
+        clockContainer.setStyle("-fx-background-color: #E6E6FA; -fx-background-radius: 5; -fx-border-color: #D8BFD8; -fx-border-width: 1px; -fx-border-radius: 5;");
         clockContainer.getChildren().add(clockLabel);
 
-        VBox leftVBox = new VBox(10); // spacing between name and clock
+        VBox leftVBox = new VBox(10);
         leftVBox.setAlignment(Pos.CENTER_LEFT);
         leftVBox.getChildren().addAll(nameButton, clockContainer);
         topBar.setLeft(leftVBox);
@@ -138,20 +133,33 @@ public class PeerDashboardScene {
         VBox centerContent = new VBox(30);
         centerContent.setAlignment(Pos.CENTER);
 
-        // Grid of Square Buttons (Peer-specific functionalities)
+        // Grid of Square Buttons for various functionalities
         GridPane grid6 = new GridPane();
         grid6.setHgap(20);
         grid6.setVgap(20);
         grid6.setAlignment(Pos.CENTER);
-        String squareButtonStyle = "-fx-background-color: lightblue; -fx-text-fill: #333333; " +
-                "-fx-font-size: 14px; -fx-border-color: #333333; -fx-border-width: 1px;";
+        String squareButtonStyle = "-fx-background-color: lightblue; -fx-text-fill: #333333; -fx-font-size: 14px; -fx-border-color: #333333; -fx-border-width: 1px;";
         Button btn1 = new Button("Sign Language Practice");
-        Button btn2 = new Button("Play online Games");
+        btn1.setOnAction(e -> {
+            nav.pushCurrentRoot();
+            nav.setRoot(SignLanguagePracticeScene.build(nav, dyslexicFont));
+        });
+        // Removed "Play online Games" button
         Button btn3 = new Button("Group Project Collaboration");
+        // In PeerDashboardScene, inside the grid setup...
         Button btn4 = new Button("Career Guide");
-        Button btn5 = new Button("Homework Help");
+        btn4.setOnAction(e -> {
+            nav.pushCurrentRoot();
+            nav.setRoot(CareerGuideScene.build(nav, dyslexicFont));
+        });
         Button btn6 = new Button("Play Instrument");
-        Button[] squareButtons = {btn1, btn2, btn3, btn4, btn5, btn6};
+
+        btn6.setOnAction(e -> {
+            nav.pushCurrentRoot();
+            nav.setRoot(InstrumentLearningScene.build(nav, dyslexicFont));
+        });
+
+        Button[] squareButtons = {btn1, btn3, btn4, btn6};
         for (Button btn : squareButtons) {
             btn.setStyle(squareButtonStyle);
             btn.setFont(dyslexicFont);
@@ -160,25 +168,27 @@ public class PeerDashboardScene {
             btn.setAlignment(Pos.CENTER);
             addHoverEffect(btn, squareButtonStyle);
         }
+        // Arrange the 4 buttons in a 2x2 grid
         grid6.add(btn1, 0, 0);
-        grid6.add(btn2, 1, 0);
-        grid6.add(btn3, 2, 0);
+        grid6.add(btn3, 1, 0);
         grid6.add(btn4, 0, 1);
-        grid6.add(btn5, 1, 1);
-        grid6.add(btn6, 2, 1);
+        grid6.add(btn6, 1, 1);
 
-        // HBox of Circular Buttons (Peer-specific functionalities)
+        // HBox of Circular Buttons for additional functionalities
         HBox circleButtons = new HBox(20);
         circleButtons.setAlignment(Pos.CENTER);
-        String circularButtonStyle = "-fx-background-color: lightpink; -fx-text-fill: #333333; " +
-                "-fx-font-size: 14px; -fx-border-color: #333333; -fx-border-width: 1px; " +
-                "-fx-background-radius: 50%; -fx-border-radius: 50%;";
+        String circularButtonStyle = "-fx-background-color: lightpink; -fx-text-fill: #333333; -fx-font-size: 14px; -fx-border-color: #333333; -fx-border-width: 1px; -fx-background-radius: 50%; -fx-border-radius: 50%;";
         Button circBtn1 = new Button("Hand Writing practice");
         circBtn1.setOnAction(e -> {
             nav.pushCurrentRoot();
             nav.setRoot(HandWritingHelpScene.build(nav, dyslexicFont));
         });
+        // Modified "Read Story Book" button: navigates to StoryBookScene
         Button circBtn2 = new Button("Read Story Book");
+        circBtn2.setOnAction(e -> {
+            nav.pushCurrentRoot();
+            nav.setRoot(StoryBookScene.build(nav, dyslexicFont));
+        });
         Button circBtn3 = new Button("Study Buddy");
         Button[] circularButtonsArr = {circBtn1, circBtn2, circBtn3};
         for (Button btn : circularButtonsArr) {
@@ -201,7 +211,7 @@ public class PeerDashboardScene {
         StackPane.setMargin(backButton, new Insets(10, 0, 0, 10));
         root.getChildren().add(backButton);
 
-        // ----- File Manager Panel Setup -----
+        // ----- File Manager Panel Setup (unchanged) -----
         VBox fileManagerPanel = new VBox(10);
         fileManagerPanel.setPadding(new Insets(10));
         fileManagerPanel.setPrefWidth(400);

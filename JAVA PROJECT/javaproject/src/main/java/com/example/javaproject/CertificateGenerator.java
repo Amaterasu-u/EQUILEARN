@@ -34,7 +34,7 @@ public class CertificateGenerator {
             PDPageContentStream contentStream = new PDPageContentStream(document, page);
 
             // --- 1. Draw background template using UIHelper ---
-            Background bg = UIHelper.getBackground("bg11.jpg");
+            Background bg = UIHelper.getBackground("bg16.jpg");
             if (bg != null && !bg.getImages().isEmpty()) {
                 BackgroundImage bgImageObj = bg.getImages().get(0);
                 Image bgImage = bgImageObj.getImage();

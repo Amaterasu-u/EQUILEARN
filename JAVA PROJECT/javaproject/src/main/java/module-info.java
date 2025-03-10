@@ -15,6 +15,8 @@ module com.example.javaproject {
     requires org.mongodb.driver.core;
     requires java.mail;
     requires javafx.swing;
+    requires client.sdk;
+    requires org.apache.pdfbox;
 
     opens com.example.javaproject to javafx.fxml;
     exports com.example.javaproject;

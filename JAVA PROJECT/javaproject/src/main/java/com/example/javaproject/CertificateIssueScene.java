@@ -24,7 +24,7 @@ public class CertificateIssueScene {
     public static Parent build(SceneNavigator nav, Font dyslexicFont) {
         BorderPane root = new BorderPane();
         root.setPadding(new Insets(20));
-
+        Background bg = UIHelper.getBackground("bg17.jpg");
         // Title at the top
         Label titleLabel = new Label("Issue Certificate");
         titleLabel.setFont(dyslexicFont);

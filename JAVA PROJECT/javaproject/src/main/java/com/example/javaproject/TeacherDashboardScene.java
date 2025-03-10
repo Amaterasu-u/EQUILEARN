@@ -9,16 +9,20 @@ import javafx.geometry.Pos;
 import javafx.scene.Node;
 import javafx.scene.Parent;
 import javafx.scene.control.*;
+import javafx.scene.control.DateCell;
 import javafx.scene.input.Dragboard;
 import javafx.scene.input.TransferMode;
 import javafx.scene.layout.*;
 import javafx.scene.text.Font;
 import javafx.stage.FileChooser;
+import javafx.util.Callback;
 import javafx.util.Duration;
+import javafx.animation.FadeTransition;
 
 import java.awt.Desktop;
 import java.io.File;
 import java.io.IOException;
+import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -28,6 +32,8 @@ public class TeacherDashboardScene {
 
     private static Button draggedButton = null;
     private static boolean darkMode = false;
+    // Notification label to display reminder notifications on the dashboard
+    private static Label notificationLabel = new Label();
 
     public static Parent build(SceneNavigator nav, Font dyslexicFont) {
 
@@ -130,9 +136,13 @@ public class TeacherDashboardScene {
             nav.pushCurrentRoot();
             nav.setRoot(AnnouncementScene.build(nav, dyslexicFont));
         });
-        Button btn2 = new Button("Join Discussions");
-        Button btn3 = new Button("Grade Assignments");
-        Button btn4 = new Button("Upcoming Events");
+        // "Give Assignments" button now navigates to AssignmentScene
+        Button btn3 = new Button("Give Assignments");
+        btn3.setOnAction(e -> {
+            nav.pushCurrentRoot();
+            nav.setRoot(AssignmentScene.build(nav, dyslexicFont));
+        });
+        // "Issue Certificate" button navigates to CertificateIssueScene
         Button btn5 = new Button("Issue Certificate");
         btn5.setOnAction(e -> {
             nav.pushCurrentRoot();
@@ -140,7 +150,7 @@ public class TeacherDashboardScene {
         });
         Button btn6 = new Button("Review Feedback");
 
-        Button[] squareButtons = {btn1, btn2, btn3, btn4, btn5, btn6};
+        Button[] squareButtons = {btn1, btn3, btn5, btn6};
         for (Button btn : squareButtons) {
             btn.setStyle(squareButtonStyle);
             btn.setFont(dyslexicFont);
@@ -149,12 +159,11 @@ public class TeacherDashboardScene {
             btn.setAlignment(Pos.CENTER);
             addHoverEffect(btn, squareButtonStyle);
         }
+        // Arrange the 4 buttons in a 2x2 grid
         grid6.add(btn1, 0, 0);
-        grid6.add(btn2, 1, 0);
-        grid6.add(btn3, 2, 0);
-        grid6.add(btn4, 0, 1);
-        grid6.add(btn5, 1, 1);
-        grid6.add(btn6, 2, 1);
+        grid6.add(btn3, 1, 0);
+        grid6.add(btn5, 0, 1);
+        grid6.add(btn6, 1, 1);
 
         HBox circleButtons = new HBox(20);
         circleButtons.setAlignment(Pos.CENTER);
@@ -167,7 +176,11 @@ public class TeacherDashboardScene {
             nav.pushCurrentRoot();
             nav.setRoot(IndividualizedEducationPlanScene.build(nav, dyslexicFont));
         });
-        Button circBtn2 = new Button("Extend Deadlines");
+        Button circBtn2 = new Button("Set Reminders");
+        circBtn2.setOnAction(e -> {
+            nav.pushCurrentRoot();
+            nav.setRoot(ReminderScene.build(nav, dyslexicFont));
+        });
         Button circBtn3 = new Button("Create Schedules");
         circBtn3.setOnAction(e -> {
             nav.pushCurrentRoot();
@@ -195,6 +208,12 @@ public class TeacherDashboardScene {
         StackPane.setAlignment(backButton, Pos.TOP_LEFT);
         StackPane.setMargin(backButton, new Insets(10, 0, 0, 10));
         rootStack.getChildren().add(backButton);
+
+        // Add the notification label for reminders (overlay on dashboard)
+        notificationLabel.setVisible(false);
+        StackPane.setAlignment(notificationLabel, Pos.TOP_CENTER);
+        StackPane.setMargin(notificationLabel, new Insets(50, 0, 0, 0)); // Adjust margin as needed
+        rootStack.getChildren().add(notificationLabel);
 
         // ----- File Manager Panel Setup (unchanged) -----
         VBox fileManagerPanel = new VBox(10);
@@ -329,6 +348,8 @@ public class TeacherDashboardScene {
 
         return rootStack;
     }
+
+
 
     private static void addHoverEffect(Button btn, String originalStyle) {
         btn.setOnMouseEntered(e -> btn.setStyle(originalStyle + " -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.5), 10, 0, 0, 0);"));
@@ -495,4 +516,23 @@ public class TeacherDashboardScene {
             root.setStyle("");
         }
     }
+
+    public static void displayReminderNotification(String message) {
+        notificationLabel.setText(message);
+        notificationLabel.setStyle("-fx-background-color: yellow; -fx-text-fill: black; -fx-padding: 10; -fx-font-size: 14px;");
+        notificationLabel.setOpacity(1);
+        notificationLabel.setVisible(true);
+
+        // Use a FadeTransition to hide the label after 5 seconds
+        FadeTransition fade = new FadeTransition(Duration.seconds(5), notificationLabel);
+        fade.setFromValue(1.0);
+        fade.setToValue(0.0);
+        fade.setOnFinished(e -> {
+            notificationLabel.setVisible(false);
+            notificationLabel.setOpacity(1); // Reset opacity for future notifications
+        });
+        fade.play();
+    }
+
+
 }

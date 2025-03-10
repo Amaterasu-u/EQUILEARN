@@ -12,23 +12,21 @@ import javafx.scene.control.ScrollPane;
 import javafx.scene.control.Toggle;
 import javafx.scene.control.ToggleGroup;
 import javafx.scene.control.Alert.AlertType;
-import javafx.scene.layout.BorderPane;
-import javafx.scene.layout.HBox;
-import javafx.scene.layout.Region;
-import javafx.scene.layout.StackPane;
-import javafx.scene.layout.VBox;
+import javafx.scene.layout.*;
 import javafx.scene.text.Font;
 import java.util.ArrayList;
 import java.util.List;
 
 public class IndividualizedEducationPlanScene {
 
+
     // Five branches with 15 questions each.
     private static final String[] learningHabitsQuestions = {
+
             "1. The student regularly completes homework on time.",
             "2. The student actively participates in class discussions.",
             "3. The student demonstrates effective time management skills.",
-            "4. The student uses study aids effectively.",
+            "4. The student uses study gitaids effectively.",
             "5. The student seeks help when encountering difficult topics.",
             "6. The student organizes study materials efficiently.",
             "7. The student maintains focus during lessons.",
@@ -58,6 +56,7 @@ public class IndividualizedEducationPlanScene {
             "13. The student integrates personal interests into assignments.",
             "14. The student is motivated by topics aligning with their passions.",
             "15. The student seeks mentorship in areas of academic interest."
+
     };
 
     private static final String[] strengthsQuestions = {
@@ -119,7 +118,7 @@ public class IndividualizedEducationPlanScene {
         root.setPadding(new Insets(20));
 
         // TODO: Add background image code here, e.g.:
-        // root.setBackground(UIHelper.getBackground("yourBackgroundImage.jpg"));
+         root.setBackground(UIHelper.getBackground("bg14.jpg"));
 
         // Title at the top
         Label titleLabel = new Label("Individualized Education Plan Wizard");
