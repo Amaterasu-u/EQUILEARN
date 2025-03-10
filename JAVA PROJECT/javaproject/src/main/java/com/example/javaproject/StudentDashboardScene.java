@@ -147,6 +147,12 @@ public class StudentDashboardScene {
             nav.setRoot(EducationScene.build(nav, dyslexicFont));
         });
 
+        btn4.setOnAction(e -> {
+            nav.pushCurrentRoot();
+            nav.setRoot(FocusModeScene.build(nav, dyslexicFont));
+        });
+// ...
+
         btn5.setOnAction(e -> {
             nav.pushCurrentRoot();
             nav.setRoot(ExamScene.build(nav, dyslexicFont));
