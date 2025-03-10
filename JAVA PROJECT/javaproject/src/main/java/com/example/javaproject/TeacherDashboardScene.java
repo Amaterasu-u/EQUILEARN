@@ -148,7 +148,11 @@ public class TeacherDashboardScene {
             nav.pushCurrentRoot();
             nav.setRoot(CertificateIssueScene.build(nav, dyslexicFont));
         });
-        Button btn6 = new Button("Review Feedback");
+        Button btn6 = new Button("Class Preparation");
+        btn6.setOnAction(e -> {
+            nav.pushCurrentRoot();
+            nav.setRoot(ClassPreparationScene.build(nav, dyslexicFont));
+        });
 
         Button[] squareButtons = {btn1, btn3, btn5, btn6};
         for (Button btn : squareButtons) {

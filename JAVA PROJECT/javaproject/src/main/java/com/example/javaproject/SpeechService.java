@@ -1,5 +1,7 @@
 package com.example.javaproject;
 
+
+
 import com.microsoft.cognitiveservices.speech.*;
 import com.microsoft.cognitiveservices.speech.audio.AudioConfig;
 import javafx.application.Platform;

@@ -144,8 +144,11 @@ public class PeerDashboardScene {
             nav.pushCurrentRoot();
             nav.setRoot(SignLanguagePracticeScene.build(nav, dyslexicFont));
         });
-        // Removed "Play online Games" button
-        Button btn3 = new Button("Group Project Collaboration");
+        Button btn3 = new Button("Match with your Peer");
+        btn3.setOnAction(e -> {
+            nav.pushCurrentRoot();
+            nav.setRoot(CompatibilityTestScene.build(nav, dyslexicFont));
+        });
         // In PeerDashboardScene, inside the grid setup...
         Button btn4 = new Button("Career Guide");
         btn4.setOnAction(e -> {
@@ -190,6 +193,10 @@ public class PeerDashboardScene {
             nav.setRoot(StoryBookScene.build(nav, dyslexicFont));
         });
         Button circBtn3 = new Button("Study Buddy");
+        circBtn3.setOnAction(e -> {
+            nav.pushCurrentRoot();
+            nav.setRoot(StudyBuddyScene.build(nav, dyslexicFont));
+        });
         Button[] circularButtonsArr = {circBtn1, circBtn2, circBtn3};
         for (Button btn : circularButtonsArr) {
             btn.setStyle(circularButtonStyle);
