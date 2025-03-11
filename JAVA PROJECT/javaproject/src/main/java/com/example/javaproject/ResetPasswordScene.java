@@ -8,17 +8,24 @@ import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.PasswordField;
 import javafx.scene.control.TextField;
+import javafx.scene.layout.Background;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.scene.text.Font;
 
 public class ResetPasswordScene {
 
-    public static Parent build(SceneNavigator nav, Font dyslexicFont, String email) {
+    public static Parent build(SceneNavigator nav, Font dyslexicFont, String role, String email) {
         VBox layout = new VBox(20);
         layout.setAlignment(Pos.CENTER);
+        layout.setPadding(new Insets(20));
         layout.setMaxSize(Double.MAX_VALUE, Double.MAX_VALUE);
 
+        // Optionally set a scoreboard-themed background
+        Background bg = UIHelper.getBackground("bg17.jpg"); // adjust filename if needed
+        if (bg != null) {
+            layout.setBackground(bg);
+        }
         Label label = new Label("Reset Password");
         label.setFont(dyslexicFont);
         label.setStyle("-fx-text-fill: #333333;");
@@ -39,17 +46,29 @@ public class ResetPasswordScene {
         resetPasswordButton.setFont(dyslexicFont);
         resetPasswordButton.setOnAction(e -> {
             String enteredOtp = otpField.getText();
+
+            // 1) Verify OTP
             if (OTPService.verifyOTP(email, enteredOtp)) {
+                // 2) Check password match
                 if (newPasswordField.getText().equals(confirmNewPasswordField.getText())) {
-                    AuthenticationService.updatePassword("regularstudent", email, newPasswordField.getText());
+
+                    // Determine collection
+                    String collectionName = role.equalsIgnoreCase("Student")
+                            ? "regularstudent"
+                            : role.toLowerCase() + "s";
+
+                    // 3) Update password by email
+                    AuthenticationService.updatePasswordByEmail(collectionName, email, newPasswordField.getText());
+
+                    // 4) Show success
                     Alert alert = new Alert(Alert.AlertType.INFORMATION);
                     alert.setTitle("Password Reset Successful");
                     alert.setHeaderText(null);
                     alert.setContentText("Your password has been reset successfully!");
                     alert.showAndWait();
 
-                    // Navigate to Student Login Page
-                    nav.setRoot(LoginScene.build(nav, dyslexicFont, "Student"));
+                    // 5) Back to role-specific login
+                    nav.setRoot(LoginScene.build(nav, dyslexicFont, role));
                 } else {
                     Alert alert = new Alert(Alert.AlertType.ERROR);
                     alert.setTitle("Password Reset Failed");
@@ -67,6 +86,7 @@ public class ResetPasswordScene {
         });
 
         layout.getChildren().addAll(label, otpField, newPasswordField, confirmNewPasswordField, resetPasswordButton);
+
         StackPane root = new StackPane(layout);
         StackPane.setAlignment(layout, Pos.CENTER);
         StackPane.setMargin(layout, new Insets(20));

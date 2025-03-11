@@ -16,22 +16,22 @@ public class LoginScene {
         VBox loginLayout = new VBox(20);
         loginLayout.setAlignment(Pos.CENTER);
         loginLayout.setMaxSize(Double.MAX_VALUE, Double.MAX_VALUE);
+
         Background bg = UIHelper.getBackground("bg7.jpg");
         if (bg != null) {
             loginLayout.setBackground(bg);
         }
 
-        // Derive a larger font for all UI elements (except back button)
+        // Derive larger fonts
         Font bigFont = Font.font(dyslexicFont.getFamily(), dyslexicFont.getSize() + 6);
-        // Derive a big bold font for the top title.
         Font titleFont = Font.font(dyslexicFont.getFamily(), FontWeight.BOLD, dyslexicFont.getSize() + 12);
 
-        // Top Title Label at the top middle with new text in big bold fonts
+        // Title
         Label topTitleLabel = new Label("EquiLearn: Empowering every learner with inclusive education");
         topTitleLabel.setFont(titleFont);
         topTitleLabel.setStyle("-fx-text-fill: #333333;");
 
-        // Username Field
+        // Username
         Label usernameLabel = new Label("Username:");
         usernameLabel.setFont(bigFont);
         usernameLabel.setStyle("-fx-text-fill: #333333;");
@@ -39,7 +39,7 @@ public class LoginScene {
         usernameField.setMaxWidth(200);
         usernameField.setStyle("-fx-font-size: " + bigFont.getSize() + "px; -fx-pref-height: 40px;");
 
-        // Password Field & Visible Password Field (for "Show Password")
+        // Password
         Label passwordLabel = new Label("Password:");
         passwordLabel.setFont(bigFont);
         passwordLabel.setStyle("-fx-text-fill: #333333;");
@@ -47,6 +47,7 @@ public class LoginScene {
         passwordField.setMaxWidth(200);
         passwordField.setStyle("-fx-font-size: " + bigFont.getSize() + "px; -fx-pref-height: 40px;");
 
+        // Optional: visible password field
         TextField visiblePasswordField = new TextField();
         visiblePasswordField.setMaxWidth(200);
         visiblePasswordField.setStyle("-fx-font-size: " + bigFont.getSize() + "px; -fx-pref-height: 40px; -fx-text-fill: #333333;");
@@ -54,7 +55,7 @@ public class LoginScene {
         visiblePasswordField.setVisible(false);
         visiblePasswordField.textProperty().bindBidirectional(passwordField.textProperty());
 
-        // CheckBox to toggle password visibility
+        // Show Password checkbox
         CheckBox showPasswordCheckBox = new CheckBox("Show Password");
         showPasswordCheckBox.setFont(bigFont);
         showPasswordCheckBox.setStyle("-fx-text-fill: #333333;");
@@ -72,18 +73,23 @@ public class LoginScene {
             }
         });
 
-        // Login Button with authentication
+        // Determine Mongo collection name based on role
+        String collectionName = role.equalsIgnoreCase("Student")
+                ? "regularstudent"
+                : role.toLowerCase() + "s";
+
+        // Login button
         Button submitButton = new Button("Login");
         submitButton.setFont(bigFont);
         submitButton.setStyle("-fx-text-fill: #333333; -fx-background-radius: 15px; -fx-font-size: " + bigFont.getSize() + "px;");
         submitButton.setAlignment(Pos.CENTER);
         submitButton.setOnAction(e -> {
-            String collectionName = role.equalsIgnoreCase("Student") ? "regularstudent" : role.toLowerCase() + "s";
             boolean isAuthenticated = AuthenticationService.authenticateUser(
                     collectionName,
                     usernameField.getText(),
                     passwordField.getText()
             );
+
             if (isAuthenticated) {
                 System.out.println("Login successful for user: " + usernameField.getText());
                 nav.pushCurrentRoot();
@@ -94,16 +100,19 @@ public class LoginScene {
                     nav.setRoot(PeerDashboardScene.build(nav, dyslexicFont));
                 } else if (role.equalsIgnoreCase("Teacher")) {
                     nav.setRoot(TeacherDashboardScene.build(nav, dyslexicFont));
-                } else { // Default to StudentDashboardScene
+                } else { // Default: Student
                     nav.setRoot(StudentDashboardScene.build(nav, dyslexicFont));
                 }
             } else {
                 System.out.println("Login failed for user: " + usernameField.getText());
+
+                // If username doesn't exist
                 if (!AuthenticationService.isUsernameValid(collectionName, usernameField.getText())) {
                     usernameField.setStyle("-fx-border-color: red; -fx-font-size: " + bigFont.getSize() + "px; -fx-pref-height: 40px;");
                 } else {
                     usernameField.setStyle("-fx-font-size: " + bigFont.getSize() + "px; -fx-pref-height: 40px;");
                 }
+                // If password is invalid
                 if (!AuthenticationService.isPasswordValid(collectionName, usernameField.getText(), passwordField.getText())) {
                     passwordField.setStyle("-fx-border-color: red; -fx-font-size: " + bigFont.getSize() + "px; -fx-pref-height: 40px;");
                     visiblePasswordField.setStyle("-fx-border-color: red; -fx-font-size: " + bigFont.getSize() + "px; -fx-pref-height: 40px; -fx-text-fill: #333333;");
@@ -120,19 +129,37 @@ public class LoginScene {
             }
         });
 
-        // Forgot Password Button
+        // Forgot Password
         Button forgotPasswordButton = new Button("Forgot Password");
         forgotPasswordButton.setFont(bigFont);
         forgotPasswordButton.setStyle("-fx-text-fill: #333333; -fx-background-radius: 15px; -fx-font-size: " + bigFont.getSize() + "px;");
         forgotPasswordButton.setAlignment(Pos.CENTER);
         forgotPasswordButton.setOnAction(e -> {
-            String email = usernameField.getText();
+            // 1) Get the username
+            String username = usernameField.getText();
+
+            // 2) Fetch the email from DB
+            String email = AuthenticationService.getEmailByUsername(collectionName, username);
+
+            // 3) If user/email not found
+            if (email == null) {
+                Alert alert = new Alert(Alert.AlertType.ERROR);
+                alert.setTitle("User Not Found");
+                alert.setHeaderText(null);
+                alert.setContentText("No user found with that username. Please try again.");
+                alert.showAndWait();
+                return;
+            }
+
+            // 4) Send OTP
             OTPService.sendOTP(email);
             System.out.println("OTP sent to: " + email);
-            nav.setRoot(ResetPasswordScene.build(nav, dyslexicFont, email));
+
+            // 5) Navigate to ResetPasswordScene
+            nav.setRoot(ResetPasswordScene.build(nav, dyslexicFont, role, email));
         });
 
-        // Add all nodes to the login layout in order (title, username, password, etc.)
+        // Add nodes to layout
         loginLayout.getChildren().addAll(
                 topTitleLabel,
                 usernameLabel,
@@ -145,10 +172,11 @@ public class LoginScene {
                 forgotPasswordButton
         );
 
-        // Wrap the layout in a StackPane to allow for particle effects and back button
+        // Wrap in a StackPane for particle effects, back button, etc.
         StackPane root = UIHelper.addParticleEffect(loginLayout);
-        // Add a single back button (unchanged)
         root.getChildren().add(UIHelper.createBackButton(nav));
+
+        // Sign Up button (optional)
         Button signUp = UIHelper.createSignUpButton(role, nav, dyslexicFont);
         signUp.setFont(bigFont);
         signUp.setStyle(signUp.getStyle() + " -fx-background-radius: 15px; -fx-font-size: " + bigFont.getSize() + "px;");
