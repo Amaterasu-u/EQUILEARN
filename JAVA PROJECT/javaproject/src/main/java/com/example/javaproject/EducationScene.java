@@ -28,7 +28,7 @@ public class EducationScene {
         mainPane.setPadding(new Insets(20));
 
         // Set a background image (ensure "bgEdu.jpg" is in your resources)
-        Background bg = UIHelper.getBackground("bgEdu.jpg");
+        Background bg = UIHelper.getBackground("bg19.jpg");
         if (bg != null) {
             mainPane.setBackground(bg);
         }

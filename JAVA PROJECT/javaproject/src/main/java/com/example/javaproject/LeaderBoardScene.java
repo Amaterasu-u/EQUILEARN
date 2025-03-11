@@ -2,7 +2,6 @@ package com.example.javaproject;
 
 import com.mongodb.client.MongoCollection;
 import com.mongodb.client.MongoCursor;
-import com.mongodb.client.model.Sorts;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Parent;
@@ -26,7 +25,7 @@ public class LeaderBoardScene {
         layout.setMaxSize(Double.MAX_VALUE, Double.MAX_VALUE);
 
         // Optionally set a scoreboard-themed background
-        Background bg = UIHelper.getBackground("leaderboard_bg.jpg"); // adjust filename if needed
+        Background bg = UIHelper.getBackground("bg8.jpg"); // adjust filename if needed
         if (bg != null) {
             layout.setBackground(bg);
         }

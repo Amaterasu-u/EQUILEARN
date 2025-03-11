@@ -137,7 +137,7 @@ public class StudentDashboardScene {
             nav.pushCurrentRoot();
             nav.setRoot(StudentSubmitWorkScene.build(nav, dyslexicFont));
         });
-          btn2.setOnAction(e -> {
+        btn2.setOnAction(e -> {
             nav.pushCurrentRoot();
             nav.setRoot(BreakActivityScene.build(nav, dyslexicFont));
         });
@@ -182,6 +182,7 @@ public class StudentDashboardScene {
         Button circBtn1 = new Button("View Routine");
         Button circBtn2 = new Button("peer match");
         Button circBtn3 = new Button("Leaderboard_Scene");
+
         Button[] circularButtonsArr = {circBtn1, circBtn2, circBtn3};
         for (Button btn : circularButtonsArr) {
             btn.setStyle(circularButtonStyle);
@@ -197,6 +198,7 @@ public class StudentDashboardScene {
             nav.pushCurrentRoot();
             nav.setRoot(ViewRoutineScene.build(nav, dyslexicFont));
         });
+
         circBtn2.setOnAction(e -> {
             PeerMatching.showPeerMatchingDialog(nav.getPrimaryStage());
         });

@@ -8,6 +8,7 @@ import javafx.scene.control.Alert;
 import javafx.scene.control.Label;
 import javafx.scene.control.RadioButton;
 import javafx.scene.control.ScrollPane;
+import javafx.scene.control.TextField;
 import javafx.scene.control.Toggle;
 import javafx.scene.control.ToggleGroup;
 import javafx.scene.control.Button;
@@ -22,8 +23,29 @@ import java.util.List;
 
 public class CompatibilityTestScene {
 
+    // Inner class to represent a peer
+    private static class Peer {
+        String name;
+        String skills;
+
+        Peer(String name, String skills) {
+            this.name = name;
+            this.skills = skills;
+        }
+    }
+
+    // Build a pre-set list of 50 peers (for demo purposes)
+    private static List<Peer> buildPeerList() {
+        List<Peer> peers = new ArrayList<>();
+        // Create 50 sample peers with varying "compatibility" attributes.
+        for (int i = 1; i <= 50; i++) {
+            peers.add(new Peer("Peer " + i, "Expertise in subject area " + i));
+        }
+        return peers;
+    }
+
     public static Parent build(SceneNavigator nav, Font dyslexicFont) {
-        // Main layout with padding and background bg17
+        // Main layout with padding and background
         BorderPane mainPane = new BorderPane();
         mainPane.setPadding(new Insets(20));
         Background bg = UIHelper.getBackground("bg17.jpg");
@@ -36,6 +58,16 @@ public class CompatibilityTestScene {
         titleLabel.setFont(dyslexicFont);
         mainPane.setTop(titleLabel);
         BorderPane.setAlignment(titleLabel, Pos.CENTER);
+
+        // Optional: Student Name Field for Personalization
+        HBox nameBox = new HBox(10);
+        nameBox.setAlignment(Pos.CENTER_LEFT);
+        Label nameLabel = new Label("Student Name:");
+        nameLabel.setFont(dyslexicFont);
+        TextField nameField = new TextField();
+        nameField.setPromptText("Enter your name");
+        nameField.setFont(dyslexicFont);
+        nameBox.getChildren().addAll(nameLabel, nameField);
 
         // Create a list of 15 questions
         List<String> questions = new ArrayList<>();
@@ -85,24 +117,56 @@ public class CompatibilityTestScene {
         ScrollPane scrollPane = new ScrollPane(questionsBox);
         scrollPane.setFitToWidth(true);
         scrollPane.setPrefHeight(500);
-        mainPane.setCenter(scrollPane);
+
+        // Combine student name field and questions in one vertical box
+        VBox centerContent = new VBox(20, nameBox, scrollPane);
+        centerContent.setPadding(new Insets(10));
+
+        mainPane.setCenter(centerContent);
 
         // Submit button at the bottom
         Button submitButton = new Button("Submit");
         submitButton.setFont(dyslexicFont);
         submitButton.setOnAction(e -> {
-            // In this example, we simply count the number of "Yes" answers.
-            int yesCount = 0;
+            // Validate that the student name is provided
+            String studentName = nameField.getText().trim();
+            if (studentName.isEmpty()) {
+                Alert alert = new Alert(Alert.AlertType.ERROR, "Please enter your name.");
+                alert.showAndWait();
+                return;
+            }
+            // Validate that all questions have an answer
             for (ToggleGroup tg : toggleGroups) {
-                Toggle selected = tg.getSelectedToggle();
-                if (selected != null && ((RadioButton)selected).getText().equalsIgnoreCase("Yes")) {
-                    yesCount++;
+                if (tg.getSelectedToggle() == null) {
+                    Alert alert = new Alert(Alert.AlertType.ERROR, "Please answer all the questions.");
+                    alert.showAndWait();
+                    return;
                 }
             }
+            // Points system: each "Yes" gives one point.
+            int points = 0;
+            for (ToggleGroup tg : toggleGroups) {
+                Toggle selected = tg.getSelectedToggle();
+                if (selected != null && ((RadioButton) selected).getText().equalsIgnoreCase("Yes")) {
+                    points++;
+                }
+            }
+            // Build the peer list (50 peers pre-set)
+            List<Peer> peers = buildPeerList();
+            // Map the total points (0 to 15) to an index in 0 to 49.
+            int peerIndex = (points * (peers.size() - 1)) / questions.size();
+            Peer selectedPeer = peers.get(peerIndex);
+
+            // Build a dynamic message that matches the student.
+            String resultMessage = "Hello " + studentName + ",\n\n" +
+                    "You answered 'Yes' to " + points + " out of " + questions.size() + " questions.\n\n" +
+                    "We recommend you connect with " + selectedPeer.name + ".\n" +
+                    selectedPeer.skills + "\n\n" +
+                    "This peer's experience and expertise are well-suited to support your academic journey.";
             Alert resultAlert = new Alert(Alert.AlertType.INFORMATION);
             resultAlert.setTitle("Compatibility Test Result");
             resultAlert.setHeaderText(null);
-            resultAlert.setContentText("You answered 'Yes' to " + yesCount + " out of " + questions.size() + " questions.");
+            resultAlert.setContentText(resultMessage);
             resultAlert.showAndWait();
         });
 
@@ -111,7 +175,7 @@ public class CompatibilityTestScene {
         bottomBox.setPadding(new Insets(10));
         mainPane.setBottom(bottomBox);
 
-        // Wrap with particle effect and add the back button
+        // Wrap with particle effect and add the back button for navigation.
         StackPane rootStack = UIHelper.addParticleEffect(mainPane);
         Node backButton = UIHelper.createBackButton(nav);
         StackPane.setAlignment(backButton, Pos.TOP_LEFT);

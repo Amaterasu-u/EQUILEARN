@@ -136,7 +136,7 @@ public class PeerDashboardScene {
             nav.pushCurrentRoot();
             nav.setRoot(SignLanguagePracticeScene.build(nav, dyslexicFont));
         });
-        Button btn3 = new Button("Match with your Peer");
+        Button btn3 = new Button("Match with your Student");
         btn3.setOnAction(e -> {
             nav.pushCurrentRoot();
             nav.setRoot(CompatibilityTestScene.build(nav, dyslexicFont));

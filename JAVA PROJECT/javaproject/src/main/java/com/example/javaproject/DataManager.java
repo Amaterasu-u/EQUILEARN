@@ -15,7 +15,7 @@ public class DataManager {
     private Map<String, LocalDate> assignmentDeadlines = new HashMap<>();
     private Map<String, String> schedules = new HashMap<>();
 
-    // Student submissions (keyed by grade)
+
     private Map<String, List<File>> studentSubmissions = new HashMap<>();
 
     private DataManager() {}
@@ -27,7 +27,7 @@ public class DataManager {
         return instance;
     }
 
-    // Assignment methods
+
     public void setAssignment(String grade, String assignment, List<File> files, LocalDate deadline) {
         assignments.put(grade, assignment);
         examFiles.put(grade, new ArrayList<>(files));
@@ -61,7 +61,7 @@ public class DataManager {
         }
     }
 
-    // Schedule methods
+
     public void setSchedule(String grade, String scheduleData) {
         schedules.put(grade, scheduleData);
     }
@@ -74,12 +74,12 @@ public class DataManager {
         return schedules.containsKey(grade);
     }
 
-    // Clears all stored schedules.
+
     public void clearSchedules() {
         schedules.clear();
     }
 
-    // Student submissions methods
+
     public void setStudentSubmissions(String grade, List<File> files) {
         studentSubmissions.put(grade, new ArrayList<>(files));
     }

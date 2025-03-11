@@ -120,14 +120,13 @@ public class IndividualizedEducationPlanScene {
         // TODO: Add background image code here, e.g.:
          root.setBackground(UIHelper.getBackground("bg14.jpg"));
 
-        // Title at the top
+
         Label titleLabel = new Label("Individualized Education Plan Wizard");
         titleLabel.setFont(dyslexicFont);
         titleLabel.setAlignment(Pos.CENTER);
         root.setTop(titleLabel);
         BorderPane.setAlignment(titleLabel, Pos.CENTER);
 
-        // Create wizard pages for each branch.
         List<WizardPage> pages = new ArrayList<>();
         pages.add(new WizardPage("Learning Habits", learningHabitsQuestions, dyslexicFont));
         pages.add(new WizardPage("Interests", interestsQuestions, dyslexicFont));
@@ -135,14 +134,14 @@ public class IndividualizedEducationPlanScene {
         pages.add(new WizardPage("Weaknesses", weaknessesQuestions, dyslexicFont));
         pages.add(new WizardPage("Special Features", specialFeaturesQuestions, dyslexicFont));
 
-        // Container for the current wizard page.
+
         StackPane pageHolder = new StackPane();
         ScrollPane scrollPane = new ScrollPane(pages.get(0));
         scrollPane.setFitToWidth(true);
         scrollPane.setFitToHeight(true);
         pageHolder.getChildren().add(scrollPane);
 
-        // Navigation buttons
+
         Button prevButton = new Button("Previous");
         Button nextButton = new Button("Next");
         Button submitButton = new Button("Submit");
@@ -223,11 +222,9 @@ public class IndividualizedEducationPlanScene {
             }
         });
 
-        // Wrap the root in a StackPane and add the back button.
+
         StackPane rootStack = new StackPane(root);
-        // Create the back button using your existing helper.
-        // This button should navigate back to the previous scene.
-        // (Assuming UIHelper.createBackButton(nav) is implemented in your project.)
+
         javafx.scene.Node backButton = UIHelper.createBackButton(nav);
         StackPane.setAlignment(backButton, Pos.TOP_LEFT);
         StackPane.setMargin(backButton, new Insets(10, 0, 0, 10));
@@ -236,7 +233,6 @@ public class IndividualizedEducationPlanScene {
         return rootStack;
     }
 
-    // Analyze responses: For each branch, compute an average score and generate a tailored recommendation.
     private static String analyzeResponses(List<WizardPage> pages) {
         StringBuilder plan = new StringBuilder();
 
@@ -280,7 +276,6 @@ public class IndividualizedEducationPlanScene {
         return plan.toString();
     }
 
-    // Generate a customized recommendation for a branch based on the average rating.
     private static String generateBranchRecommendation(String branch, double avg) {
         String rec;
         switch (branch) {
@@ -335,7 +330,7 @@ public class IndividualizedEducationPlanScene {
         return rec;
     }
 
-    // Inner class representing a wizard page for one branch.
+
     private static class WizardPage extends VBox {
         private final String branchName;
         private final List<ToggleGroup> toggleGroups = new ArrayList<>();
@@ -365,7 +360,7 @@ public class IndividualizedEducationPlanScene {
             return toggleGroups;
         }
 
-        // Add a question with a 5-option Likert-scale (including "Not applicable").
+
         public void addQuestion(String questionText) {
             Label questionLabel = new Label(questionText);
             questionLabel.setFont(font);
