@@ -198,6 +198,9 @@ public class StudentDashboardScene {
             nav.pushCurrentRoot();
             nav.setRoot(ViewRoutineScene.build(nav, dyslexicFont));
         });
+        circBtn2.setOnAction(e -> {
+            PeerMatching.showPeerMatchingDialog(nav.getPrimaryStage());
+        });
         centerContent.getChildren().addAll(squareGrid, circleButtons);
         dashboard.setCenter(centerContent);
 
