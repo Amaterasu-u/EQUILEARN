@@ -36,6 +36,10 @@ public class SceneNavigator {
         mainScene.setRoot(root);
     }
 
+    public Stage getPrimaryStage() {
+        return primaryStage;
+    }
+
     // Add the missing goBack() method
     public void goBack() {
         if (!rootStack.isEmpty()) {
