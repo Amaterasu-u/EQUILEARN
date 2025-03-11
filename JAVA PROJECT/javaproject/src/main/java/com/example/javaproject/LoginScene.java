@@ -85,6 +85,7 @@ public class LoginScene {
             if (isAuthenticated) {
                 System.out.println("Login successful for user: " + usernameField.getText());
                 nav.pushCurrentRoot();
+                SessionManager.setCurrentUser(usernameField.getText());
 
                 // Navigate to different dashboards based on role
                 if (role.equalsIgnoreCase("Peer")) {

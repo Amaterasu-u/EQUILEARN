@@ -9,13 +9,19 @@ import javafx.scene.Node;
 import javafx.scene.Parent;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
+import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
+import javafx.scene.control.ScrollPane;
 import javafx.scene.control.TextField;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
+import javafx.scene.layout.Background;
 import javafx.scene.text.Font;
 import javafx.util.Duration;
+import java.time.LocalTime;
+import org.bson.Document;
+import com.mongodb.client.MongoCollection;
 
 public class FocusModeScene {
 
@@ -88,14 +94,13 @@ public class FocusModeScene {
         focusPane.setCenter(contentBox);
         BorderPane.setAlignment(contentBox, Pos.CENTER);
 
-        // Wrap the pane with a particle effect (if required)
+        // Wrap the pane with a particle effect
         StackPane rootStack = UIHelper.addParticleEffect(focusPane);
 
-        // Create the back button using the same UIHelper method as in StudentDashboardScene
+        // Create the back button and override its action to show study time.
         Node backButton = UIHelper.createBackButton(nav);
         StackPane.setAlignment(backButton, Pos.TOP_LEFT);
         StackPane.setMargin(backButton, new Insets(10, 0, 0, 10));
-        // Override the back button action to show overall Focus Mode duration before navigating back
         if (backButton instanceof Button) {
             ((Button) backButton).setOnAction(e -> {
                 long elapsedMillis = System.currentTimeMillis() - startTime;
@@ -117,9 +122,9 @@ public class FocusModeScene {
         Timeline remainingTimeline = new Timeline();
         // To store the total study time in seconds (set on submit)
         final int[] totalStudySeconds = {0};
-        // To hold the time when timers started (so that it can be accessed later)
+        // To hold the time when timers started
         final long[] timersStartTimeHolder = new long[1];
-        // Flag to ensure the warning is only shown once when time runs out
+        // Flag to ensure warning is only shown once
         final boolean[] warningShown = {false};
 
         // When Submit is clicked, parse the input and start the timers
@@ -127,9 +132,7 @@ public class FocusModeScene {
             try {
                 int minutes = Integer.parseInt(minutesInput.getText().trim());
                 totalStudySeconds[0] = minutes * 60;
-                // Reset the warning flag whenever a new session starts
                 warningShown[0] = false;
-                // Capture the start time for the timer logic
                 timersStartTimeHolder[0] = System.currentTimeMillis();
 
                 // Configure elapsed time timeline: update every second
@@ -158,7 +161,6 @@ public class FocusModeScene {
                     long remainingRemainSeconds = remainingSeconds % 60;
                     remainingTimerLabel.setText("Remaining Time: " + remainingMinutes + " minute(s) " + remainingRemainSeconds + " second(s)");
 
-                    // When remaining time reaches 0 for the first time, show warning notification.
                     if (remainingSeconds == 0 && !warningShown[0]) {
                         warningShown[0] = true;
                         Alert warningAlert = new Alert(Alert.AlertType.WARNING);
@@ -176,17 +178,17 @@ public class FocusModeScene {
             }
         });
 
-        // When "Work Completed" is clicked, stop both timers and calculate score
+        // When "Work Completed" is clicked, stop timers, calculate score, and update score in database.
         workCompletedButton.setOnAction(e -> {
             elapsedTimeline.stop();
             remainingTimeline.stop();
             if (timersStartTimeHolder[0] == 0) {
-                // No study session was started
                 return;
             }
             long elapsedSeconds = (System.currentTimeMillis() - timersStartTimeHolder[0]) / 1000;
+            int score;
             if (elapsedSeconds <= totalStudySeconds[0]) {
-                // Completed within planned time
+                score = 100;
                 scoreLabel.setText("Score: 100");
                 Alert alert = new Alert(Alert.AlertType.INFORMATION);
                 alert.setTitle("Congratulations!");
@@ -194,10 +196,9 @@ public class FocusModeScene {
                 alert.setContentText("Your work was completed within time. You scored 100 points!");
                 alert.showAndWait();
             } else {
-                // Calculate extra minutes and deduct 1 point per full extra minute
                 long extraSeconds = elapsedSeconds - totalStudySeconds[0];
-                int extraMinutes = (int) (extraSeconds / 60); // deduct 1 point per full extra minute
-                int score = 100 - extraMinutes;
+                int extraMinutes = (int) (extraSeconds / 60);
+                score = 100 - extraMinutes;
                 if(score < 0) score = 0;
                 scoreLabel.setText("Score: " + score);
                 Alert alert = new Alert(Alert.AlertType.WARNING);
@@ -206,18 +207,19 @@ public class FocusModeScene {
                 alert.setContentText("Your time limit has exceeded. With every extra minute taken one point was deducted.\nYou scored " + score + " points.");
                 alert.showAndWait();
             }
+            // Update the score in the database.
+            // Assume SessionManager.getCurrentUsername() returns the student's username.
+            String username = SessionManager.getCurrentUser();
+            Document scoreDoc = new Document("username", username)
+                    .append("score", score)
+                    .append("timestamp", System.currentTimeMillis());
+            MongoCollection<Document> scoreCollection = DatabaseConnection.getCollection("EquiLearnDB", "scores");
+            scoreCollection.insertOne(scoreDoc);
         });
 
         return rootStack;
     }
 
-    /**
-     * Helper method to add a hover effect to a button.
-     *
-     * @param btn the Button to add the effect to.
-     * @param normalStyle the normal style string.
-     * @param hoverStyle the style string when hovered.
-     */
     private static void addHoverEffect(Button btn, String normalStyle, String hoverStyle) {
         btn.setOnMouseEntered(e -> btn.setStyle(hoverStyle));
         btn.setOnMouseExited(e -> btn.setStyle(normalStyle));
