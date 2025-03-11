@@ -17,6 +17,7 @@ import javafx.scene.layout.HBox;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.scene.text.Font;
+import javafx.scene.text.FontWeight;
 import org.bson.Document;
 
 public class VisuallyImpairedSignUpScene {
@@ -34,16 +35,24 @@ public class VisuallyImpairedSignUpScene {
             layout.setBackground(bg);
         }
 
-        Label titleLabel = new Label("Visually Impaired Student Sign Up");
-        titleLabel.setFont(font);
+        // NEW TITLE in big bold fonts at the top center.
+        Font titleFont = Font.font(font.getFamily(), FontWeight.BOLD, font.getSize() + 20);
+        Label titleLabel = new Label("EquiLearn: Empowering every learner with inclusive education");
+        titleLabel.setFont(titleFont);
         titleLabel.setStyle("-fx-text-fill: #333333;");
 
         HBox emailBox = createFixedAnswerBox("Email", font, speechService);
         HBox usernameBox = createFixedAnswerBox("Username", font, speechService);
         HBox passwordBox = createFixedAnswerBox("Password", font, speechService);
 
+        // Create a larger font for buttons.
+        Font buttonFont = Font.font(font.getFamily(), font.getSize() + 10);
         Button signUpButton = new Button("Sign Up");
-        signUpButton.setFont(font);
+        signUpButton.setFont(buttonFont);
+        signUpButton.setPrefSize(300, 80);
+        signUpButton.setAlignment(Pos.CENTER);
+        // Round the corners of this square button.
+        signUpButton.setStyle("-fx-background-radius: 15px; -fx-text-fill: #333333;");
         signUpButton.setOnAction(e -> {
             TextField emailField = (TextField) emailBox.getChildren().get(0);
             TextField usernameField = (TextField) usernameBox.getChildren().get(0);
@@ -74,10 +83,19 @@ public class VisuallyImpairedSignUpScene {
             }
         });
 
+        // Enlarge the voice activation button.
         Button voiceActivation = VoiceActivationButton.create(speechService);
+        voiceActivation.setFont(buttonFont);
+        voiceActivation.setPrefSize(300, 80);
+        voiceActivation.setAlignment(Pos.CENTER);
+        voiceActivation.setStyle("-fx-background-radius: 15px; -fx-text-fill: #333333;");
 
+        // Enlarge the TTS button.
         Button ttsButton = new Button("🔊 Read Instructions");
-        ttsButton.setFont(font);
+        ttsButton.setFont(buttonFont);
+        ttsButton.setPrefSize(300, 80);
+        ttsButton.setAlignment(Pos.CENTER);
+        ttsButton.setStyle("-fx-background-radius: 15px; -fx-text-fill: #333333;");
         ttsButton.setOnAction(e -> {
             String instructions = "Please enter your email, username, and password. " +
                     "Use the microphone button next to each field to enter the information by voice. " +
@@ -97,6 +115,7 @@ public class VisuallyImpairedSignUpScene {
         layout.requestFocus();
 
         StackPane root = UIHelper.addParticleEffect(layout);
+        // Add only one back button (back button remains unchanged).
         root.getChildren().add(UIHelper.createBackButton(nav));
         return root;
     }
@@ -105,11 +124,17 @@ public class VisuallyImpairedSignUpScene {
         TextField field = new TextField();
         field.setPromptText(prompt);
         field.setMaxWidth(250);
-        field.setStyle("-fx-font-size: 18px; -fx-pref-height: 40px;");
+        // Increase the font size in the text field.
+        field.setStyle("-fx-font-size: 24px; -fx-pref-height: 50px;");
         HBox box = new HBox(10);
         box.setAlignment(Pos.CENTER);
         Button micButton = new Button("🎤");
-        micButton.setFont(font);
+        // Use an enlarged font for the microphone button.
+        Font micButtonFont = Font.font(font.getFamily(), font.getSize() + 10);
+        micButton.setFont(micButtonFont);
+        micButton.setPrefSize(50, 50);
+        micButton.setAlignment(Pos.CENTER);
+        micButton.setStyle("-fx-background-radius: 15px; -fx-text-fill: #333333;");
         micButton.setOnAction(e -> {
             speechService.startSpeechToText(recognizedText -> {
                 Platform.runLater(() -> {

@@ -1,5 +1,6 @@
 package com.example.javaproject;
 
+import javafx.animation.TranslateTransition;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Cursor;
@@ -15,13 +16,20 @@ import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
 import javafx.scene.shape.Circle;
+import javafx.scene.shape.Ellipse;
+import javafx.scene.shape.Rectangle;
+import javafx.scene.shape.Shape;
 import javafx.scene.text.Font;
 import javafx.scene.text.FontWeight;
+import javafx.util.Duration;
+import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
 
 public class MindMappingScene {
 
     public static Parent build(SceneNavigator nav, Font dyslexicFont) {
-        // Create main layout and set background to bg17
+        // Set up main pane with padding and background.
         BorderPane mainPane = new BorderPane();
         mainPane.setPadding(new Insets(20));
         Background bg = UIHelper.getBackground("bg17.jpg");
@@ -29,12 +37,11 @@ public class MindMappingScene {
             mainPane.setBackground(bg);
         }
 
-        // Derive a larger font for UI elements (except back button)
+        // Derive larger fonts.
         Font bigFont = Font.font(dyslexicFont.getFamily(), dyslexicFont.getSize() + 6);
-        // Derive a big bold font for the top title.
         Font titleFont = Font.font(dyslexicFont.getFamily(), FontWeight.BOLD, dyslexicFont.getSize() + 12);
 
-        // Title at the top: change text to the new title, using titleFont and centered.
+        // Title at the top.
         Label titleLabel = new Label("EquiLearn: Empowering every learner with inclusive education");
         titleLabel.setFont(titleFont);
         titleLabel.setStyle("-fx-text-fill: #333333;");
@@ -42,51 +49,74 @@ public class MindMappingScene {
         mainPane.setTop(titleLabel);
         BorderPane.setAlignment(titleLabel, Pos.CENTER);
 
-        // Create a pane where nodes can be added and dragged
+        // Pane where nodes will be added and dragged.
         Pane mindMapPane = new Pane();
         mindMapPane.setPrefSize(800, 600);
         mainPane.setCenter(mindMapPane);
 
-        // Button to add a new node: update font, alignment and rounded corners
+        // Button to add a new node.
         Button addNodeButton = new Button("Add Node");
         addNodeButton.setFont(bigFont);
         addNodeButton.setStyle("-fx-background-radius: 15px;");
         addNodeButton.setPrefWidth(150);
         addNodeButton.setAlignment(Pos.CENTER);
         addNodeButton.setOnAction(e -> {
-            // Create a new node as a StackPane containing a Circle and an editable TextField.
+            // Create a new node as a StackPane.
             StackPane node = new StackPane();
-            // Create the circular background
-            Circle circle = new Circle(50); // radius of 50
-            circle.setFill(Color.LIGHTYELLOW);
-            circle.setStroke(Color.BLACK);
-            // Create a TextField for the node's text
+
+            // Randomly select a shape type: 0=Circle, 1=Square, 2=Rectangle, 3=Oval.
+            int shapeType = (int)(Math.random() * 4);
+            Shape shape;
+            switch (shapeType) {
+                case 0: // Circle
+                    shape = new Circle(80); // radius = 80
+                    break;
+                case 1: // Square
+                    shape = new Rectangle(150, 150);
+                    ((Rectangle)shape).setArcWidth(30);
+                    ((Rectangle)shape).setArcHeight(30);
+                    break;
+                case 2: // Rectangle
+                    shape = new Rectangle(200, 120);
+                    ((Rectangle)shape).setArcWidth(20);
+                    ((Rectangle)shape).setArcHeight(20);
+                    break;
+                case 3: // Oval
+                    shape = new Ellipse(80, 50); // radii for oval
+                    break;
+                default:
+                    shape = new Circle(80);
+            }
+            shape.setFill(Color.LIGHTYELLOW);
+            shape.setStroke(Color.BLACK);
+
+            // Create an editable TextField for node text.
             TextField textField = new TextField("New Node");
             textField.setFont(bigFont);
-            textField.setMaxWidth(80);
+            textField.setMaxWidth(120);
             textField.setAlignment(Pos.CENTER);
-            // Remove background and border from TextField for a cleaner look
             textField.setStyle("-fx-background-color: transparent; -fx-border-color: transparent;");
-            // Add circle and textField to the StackPane
-            node.getChildren().addAll(circle, textField);
-            // Set initial size for the node (optional)
-            node.setPrefSize(100, 100);
-            // Position the node at the center of the pane
-            node.setLayoutX(mindMapPane.getWidth() / 2 - 50);
-            node.setLayoutY(mindMapPane.getHeight() / 2 - 50);
-            // Make the node draggable
+
+            // Add the shape and text to the node.
+            node.getChildren().addAll(shape, textField);
+            // Set a larger preferred size for the node.
+            node.setPrefSize(220, 220);
+            // Position the node at the center of the pane.
+            node.setLayoutX(mindMapPane.getWidth() / 2 - 110);
+            node.setLayoutY(mindMapPane.getHeight() / 2 - 110);
+            // Enable dragging of the node.
             makeDraggable(node);
-            // Add node to the mind map pane
+            // Add the node to the mind map pane.
             mindMapPane.getChildren().add(node);
         });
 
-        // Bottom container for the Add Node button
+        // Bottom container for the Add Node button.
         VBox bottomBox = new VBox(addNodeButton);
         bottomBox.setAlignment(Pos.CENTER);
         bottomBox.setPadding(new Insets(10));
         mainPane.setBottom(bottomBox);
 
-        // Wrap with particle effect and add a single back button (unchanged)
+        // Wrap with particle effect and add a single back button.
         StackPane rootStack = UIHelper.addParticleEffect(mainPane);
         Node backButton = UIHelper.createBackButton(nav);
         StackPane.setAlignment(backButton, Pos.TOP_LEFT);
@@ -96,7 +126,7 @@ public class MindMappingScene {
         return rootStack;
     }
 
-    // Helper method to enable dragging for a node
+    // Helper method to enable dragging for a node.
     private static void makeDraggable(Node node) {
         final Delta dragDelta = new Delta();
         node.setOnMousePressed(e -> {
@@ -121,7 +151,7 @@ public class MindMappingScene {
         });
     }
 
-    // Helper class to store drag offset
+    // Helper class to store drag offset.
     private static class Delta {
         double x, y;
     }

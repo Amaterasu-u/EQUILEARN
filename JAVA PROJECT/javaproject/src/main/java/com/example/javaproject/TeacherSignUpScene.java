@@ -11,11 +11,18 @@ import javafx.scene.layout.Background;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.scene.text.Font;
+import javafx.scene.text.FontWeight;
 import org.bson.Document;
 
 public class TeacherSignUpScene {
 
     public static Parent build(SceneNavigator nav, Font dyslexicFont) {
+        // Create a new font for general UI elements (increase size by 12 points).
+        Font bigFont = Font.font(dyslexicFont.getFamily(), dyslexicFont.getSize() + 12);
+
+        // Create a big bold font for the title (increase size by 20 points).
+        Font titleFont = Font.font(dyslexicFont.getFamily(), FontWeight.BOLD, dyslexicFont.getSize() + 20);
+
         VBox layout = new VBox(20);
         layout.setAlignment(Pos.CENTER);
         layout.setMaxSize(Double.MAX_VALUE, Double.MAX_VALUE);
@@ -23,23 +30,47 @@ public class TeacherSignUpScene {
         if (bg != null) {
             layout.setBackground(bg);
         }
-        Label label = new Label("Teacher Sign Up");
-        label.setFont(dyslexicFont);
-        label.setStyle("-fx-text-fill: #333333;");
+
+        // Title at the top middle.
+        Label titleLabel = new Label("EquiLearn: Empowering every learner with inclusive education");
+        titleLabel.setFont(titleFont);
+        titleLabel.setStyle("-fx-text-fill: #333333;");
+
+        // Remove the old "Teacher Sign Up" label.
+        // Instead, the title is shown at the top.
+
         TextField mailField = new TextField();
         mailField.setPromptText("Email");
+        mailField.setMaxWidth(250);
+        mailField.setFont(bigFont);
+        // Increase style for better readability.
+        mailField.setStyle("-fx-font-size: 24px; -fx-pref-height: 50px;");
+
         TextField usernameField = new TextField();
         usernameField.setPromptText("Username");
+        usernameField.setMaxWidth(250);
+        usernameField.setFont(bigFont);
+        usernameField.setStyle("-fx-font-size: 24px; -fx-pref-height: 50px;");
+
         PasswordField passwordField = new PasswordField();
         passwordField.setPromptText("Password");
+        passwordField.setMaxWidth(250);
+        passwordField.setFont(bigFont);
+        passwordField.setStyle("-fx-font-size: 24px; -fx-pref-height: 50px;");
+
         PasswordField confirmPasswordField = new PasswordField();
         confirmPasswordField.setPromptText("Confirm Password");
-        mailField.setMaxWidth(250);
-        usernameField.setMaxWidth(250);
-        passwordField.setMaxWidth(250);
         confirmPasswordField.setMaxWidth(250);
+        confirmPasswordField.setFont(bigFont);
+        confirmPasswordField.setStyle("-fx-font-size: 24px; -fx-pref-height: 50px;");
+
+        // Create a Sign Up button with larger font, bigger size, centered text, and rounded corners.
         Button signUpButton = new Button("Sign Up");
-        signUpButton.setFont(dyslexicFont);
+        signUpButton.setFont(bigFont);
+        signUpButton.setPrefWidth(300);
+        signUpButton.setPrefHeight(80);
+        signUpButton.setAlignment(Pos.CENTER);
+        signUpButton.setStyle("-fx-font-size: 24px; -fx-background-radius: 15px; -fx-text-fill: #333333;");
         signUpButton.setOnAction(e -> {
             String email = mailField.getText();
             String username = usernameField.getText();
@@ -80,7 +111,11 @@ public class TeacherSignUpScene {
             nav.pushCurrentRoot();
             nav.setRoot(LoginScene.build(nav, dyslexicFont, "Teacher"));
         });
-        layout.getChildren().addAll(label, mailField, usernameField, passwordField, confirmPasswordField, signUpButton);
+
+        // Add all components to the layout.
+        layout.getChildren().addAll(titleLabel, mailField, usernameField, passwordField, confirmPasswordField, signUpButton);
+
+        // Wrap with particle effect and add only one back button (back button remains unchanged).
         StackPane root = UIHelper.addParticleEffect(layout);
         root.getChildren().add(UIHelper.createBackButton(nav));
         return root;

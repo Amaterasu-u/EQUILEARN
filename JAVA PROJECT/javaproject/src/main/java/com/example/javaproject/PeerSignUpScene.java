@@ -4,68 +4,81 @@ import com.mongodb.client.MongoClient;
 import com.mongodb.client.MongoClients;
 import com.mongodb.client.MongoCollection;
 import com.mongodb.client.MongoDatabase;
+import javafx.geometry.Insets;
 import javafx.geometry.Pos;
+import javafx.scene.Node;
 import javafx.scene.Parent;
-import javafx.scene.control.Alert;
-import javafx.scene.control.Button;
-import javafx.scene.control.Label;
-import javafx.scene.control.PasswordField;
-import javafx.scene.control.TextField;
-import javafx.scene.layout.Background;
-import javafx.scene.layout.StackPane;
-import javafx.scene.layout.VBox;
+import javafx.scene.control.*;
+import javafx.scene.layout.*;
 import javafx.scene.text.Font;
+import javafx.scene.text.FontWeight;
 import org.bson.Document;
 
 public class PeerSignUpScene {
 
     // MongoDB connection settings
     private static final String CONNECTION_STRING = "mongodb+srv://ibnatmatin:connectdata@cluster0.y1agf.mongodb.net/?retryWrites=true&w=majority&appName=Cluster0";
-    private static MongoClient mongoClient = null;// Update if needed
-    private static final String DB_NAME = "EquiLearnDB";  // Example database name
-    private static final String COLLECTION_NAME = "peers"; // Collection for peers
+    private static final String DB_NAME = "EquiLearnDB";
+    private static final String COLLECTION_NAME = "peers";
 
     public static Parent build(SceneNavigator nav, Font dyslexicFont) {
+        // A VBox layout for all the sign-up elements
         VBox layout = new VBox(20);
         layout.setAlignment(Pos.CENTER);
         layout.setMaxSize(Double.MAX_VALUE, Double.MAX_VALUE);
 
-        // Set background image (if available)
+        // Set background image (bg7.jpg) if available
         Background bg = UIHelper.getBackground("bg7.jpg");
         if (bg != null) {
             layout.setBackground(bg);
         }
 
-        // Title Label
+        // Derive a larger font for UI elements (except the back button)
+        Font bigFont = Font.font(dyslexicFont.getFamily(), dyslexicFont.getSize() + 8);
+        // Derive a big bold font for the top title
+        Font titleFont = Font.font(dyslexicFont.getFamily(), FontWeight.BOLD, dyslexicFont.getSize() + 12);
+
+        // Title at the top center in big bold fonts
+        Label mainTitle = new Label("EquiLearn: Empowering every learner with inclusive education");
+        mainTitle.setFont(titleFont);
+        mainTitle.setStyle("-fx-text-fill: #333333;");
+
+        // Labels and text fields
         Label label = new Label("Peer Sign Up");
-        label.setFont(dyslexicFont);
+        label.setFont(bigFont);
         label.setStyle("-fx-text-fill: #333333;");
 
-        // Input Fields
         TextField emailField = new TextField();
         emailField.setPromptText("Email");
+        emailField.setFont(bigFont);
         emailField.setMaxWidth(250);
 
         TextField usernameField = new TextField();
         usernameField.setPromptText("Username");
+        usernameField.setFont(bigFont);
         usernameField.setMaxWidth(250);
 
         PasswordField passwordField = new PasswordField();
         passwordField.setPromptText("Password");
+        passwordField.setFont(bigFont);
         passwordField.setMaxWidth(250);
 
         PasswordField confirmPasswordField = new PasswordField();
         confirmPasswordField.setPromptText("Confirm Password");
+        confirmPasswordField.setFont(bigFont);
         confirmPasswordField.setMaxWidth(250);
 
-        // Optional field for skills (e.g., comma-separated values)
         TextField skillsField = new TextField();
         skillsField.setPromptText("Your Skills (comma-separated)");
+        skillsField.setFont(bigFont);
         skillsField.setMaxWidth(250);
 
-        // Sign Up Button
+        // Sign Up Button: bigger, text centered, rounded corners
         Button signUpButton = new Button("Sign Up");
-        signUpButton.setFont(dyslexicFont);
+        signUpButton.setFont(bigFont);
+        signUpButton.setPrefSize(200, 60);
+        signUpButton.setStyle("-fx-background-radius: 15px;");
+        signUpButton.setAlignment(Pos.CENTER);
         signUpButton.setOnAction(e -> {
             String email = emailField.getText().trim();
             String username = usernameField.getText().trim();
@@ -100,7 +113,7 @@ public class PeerSignUpScene {
                     return;
                 }
 
-                // Create the peer document (In production, hash your password before storing)
+                // Create the peer document
                 Document newPeer = new Document("email", email)
                         .append("username", username)
                         .append("password", password)
@@ -119,7 +132,7 @@ public class PeerSignUpScene {
                 successAlert.setContentText("You have successfully signed up!");
                 successAlert.showAndWait();
 
-                // Navigate to the login scene or peer dashboard
+                // Navigate to the login scene
                 nav.pushCurrentRoot();
                 nav.setRoot(LoginScene.build(nav, dyslexicFont, "Peer"));
             } catch (Exception ex) {
@@ -133,11 +146,24 @@ public class PeerSignUpScene {
         });
 
         // Add all nodes to the layout
-        layout.getChildren().addAll(label, emailField, usernameField, passwordField, confirmPasswordField, skillsField, signUpButton);
+        layout.getChildren().addAll(
+                mainTitle,  // New top title
+                label,
+                emailField,
+                usernameField,
+                passwordField,
+                confirmPasswordField,
+                skillsField,
+                signUpButton
+        );
 
-        // Wrap the layout in a StackPane to add particle effects and a back button
+        // Wrap the layout in a StackPane to add particle effects and a single back button
         StackPane rootPane = UIHelper.addParticleEffect(layout);
-        rootPane.getChildren().add(UIHelper.createBackButton(nav));
+        Node backButton = UIHelper.createBackButton(nav);
+        StackPane.setAlignment(backButton, Pos.TOP_LEFT);
+        StackPane.setMargin(backButton, new Insets(10));
+        rootPane.getChildren().add(backButton);
+
         return rootPane;
     }
 }

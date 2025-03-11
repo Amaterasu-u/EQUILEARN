@@ -11,6 +11,7 @@ import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
 import javafx.scene.layout.*;
 import javafx.scene.text.Font;
+import javafx.scene.text.FontWeight;
 import javafx.stage.FileChooser;
 import javafx.util.Duration;
 
@@ -24,38 +25,47 @@ public class StudentSubmitWorkScene {
     private static List<File> selectedFiles = new ArrayList<>();
 
     public static Parent build(SceneNavigator nav, Font dyslexicFont) {
+        // Derive a larger font for buttons and inputs (increase size by 12 points).
+        Font bigFont = Font.font(dyslexicFont.getFamily(), dyslexicFont.getSize() + 12);
+        // Derive a big bold font for the title (increase size by 20 points).
+        Font titleFont = Font.font(dyslexicFont.getFamily(), FontWeight.BOLD, dyslexicFont.getSize() + 20);
+
         BorderPane pane = new BorderPane();
         pane.setPadding(new Insets(20));
-        // Set background if desired (e.g., same as Student Dashboard)
+        // Set background (using bg5.jpg).
         Background bg = UIHelper.getBackground("bg5.jpg");
         if (bg != null) {
             pane.setBackground(bg);
         }
-        // Top Bar with Back Button
-        HBox topBar = new HBox();
-        topBar.setAlignment(Pos.TOP_LEFT);
-        Node backButton = UIHelper.createBackButton(nav);
-        topBar.getChildren().add(backButton);
-        pane.setTop(topBar);
 
-        // Main form container
+        // Set title at the top middle.
+        Label titleLabel = new Label("EquiLearn: Empowering every learner with inclusive education");
+        titleLabel.setFont(titleFont);
+        titleLabel.setStyle("-fx-text-fill: #333333;");
+        titleLabel.setAlignment(Pos.CENTER);
+        pane.setTop(titleLabel);
+        BorderPane.setAlignment(titleLabel, Pos.CENTER);
+
+        // Main form container.
         VBox formContainer = new VBox(15);
         formContainer.setAlignment(Pos.CENTER);
         formContainer.setPadding(new Insets(20));
         formContainer.setMaxWidth(400);
         formContainer.setStyle("-fx-background-color: rgba(255,255,255,0.8); -fx-background-radius: 10;");
 
-        Label titleLabel = new Label("Submit Your Work");
-        titleLabel.setFont(dyslexicFont);
-
-        // Input for student's class/grade
+        // Input for student's class/grade.
         TextField gradeField = new TextField();
         gradeField.setPromptText("Enter your Class/Grade (e.g., Grade 5)");
-        gradeField.setFont(dyslexicFont);
+        gradeField.setFont(bigFont);
+        gradeField.setStyle("-fx-font-size: 24px; -fx-pref-height: 50px;");
 
-        // File selection button and container
+        // File selection button.
         Button fileUploadButton = new Button("Select PDFs");
-        fileUploadButton.setFont(dyslexicFont);
+        fileUploadButton.setFont(bigFont);
+        fileUploadButton.setPrefSize(300, 80);
+        fileUploadButton.setAlignment(Pos.CENTER);
+        // Rounded corners with larger font size.
+        fileUploadButton.setStyle("-fx-font-size: 24px; -fx-background-radius: 15px; -fx-text-fill: #333333;");
         VBox fileListContainer = new VBox(5);
 
         fileUploadButton.setOnAction(e -> {
@@ -64,31 +74,34 @@ public class StudentSubmitWorkScene {
             List<File> files = fileChooser.showOpenMultipleDialog(null);
             if (files != null) {
                 selectedFiles.addAll(files);
-                updateFileList(fileListContainer, dyslexicFont);
+                updateFileList(fileListContainer, bigFont);
             }
         });
 
-        // Submit button for student work
+        // Submit button for student work.
         Button submitButton = new Button("Submit Work");
-        submitButton.setFont(dyslexicFont);
+        submitButton.setFont(bigFont);
+        submitButton.setPrefSize(300, 80);
+        submitButton.setAlignment(Pos.CENTER);
+        submitButton.setStyle("-fx-font-size: 24px; -fx-background-radius: 15px; -fx-text-fill: #333333;");
         submitButton.setOnAction(e -> {
             String grade = gradeField.getText().trim();
             if (grade.isEmpty() || selectedFiles.isEmpty()) {
                 Alert alert = new Alert(Alert.AlertType.ERROR, "Please enter your grade and select at least one PDF.");
                 alert.showAndWait();
             } else {
-                // Store the student's submissions in DataManager
+                // Store the student's submissions in DataManager.
                 DataManager.getInstance().setStudentSubmissions(grade, selectedFiles);
                 Alert alert = new Alert(Alert.AlertType.INFORMATION, "Your work has been submitted!");
                 alert.showAndWait();
-                // Clear inputs
+                // Clear inputs.
                 gradeField.clear();
                 selectedFiles.clear();
                 fileListContainer.getChildren().clear();
             }
         });
 
-        formContainer.getChildren().addAll(titleLabel, gradeField, fileUploadButton, fileListContainer, submitButton);
+        formContainer.getChildren().addAll(gradeField, fileUploadButton, fileListContainer, submitButton);
         pane.setCenter(formContainer);
 
         TranslateTransition transition = new TranslateTransition(Duration.millis(300), formContainer);
@@ -96,6 +109,7 @@ public class StudentSubmitWorkScene {
         transition.setToY(0);
         transition.play();
 
+        // Use a single back button.
         StackPane root = new StackPane(pane);
         Node backBtn = UIHelper.createBackButton(nav);
         StackPane.setAlignment(backBtn, Pos.TOP_LEFT);
@@ -114,6 +128,8 @@ public class StudentSubmitWorkScene {
             fileLabel.setFont(font);
             Button viewButton = new Button("View");
             viewButton.setFont(font);
+            viewButton.setAlignment(Pos.CENTER);
+            viewButton.setStyle("-fx-background-radius: 15px; -fx-font-size: 24px; -fx-text-fill: #333333;");
             viewButton.setOnAction(e -> {
                 try {
                     Desktop.getDesktop().open(file);
@@ -123,6 +139,8 @@ public class StudentSubmitWorkScene {
             });
             Button removeButton = new Button("Remove");
             removeButton.setFont(font);
+            removeButton.setAlignment(Pos.CENTER);
+            removeButton.setStyle("-fx-background-radius: 15px; -fx-font-size: 24px; -fx-text-fill: #333333;");
             removeButton.setOnAction(e -> {
                 selectedFiles.remove(file);
                 updateFileList(fileListContainer, font);

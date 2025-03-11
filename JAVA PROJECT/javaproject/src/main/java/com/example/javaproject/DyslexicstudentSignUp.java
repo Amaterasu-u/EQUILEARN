@@ -17,10 +17,10 @@ import org.bson.Document;
 public class DyslexicstudentSignUp {
 
     public static Parent build(SceneNavigator nav, Font dyslexicFont, SpeechService speechService) {
-        // Derive a larger font for all UI elements (except the back button)
-        Font bigFont = Font.font(dyslexicFont.getFamily(), dyslexicFont.getSize() + 6);
-        // Derive a big bold font for the top title.
-        Font titleFont = Font.font(dyslexicFont.getFamily(), FontWeight.BOLD, dyslexicFont.getSize() + 12);
+        // Derive a slightly smaller font for all UI elements (except the back button)
+        Font bigFont = Font.font(dyslexicFont.getFamily(), dyslexicFont.getSize() + 4);
+        // Derive a slightly smaller big bold font for the top title.
+        Font titleFont = Font.font(dyslexicFont.getFamily(), FontWeight.BOLD, dyslexicFont.getSize() + 10);
 
         VBox layout = new VBox(20);
         layout.setAlignment(Pos.CENTER);
@@ -40,13 +40,14 @@ public class DyslexicstudentSignUp {
         mailField.setPromptText("Email");
         mailField.setMaxWidth(250);
         mailField.setFont(bigFont);
-        mailField.setStyle("-fx-font-size: 24px; -fx-pref-height: 40px;");
+        // Slightly smaller font and preferred height.
+        mailField.setStyle("-fx-font-size: 22px; -fx-pref-height: 38px;");
 
         TextField usernameField = new TextField();
         usernameField.setPromptText("Username");
         usernameField.setMaxWidth(250);
         usernameField.setFont(bigFont);
-        usernameField.setStyle("-fx-font-size: 24px; -fx-pref-height: 40px;");
+        usernameField.setStyle("-fx-font-size: 22px; -fx-pref-height: 38px;");
 
         Label question1Label = new Label("What is the name of your first pet?");
         question1Label.setFont(bigFont);
@@ -73,10 +74,10 @@ public class DyslexicstudentSignUp {
         question5Label.setStyle("-fx-text-fill: #333333;");
         TextField answer5Field = createAnswerField("Enter your answer", bigFont);
 
-        // Sign up button with larger font, centered text and rounded corners.
+        // Sign up button with slightly smaller font, centered text and rounded corners.
         Button signUpButton = new Button("Submit");
         signUpButton.setFont(bigFont);
-        signUpButton.setStyle("-fx-background-radius: 15px; -fx-font-size: 24px; -fx-pref-height: 40px;");
+        signUpButton.setStyle("-fx-background-radius: 15px; -fx-font-size: 22px; -fx-pref-height: 38px;");
         signUpButton.setAlignment(Pos.CENTER);
         signUpButton.setOnAction(e -> {
             Document newUser = new Document("email", mailField.getText())
@@ -131,8 +132,8 @@ public class DyslexicstudentSignUp {
         TextField field = new TextField();
         field.setPromptText(prompt);
         field.setMaxWidth(250);
-        // Update style to reflect a larger font.
-        field.setStyle("-fx-font-size: 24px; -fx-pref-height: 40px;");
+        // Update style to reflect a slightly smaller font.
+        field.setStyle("-fx-font-size: 22px; -fx-pref-height: 38px;");
         return field;
     }
 }

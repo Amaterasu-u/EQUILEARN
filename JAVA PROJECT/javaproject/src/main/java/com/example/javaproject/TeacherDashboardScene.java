@@ -15,6 +15,7 @@ import javafx.scene.input.Dragboard;
 import javafx.scene.input.TransferMode;
 import javafx.scene.layout.*;
 import javafx.scene.text.Font;
+import javafx.scene.text.FontWeight;
 import javafx.stage.FileChooser;
 import javafx.util.Callback;
 import javafx.util.Duration;
@@ -26,6 +27,7 @@ import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.zip.ZipEntry;
 
 public class TeacherDashboardScene {
 
@@ -33,8 +35,14 @@ public class TeacherDashboardScene {
     private static boolean darkMode = false;
     // Notification label to display reminder notifications on the dashboard
     private static Label notificationLabel = new Label();
+    private static ZipEntry bigFont;
 
     public static Parent build(SceneNavigator nav, Font dyslexicFont) {
+
+        // Derive a bigger font for UI elements (for buttons, labels, etc.)
+        Font bigFont = Font.font(dyslexicFont.getFamily(), dyslexicFont.getSize() + 6);
+        // Derive a big bold font for the title
+        Font titleFont = Font.font(dyslexicFont.getFamily(), FontWeight.BOLD, dyslexicFont.getSize() + 12);
 
         // ----- Main Dashboard Layout -----
         BorderPane dashboard = new BorderPane();
@@ -49,21 +57,23 @@ public class TeacherDashboardScene {
         BorderPane topBar = new BorderPane();
         topBar.setPadding(new Insets(10));
 
-        // Digital Clock on Left wrapped in an HBox with fixed width & left padding
+        // Create a Label for the clock
         Label clockLabel = new Label();
         clockLabel.setFont(dyslexicFont);
+
+// Create a Timeline that updates the clockLabel every second
         Timeline clockTimeline = new Timeline(new KeyFrame(Duration.seconds(1), event -> {
             clockLabel.setText(LocalTime.now().withNano(0).toString());
         }));
         clockTimeline.setCycleCount(Animation.INDEFINITE);
         clockTimeline.play();
 
+// Wrap the clock label in a styled container and add to the left side of the top bar
         HBox leftBox = new HBox();
-        leftBox.setPrefWidth(150); // Fixed width to prevent resizing
+        leftBox.setPrefWidth(150); // Fixed width
         leftBox.setAlignment(Pos.CENTER_LEFT);
-        leftBox.setPadding(new Insets(0, 0, 0, 80)); // Left padding so clock doesn't overlap back button
+        leftBox.setPadding(new Insets(0, 0, 0, 80)); // Left padding
 
-        // Create a container for the clock with a light purple background
         HBox clockContainer = new HBox();
         clockContainer.setAlignment(Pos.CENTER);
         clockContainer.setPadding(new Insets(5));
@@ -73,21 +83,20 @@ public class TeacherDashboardScene {
                 + "-fx-border-width: 1px; "
                 + "-fx-border-radius: 5;");
         clockContainer.getChildren().add(clockLabel);
-
-        // Add the styled clock container to the left box
         leftBox.getChildren().add(clockContainer);
         topBar.setLeft(leftBox);
+
 
         // Right Side Controls: Dark Mode, Help, Logout
         HBox rightControls = new HBox(10);
         rightControls.setAlignment(Pos.CENTER_RIGHT);
 
         ToggleButton darkModeToggle = new ToggleButton("Dark Mode");
-        darkModeToggle.setFont(dyslexicFont);
+        darkModeToggle.setFont(bigFont);
         darkModeToggle.setOnAction(e -> toggleDarkMode(dashboard, darkModeToggle.isSelected()));
 
         Button helpButton = new Button("Help");
-        helpButton.setFont(dyslexicFont);
+        helpButton.setFont(bigFont);
         helpButton.setOnAction(e -> {
             Alert helpAlert = new Alert(Alert.AlertType.INFORMATION);
             helpAlert.setTitle("Help");
@@ -102,8 +111,8 @@ public class TeacherDashboardScene {
         });
 
         Button logoutButton = new Button("Logout");
-        logoutButton.setFont(dyslexicFont);
-        logoutButton.setStyle("-fx-background-color: lavender; -fx-text-fill: #333333; -fx-font-size: 14px;");
+        logoutButton.setFont(bigFont);
+        logoutButton.setStyle("-fx-background-color: lavender; -fx-text-fill: #333333; -fx-font-size: " + bigFont.getSize() + "px;");
         logoutButton.setOnAction(e -> {
             SessionManager.clearSession();
             Alert alert = new Alert(Alert.AlertType.INFORMATION);
@@ -117,7 +126,18 @@ public class TeacherDashboardScene {
 
         rightControls.getChildren().addAll(darkModeToggle, helpButton, logoutButton);
         topBar.setRight(rightControls);
-        dashboard.setTop(topBar);
+
+        // --- Title Label: Big bold title at the top of the scene ---
+        Label titleLabel = new Label("    EquiLearn: Empowering every learner with inclusive education");
+        titleLabel.setFont(titleFont);
+        titleLabel.setAlignment(Pos.CENTER);
+        titleLabel.setMaxWidth(Double.MAX_VALUE);
+
+        // Create a container for the title and the top bar.
+        VBox topContainer = new VBox(10);
+        topContainer.getChildren().addAll(titleLabel, topBar);
+        topContainer.setAlignment(Pos.CENTER);
+        dashboard.setTop(topContainer);
 
         // --- Center Content: Square & Circular Buttons ---
         VBox centerContent = new VBox(30);
@@ -128,9 +148,10 @@ public class TeacherDashboardScene {
         grid6.setVgap(20);
         grid6.setAlignment(Pos.CENTER);
         String squareButtonStyle = "-fx-background-color: lightblue; -fx-text-fill: #333333; " +
-                "-fx-font-size: 14px; -fx-border-color: #333333; -fx-border-width: 1px;";
+                "-fx-font-size: " + bigFont.getSize() + "px; -fx-border-color: #333333; -fx-border-width: 1px; " +
+                "-fx-background-radius: 15px; -fx-border-radius: 15px;";
         // "Create Announcements" button now navigates to AnnouncementScene
-        Button btn1 = new Button("Create Announcements");
+        Button btn1 = new Button("Create Announcement");
         btn1.setOnAction(e -> {
             nav.pushCurrentRoot();
             nav.setRoot(AnnouncementScene.build(nav, dyslexicFont));
@@ -156,8 +177,8 @@ public class TeacherDashboardScene {
         Button[] squareButtons = {btn1, btn3, btn5, btn6};
         for (Button btn : squareButtons) {
             btn.setStyle(squareButtonStyle);
-            btn.setFont(dyslexicFont);
-            btn.setPrefSize(150, 150);
+            btn.setFont(bigFont);
+            btn.setPrefSize(170, 170);
             btn.setWrapText(true);
             btn.setAlignment(Pos.CENTER);
             addHoverEffect(btn, squareButtonStyle);
@@ -171,7 +192,7 @@ public class TeacherDashboardScene {
         HBox circleButtons = new HBox(20);
         circleButtons.setAlignment(Pos.CENTER);
         String circularButtonStyle = "-fx-background-color: lightpink; -fx-text-fill: #333333; " +
-                "-fx-font-size: 14px; -fx-border-color: #333333; -fx-border-width: 1px; " +
+                "-fx-font-size: " + bigFont.getSize() + "px; -fx-border-color: #333333; -fx-border-width: 1px; " +
                 "-fx-background-radius: 50%; -fx-border-radius: 50%;";
         // Modified IEP button now navigates to the new Individualized Education Plan Wizard
         Button circBtn1 = new Button("Individualized Education Plans (IEPs)");
@@ -199,8 +220,8 @@ public class TeacherDashboardScene {
         Button[] circularButtonsArr = {circBtn1, circBtn2, circBtn3, circBtn4};
         for (Button btn : circularButtonsArr) {
             btn.setStyle(circularButtonStyle);
-            btn.setFont(dyslexicFont);
-            btn.setPrefSize(120, 120);
+            btn.setFont(bigFont);
+            btn.setPrefSize(140, 140);
             btn.setWrapText(true);
             btn.setAlignment(Pos.CENTER);
             addHoverEffect(btn, circularButtonStyle);
@@ -224,7 +245,7 @@ public class TeacherDashboardScene {
         StackPane.setMargin(notificationLabel, new Insets(50, 0, 0, 0)); // Adjust margin as needed
         rootStack.getChildren().add(notificationLabel);
 
-        // ----- File Manager Panel Setup (unchanged) -----
+        // ----- File Manager Panel Setup (unchanged, with updated fonts and sizes) -----
         VBox fileManagerPanel = new VBox(10);
         fileManagerPanel.setPadding(new Insets(10));
         fileManagerPanel.setPrefWidth(400);
@@ -239,47 +260,49 @@ public class TeacherDashboardScene {
         });
 
         Label fmTitle = new Label("Your Files");
-        fmTitle.setFont(dyslexicFont);
+        fmTitle.setFont(bigFont);
         fileManagerPanel.getChildren().add(fmTitle);
 
         TextField searchField = new TextField();
         searchField.setPromptText("Search files...");
-        searchField.setFont(dyslexicFont);
+        searchField.setFont(bigFont);
         fileManagerPanel.getChildren().add(searchField);
 
         HBox fileManagerButtons = new HBox(10);
         Button addFilesButton = new Button("ADD FILES");
-        addFilesButton.setFont(dyslexicFont);
-        addFilesButton.setStyle("-fx-background-color: lightgreen; -fx-text-fill: #333333;");
+        addFilesButton.setFont(bigFont);
+        addFilesButton.setStyle("-fx-background-color: lightgreen; -fx-text-fill: #333333; -fx-font-size: " + bigFont.getSize() + "px;");
         Button clearFilesButton = new Button("Clear Files");
-        clearFilesButton.setFont(dyslexicFont);
-        clearFilesButton.setStyle("-fx-background-color: tomato; -fx-text-fill: white;");
+        clearFilesButton.setFont(bigFont);
+        clearFilesButton.setStyle("-fx-background-color: tomato; -fx-text-fill: white; -fx-font-size: " + bigFont.getSize() + "px;");
         fileManagerButtons.getChildren().addAll(addFilesButton, clearFilesButton);
         fileManagerPanel.getChildren().add(fileManagerButtons);
 
         ComboBox<String> sortComboBox = new ComboBox<>();
         sortComboBox.getItems().addAll("Sort by: Name Ascending", "Sort by: Name Descending");
         sortComboBox.setPromptText("Sort Files");
+        // Use CSS styling to set the font for the combo box
+        sortComboBox.setStyle("-fx-font: " + bigFont.getSize() + "px \"" + bigFont.getFamily() + "\";");
         fileManagerPanel.getChildren().add(sortComboBox);
 
         final VBox pdfBox = new VBox(5);
         Label pdfLabel = new Label("PDF Files");
-        pdfLabel.setFont(dyslexicFont);
+        pdfLabel.setFont(bigFont);
         pdfBox.getChildren().add(pdfLabel);
 
         final VBox docBox = new VBox(5);
         Label docLabel = new Label("Doc Files");
-        docLabel.setFont(dyslexicFont);
+        docLabel.setFont(bigFont);
         docBox.getChildren().add(docLabel);
 
         final VBox imageBox = new VBox(5);
         Label imageLabel = new Label("Image Files");
-        imageLabel.setFont(dyslexicFont);
+        imageLabel.setFont(bigFont);
         imageBox.getChildren().add(imageLabel);
 
         final VBox videoBox = new VBox(5);
         Label videoLabel = new Label("Video Files");
-        videoLabel.setFont(dyslexicFont);
+        videoLabel.setFont(bigFont);
         videoBox.getChildren().add(videoLabel);
 
         VBox fileListContainer = new VBox(10);
@@ -306,7 +329,7 @@ public class TeacherDashboardScene {
             List<File> selectedFiles = fileChooser.showOpenMultipleDialog(rootStack.getScene().getWindow());
             if (selectedFiles != null) {
                 for (File file : selectedFiles) {
-                    createFileButton(file, dyslexicFont, pdfBox, docBox, imageBox, videoBox);
+                    createFileButton(file, bigFont, pdfBox, docBox, imageBox, videoBox);
                 }
                 updateUserFilesPersistence();
             }
@@ -331,9 +354,9 @@ public class TeacherDashboardScene {
         });
 
         Button fileManagerToggleButton = new Button("Files");
-        fileManagerToggleButton.setFont(dyslexicFont);
-        fileManagerToggleButton.setStyle("-fx-background-color: lightcoral; -fx-text-fill: #333333; -fx-background-radius: 50%;");
-        fileManagerToggleButton.setPrefSize(60, 60);
+        fileManagerToggleButton.setFont(bigFont);
+        fileManagerToggleButton.setStyle("-fx-background-color: lightcoral; -fx-text-fill: #333333; -fx-background-radius: 50%; -fx-font-size: " + bigFont.getSize() + "px;");
+        fileManagerToggleButton.setPrefSize(80, 80);
         StackPane.setAlignment(fileManagerToggleButton, Pos.BOTTOM_LEFT);
         StackPane.setMargin(fileManagerToggleButton, new Insets(10));
 
@@ -514,7 +537,7 @@ public class TeacherDashboardScene {
 
     public static void displayReminderNotification(String message) {
         notificationLabel.setText(message);
-        notificationLabel.setStyle("-fx-background-color: yellow; -fx-text-fill: black; -fx-padding: 10; -fx-font-size: 14px;");
+        notificationLabel.setStyle("-fx-background-color: yellow; -fx-text-fill: black; -fx-padding: 10; -fx-font-size: " + bigFont.getSize() + "px;");
         notificationLabel.setOpacity(1);
         notificationLabel.setVisible(true);
 

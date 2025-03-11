@@ -130,28 +130,7 @@ public class CareerGuideScene {
         qs.add(new Question("Are they interested in entrepreneurship or starting your own business?", "Business"));
         qs.add(new Question("Do they have a keen interest in art, design, or media production?", "Art"));
         qs.add(new Question("Are they inclined towards academic research and intellectual pursuits?", "STEM"));
-        // Additional 20 questions
-        qs.add(new Question("Do they enjoy working with computers and emerging technologies?", "STEM"));
-        qs.add(new Question("Are they fascinated by robotics and automation?", "STEM"));
-        qs.add(new Question("Does your peer like experimenting with new scientific ideas?", "STEM"));
-        qs.add(new Question("Do they find satisfaction in mentoring or guiding peers?", "Social"));
-        qs.add(new Question("Are they active in community service or volunteer work?", "Social"));
-        qs.add(new Question("Do they value teamwork and collaborative projects?", "Social"));
-        qs.add(new Question("Do they excel in debates and persuasive communication?", "Communication"));
-        qs.add(new Question("Do they feel confident when presenting to a large audience?", "Communication"));
-        qs.add(new Question("Are they interested in marketing or advertising strategies?", "Business"));
-        qs.add(new Question("Do they have a knack for financial planning or analysis?", "Business"));
-        qs.add(new Question("Are they curious about global business trends and economics?", "Business"));
-        qs.add(new Question("Do they enjoy designing graphics or digital media content?", "Art"));
-        qs.add(new Question("Are they drawn to performing arts like music or theater?", "Art"));
-        qs.add(new Question("Does your peer appreciate visiting art galleries and museums?", "Art"));
-        qs.add(new Question("Is your peer interested in software development or coding?", "STEM"));
-        qs.add(new Question("Do they like solving puzzles and logical problems?", "STEM"));
-        qs.add(new Question("Do they feel energized by brainstorming new ideas with others?", "Communication"));
-        qs.add(new Question("Are they drawn to roles that involve leadership and strategic planning?", "Business"));
-        qs.add(new Question("Do they enjoy hands-on projects in design or craftsmanship?", "Art"));
-        qs.add(new Question("Are they curious about advancements in environmental science and sustainability?", "STEM"));
-        return qs;
+      return qs;
     }
 
     // Simple inner class to represent a question with its category

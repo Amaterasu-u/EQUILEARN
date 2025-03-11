@@ -11,6 +11,7 @@ import javafx.scene.layout.Background;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.scene.text.Font;
+import javafx.scene.text.FontWeight;
 
 public class VisuallyImpairedLoginScene {
     public static Parent build(SceneNavigator nav, Font font, SpeechService speechService) {
@@ -21,8 +22,11 @@ public class VisuallyImpairedLoginScene {
         if(bg != null) {
             layout.setBackground(bg);
         }
-        Label titleLabel = new Label("Visually Impaired Student Login");
-        titleLabel.setFont(font);
+
+        // Title in big bold fonts at the top center.
+        Font titleFont = Font.font(font.getFamily(), FontWeight.BOLD, font.getSize() + 20);
+        Label titleLabel = new Label("EquiLearn: Empowering every learner with inclusive education");
+        titleLabel.setFont(titleFont);
         titleLabel.setStyle("-fx-text-fill: #333333;");
 
         TextField usernameField = new TextField();
@@ -35,8 +39,15 @@ public class VisuallyImpairedLoginScene {
         passwordField.setMaxWidth(250);
         passwordField.setStyle("-fx-font-size: 18px; -fx-pref-height: 40px;");
 
+        // Create a larger font for buttons.
+        Font buttonFont = Font.font(font.getFamily(), font.getSize() + 12);
+
         Button loginButton = new Button("Login");
-        loginButton.setFont(font);
+        loginButton.setFont(buttonFont);
+        loginButton.setPrefSize(300, 80);
+        loginButton.setAlignment(Pos.CENTER);
+        // Round the corners of the square button.
+        loginButton.setStyle("-fx-background-radius: 15px; -fx-text-fill: #333333;");
         loginButton.setOnAction(e -> {
             // Perform authentication here.
             nav.pushCurrentRoot();
@@ -45,10 +56,17 @@ public class VisuallyImpairedLoginScene {
 
         // Voice activation toggle button.
         Button voiceActivation = VoiceActivationButton.create(speechService);
+        voiceActivation.setFont(buttonFont);
+        voiceActivation.setPrefSize(300, 80);
+        voiceActivation.setAlignment(Pos.CENTER);
+        voiceActivation.setStyle("-fx-background-radius: 15px; -fx-text-fill: #333333;");
 
         // TTS instructions button.
         Button ttsButton = new Button("🔊 Read Instructions");
-        ttsButton.setFont(font);
+        ttsButton.setFont(buttonFont);
+        ttsButton.setPrefSize(300, 80);
+        ttsButton.setAlignment(Pos.CENTER);
+        ttsButton.setStyle("-fx-background-radius: 15px; -fx-text-fill: #333333;");
         ttsButton.setOnAction(e -> {
             String instructions = "Please enter your username and password, then click Login. " +
                     "Use the voice activation button to enable voice commands if you prefer.";
@@ -67,6 +85,7 @@ public class VisuallyImpairedLoginScene {
         layout.requestFocus();
 
         StackPane root = UIHelper.addParticleEffect(layout);
+        // Add only one back button (unchanged).
         root.getChildren().add(UIHelper.createBackButton(nav));
         return root;
     }

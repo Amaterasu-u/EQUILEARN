@@ -5,16 +5,14 @@ import javafx.animation.Timeline;
 import javafx.application.Platform;
 import javafx.geometry.Pos;
 import javafx.scene.Parent;
-import javafx.scene.control.Button;
-import javafx.scene.control.Label;
+import javafx.scene.control.*;
 import javafx.scene.input.KeyCode;
-import javafx.scene.layout.VBox;
-import javafx.scene.layout.Background;
+import javafx.scene.layout.*;
 import javafx.scene.text.Font;
+import javafx.scene.text.FontWeight;
 import javafx.util.Duration;
 
 public class RoleSelectionScene {
-
     // Flags to track if the welcome message has been spoken and voice commands are activated.
     private static boolean welcomeSpoken = false;
     private static boolean voiceActivated = false;
@@ -33,70 +31,106 @@ public class RoleSelectionScene {
             roleSelectionLayout.setBackground(bg);
         }
 
-        Label welcomeLabel = new Label("Welcome to your learning platform!");
-        welcomeLabel.setFont(Font.loadFont(RoleSelectionScene.class.getResourceAsStream("/fonts/FuzzyBubbles-Bold.ttf"), 48));
-        welcomeLabel.setStyle("-fx-text-fill: #333333;");
+        // Title at the top in big bold fonts.
+        Label topTitle = new Label("EquiLearn: Empowering every learner with inclusive education");
+        topTitle.setFont(Font.font(dyslexicFont.getFamily(), FontWeight.BOLD, 35));
+        topTitle.setStyle("-fx-text-fill: #333333;");
+
+        // Smaller label for role instructions.
         Label roleLabel = new Label("Please select your role:");
         roleLabel.setFont(dyslexicFont);
         roleLabel.setStyle("-fx-text-fill: #333333;");
 
-        Button studentButton = new Button("Student");
-        Button peerButton = new Button("Peer");
-        Button teacherButton = new Button("Teacher");
-        studentButton.setFont(dyslexicFont);
-        studentButton.setStyle("-fx-text-fill: #333333;");
-        peerButton.setFont(dyslexicFont);
-        peerButton.setStyle("-fx-text-fill: #333333;");
-        teacherButton.setFont(dyslexicFont);
-        teacherButton.setStyle("-fx-text-fill: #333333;");
+        // Create a new larger font for buttons.
+        Font bigButtonFont = Font.font(dyslexicFont.getFamily(), dyslexicFont.getSize() + 12);
 
-        // Navigation actions.
+        // First button: Student (light pink, large)
+        String studentStyle = "-fx-background-color: lightpink; -fx-text-fill: #333333;";
+        Button studentButton = new Button("Student");
+        studentButton.setFont(bigButtonFont);
+        studentButton.setStyle(studentStyle);
+        studentButton.setPrefSize(300, 100);
+        studentButton.setAlignment(Pos.CENTER);
         studentButton.setOnAction(e -> {
             nav.pushCurrentRoot();
             nav.setRoot(StudentLoginOptionsScene.build(nav, dyslexicFont, speechService));
         });
+        addHoverEffect(studentButton, studentStyle);
+
+        // Second button: Peer (light blue, large)
+        String peerStyle = "-fx-background-color: lightblue; -fx-text-fill: #333333;";
+        Button peerButton = new Button("Peer");
+        peerButton.setFont(bigButtonFont);
+        peerButton.setStyle(peerStyle);
+        peerButton.setPrefSize(300, 100);
+        peerButton.setAlignment(Pos.CENTER);
         peerButton.setOnAction(e -> {
             nav.pushCurrentRoot();
             nav.setRoot(LoginScene.build(nav, dyslexicFont, "Peer"));
         });
+        addHoverEffect(peerButton, peerStyle);
+
+        // Third button: Teacher (light green, large)
+        String teacherStyle = "-fx-background-color: lightgreen; -fx-text-fill: #333333;";
+        Button teacherButton = new Button("Teacher");
+        teacherButton.setFont(bigButtonFont);
+        teacherButton.setStyle(teacherStyle);
+        teacherButton.setPrefSize(300, 100);
+        teacherButton.setAlignment(Pos.CENTER);
         teacherButton.setOnAction(e -> {
             nav.pushCurrentRoot();
             nav.setRoot(LoginScene.build(nav, dyslexicFont, "Teacher"));
         });
+        addHoverEffect(teacherButton, teacherStyle);
 
+        // Fourth button: Read Welcome Message (light purple, smaller)
+        String ttsStyle = "-fx-background-color: turquoise; -fx-text-fill: #333333; -fx-font-size: " + bigButtonFont.getSize() + "px;";
         Button ttsButton = new Button("🔊 Read Welcome Message");
+        ttsButton.setFont(bigButtonFont);
+        ttsButton.setStyle(ttsStyle);
+      //  ttsButton.setPrefSize(200, 70);
+        ttsButton.setAlignment(Pos.CENTER);
         ttsButton.setOnAction(e -> {
             String textToRead = "Welcome to your learning platform! Please select your role: Student, Peer, or Teacher.";
             speechService.speakText(textToRead);
             welcomeSpoken = true;
         });
+        addHoverEffect(ttsButton, ttsStyle);
 
-        // Toggle button for activating/deactivating voice commands.
+        // Fifth button: Toggle Voice Commands (light purple, smaller)
+        String toggleStyle = "-fx-background-color: turquoise; -fx-text-fill: #333333; -fx-font-size: " + bigButtonFont.getSize() + "px;";
         Button toggleVoiceButton = new Button();
         updateToggleVoiceButtonText(toggleVoiceButton);
+        toggleVoiceButton.setFont(bigButtonFont);
+        toggleVoiceButton.setStyle(toggleStyle);
+       // toggleVoiceButton.setPrefSize(200, 70);
+        toggleVoiceButton.setAlignment(Pos.CENTER);
         toggleVoiceButton.setOnAction(e -> {
             if (voiceActivated) {
-                // Deactivate voice commands.
                 speechService.stopSpeechToText();
                 voiceActivated = false;
                 speechService.speakText("Voice commands deactivated.");
                 updateToggleVoiceButtonText(toggleVoiceButton);
             } else {
-                // Activate voice commands.
                 initializeVoiceCommands(nav, dyslexicFont, speechService);
                 voiceActivated = true;
                 speechService.speakText("Voice commands activated.");
                 updateToggleVoiceButtonText(toggleVoiceButton);
             }
         });
+        addHoverEffect(toggleVoiceButton, toggleStyle);
 
-        roleSelectionLayout.getChildren().addAll(welcomeLabel, roleLabel, studentButton, peerButton, teacherButton, ttsButton, toggleVoiceButton);
+        roleSelectionLayout.getChildren().addAll(
+                topTitle,
+                roleLabel,
+                studentButton,
+                peerButton,
+                teacherButton,
+                ttsButton,
+                toggleVoiceButton
+        );
 
-        // Speak the initial activation prompt.
-
-
-        // Key event handling: if the user presses the space bar and voice commands aren't activated,
-        // speak the combined prompt and then wait 5 seconds before invoking one-shot recognition.
+        // Key event handling.
         roleSelectionLayout.setOnKeyPressed(event -> {
             if (event.getCode() == KeyCode.SPACE) {
                 if (!voiceActivated) {
@@ -122,7 +156,6 @@ public class RoleSelectionScene {
         return UIHelper.addParticleEffect(roleSelectionLayout);
     }
 
-    // Updates the toggle button text based on the activation state.
     private static void updateToggleVoiceButtonText(Button btn) {
         if (voiceActivated) {
             btn.setText("Deactivate Voice Commands");
@@ -131,7 +164,6 @@ public class RoleSelectionScene {
         }
     }
 
-    // Listen for a one-shot verbal answer regarding activation.
     private static void askToActivateVoiceCommand(SceneNavigator nav, Font dyslexicFont, SpeechService speechService) {
         speechService.startSpeechToText(recognizedText -> {
             String answer = recognizedText.toLowerCase().trim();
@@ -165,7 +197,6 @@ public class RoleSelectionScene {
         timeoutDelay.play();
     }
 
-    // Starts continuous voice recognition for navigation commands.
     private static void initializeVoiceCommands(SceneNavigator nav, Font dyslexicFont, SpeechService speechService) {
         speechService.startSpeechToText(recognizedText -> {
             String command = recognizedText.toLowerCase().trim();
@@ -187,5 +218,10 @@ public class RoleSelectionScene {
                 });
             }
         });
+    }
+
+    private static void addHoverEffect(Button btn, String originalStyle) {
+        btn.setOnMouseEntered(e -> btn.setStyle(originalStyle + " -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.5), 10, 0, 0, 0);"));
+        btn.setOnMouseExited(e -> btn.setStyle(originalStyle));
     }
 }

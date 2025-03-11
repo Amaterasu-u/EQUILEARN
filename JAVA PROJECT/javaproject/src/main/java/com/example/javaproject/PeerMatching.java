@@ -24,7 +24,7 @@ public class PeerMatching {
     private static final List<Peer> PRESET_PEERS = new ArrayList<>();
 
     static {
-        PRESET_PEERS.add(new Peer("Arif Hossain",         "arif.hossain@example.com",        "Java, Math"));
+        PRESET_PEERS.add(new Peer("Momtaz",               "saveramomtaz123@gmail.com.com",        "Java, Math"));
         PRESET_PEERS.add(new Peer("Sumaiya Islam",        "sumaiya.islam@example.com",       "Chemistry, Physics"));
         PRESET_PEERS.add(new Peer("Rahim Ahmed",          "rahim.ahmed@example.com",         "C++, Java"));
         PRESET_PEERS.add(new Peer("Karim Reza",           "karim.reza@example.com",          "Biology, Writing"));

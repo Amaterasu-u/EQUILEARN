@@ -62,7 +62,7 @@ public class CompatibilityTestScene {
         // Optional: Student Name Field for Personalization
         HBox nameBox = new HBox(10);
         nameBox.setAlignment(Pos.CENTER_LEFT);
-        Label nameLabel = new Label("Student Name:");
+        Label nameLabel = new Label("Your Name:");
         nameLabel.setFont(dyslexicFont);
         TextField nameField = new TextField();
         nameField.setPromptText("Enter your name");
@@ -80,12 +80,6 @@ public class CompatibilityTestScene {
         questions.add("Do you have experience working with students who have dyslexia or other learning disabilities?");
         questions.add("How comfortable are you with using visual aids or hands-on learning activities?");
         questions.add("Are you patient and willing to provide one-on-one guidance?");
-        questions.add("Can you commit to regular sessions to support the student’s academic growth?");
-        questions.add("Are you comfortable modifying lesson plans based on the student’s progress?");
-        questions.add("Do you have a background in special education or related training?");
-        questions.add("How do you handle challenging behavior or frustration in a learning environment?");
-        questions.add("Are you willing to collaborate with teachers or caregivers to tailor your approach?");
-        questions.add("Do you have any personal strategies that have successfully helped students overcome learning challenges?");
 
         // VBox to hold each question row
         VBox questionsBox = new VBox(15);

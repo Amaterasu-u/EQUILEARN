@@ -70,7 +70,7 @@ public class PeerDashboardScene {
         topBar.setLeft(leftVBox);
 
         // CENTER: Big bold title
-        Label titleLabel = new Label("EquiLearn: Empowering every learner with inclusive education");
+        Label titleLabel = new Label("                         EquiLearn: Empowering every learner with inclusive education");
         titleLabel.setFont(titleFont);
         titleLabel.setStyle("-fx-text-fill: #333333;");
         topBar.setCenter(titleLabel);
@@ -132,12 +132,12 @@ public class PeerDashboardScene {
 
         // Square button style: bigger font, center text, rounded corners
         String squareButtonStyle = "-fx-background-color: lightblue; -fx-text-fill: #333333; -fx-border-color: #333333; -fx-border-width: 1px;" +
-                " -fx-font-size: " + bigFont.getSize() + "px; -fx-background-radius: 15px;";
+                " -fx-font-size: " + bigFont.getSize() + "px; -fx-background-radius: 15px; -fx-border-radius: 15px;";
 
         Button btn1 = new Button("Sign Language Practice");
         btn1.setFont(bigFont);
         btn1.setAlignment(Pos.CENTER);
-        btn1.setPrefSize(150, 150);
+        btn1.setPrefSize(170, 170);
         btn1.setWrapText(true);
         btn1.setStyle(squareButtonStyle);
         addHoverEffect(btn1, squareButtonStyle);
@@ -149,7 +149,7 @@ public class PeerDashboardScene {
         Button btn3 = new Button("Match with your Student");
         btn3.setFont(bigFont);
         btn3.setAlignment(Pos.CENTER);
-        btn3.setPrefSize(150, 150);
+        btn3.setPrefSize(170, 170);
         btn3.setWrapText(true);
         btn3.setStyle(squareButtonStyle);
         addHoverEffect(btn3, squareButtonStyle);
@@ -161,7 +161,7 @@ public class PeerDashboardScene {
         Button btn4 = new Button("Career Guide");
         btn4.setFont(bigFont);
         btn4.setAlignment(Pos.CENTER);
-        btn4.setPrefSize(150, 150);
+        btn4.setPrefSize(170, 170);
         btn4.setWrapText(true);
         btn4.setStyle(squareButtonStyle);
         addHoverEffect(btn4, squareButtonStyle);
@@ -173,7 +173,7 @@ public class PeerDashboardScene {
         Button btn6 = new Button("Play Instrument");
         btn6.setFont(bigFont);
         btn6.setAlignment(Pos.CENTER);
-        btn6.setPrefSize(150, 150);
+        btn6.setPrefSize(170, 170);
         btn6.setWrapText(true);
         btn6.setStyle(squareButtonStyle);
         addHoverEffect(btn6, squareButtonStyle);
@@ -197,10 +197,10 @@ public class PeerDashboardScene {
                 " -fx-border-width: 1px; -fx-background-radius: 50%; -fx-border-radius: 50%;" +
                 " -fx-font-size: " + bigFont.getSize() + "px;";
 
-        Button circBtn1 = new Button("Hand Writing practice");
+        Button circBtn1 = new Button("Writing practice");
         circBtn1.setFont(bigFont);
         circBtn1.setAlignment(Pos.CENTER);
-        circBtn1.setPrefSize(120, 120);
+        circBtn1.setPrefSize(140, 140);
         circBtn1.setWrapText(true);
         circBtn1.setStyle(circularButtonStyle);
         addHoverEffect(circBtn1, circularButtonStyle);
@@ -213,7 +213,7 @@ public class PeerDashboardScene {
         Button circBtn2 = new Button("Read Story Book");
         circBtn2.setFont(bigFont);
         circBtn2.setAlignment(Pos.CENTER);
-        circBtn2.setPrefSize(120, 120);
+        circBtn2.setPrefSize(140, 140);
         circBtn2.setWrapText(true);
         circBtn2.setStyle(circularButtonStyle);
         addHoverEffect(circBtn2, circularButtonStyle);
@@ -222,10 +222,10 @@ public class PeerDashboardScene {
             nav.setRoot(StoryBookScene.build(nav, dyslexicFont));
         });
 
-        Button circBtn3 = new Button("Study Buddy");
+        Button circBtn3 = new Button("Studying Buddy");
         circBtn3.setFont(bigFont);
         circBtn3.setAlignment(Pos.CENTER);
-        circBtn3.setPrefSize(120, 120);
+        circBtn3.setPrefSize(140, 140);
         circBtn3.setWrapText(true);
         circBtn3.setStyle(circularButtonStyle);
         addHoverEffect(circBtn3, circularButtonStyle);
@@ -275,11 +275,13 @@ public class PeerDashboardScene {
         addFilesButton.setAlignment(Pos.CENTER);
         addFilesButton.setStyle("-fx-background-color: lightgreen; -fx-text-fill: #333333; -fx-background-radius: 15px;" +
                 " -fx-font-size: " + bigFont.getSize() + "px;");
+        addFilesButton.setPrefHeight(40);
         Button clearFilesButton = new Button("Clear Files");
         clearFilesButton.setFont(bigFont);
         clearFilesButton.setAlignment(Pos.CENTER);
         clearFilesButton.setStyle("-fx-background-color: tomato; -fx-text-fill: white; -fx-background-radius: 15px;" +
                 " -fx-font-size: " + bigFont.getSize() + "px;");
+        clearFilesButton.setPrefHeight(40);
 
         fileManagerButtons.getChildren().addAll(addFilesButton, clearFilesButton);
         fileManagerPanel.getChildren().add(fileManagerButtons);
@@ -368,7 +370,7 @@ public class PeerDashboardScene {
         fileManagerToggleButton.setAlignment(Pos.CENTER);
         fileManagerToggleButton.setStyle("-fx-background-color: lightcoral; -fx-text-fill: #333333; " +
                 "-fx-background-radius: 50%; -fx-font-size: " + bigFont.getSize() + "px;");
-        fileManagerToggleButton.setPrefSize(60, 60);
+        fileManagerToggleButton.setPrefSize(80, 80);
         StackPane.setAlignment(fileManagerToggleButton, Pos.BOTTOM_LEFT);
         StackPane.setMargin(fileManagerToggleButton, new Insets(10));
 

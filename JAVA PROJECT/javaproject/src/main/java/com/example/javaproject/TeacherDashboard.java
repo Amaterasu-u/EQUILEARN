@@ -13,11 +13,12 @@ import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.*;
 import javafx.scene.text.Font;
+import javafx.scene.text.FontWeight;
 import javafx.util.Duration;
 
 import java.util.Objects;
 
-public class  TeacherDashboard {
+public class TeacherDashboard {
 
     /**
      * Builds and returns the teacher dashboard view.
@@ -28,6 +29,10 @@ public class  TeacherDashboard {
      */
     public static Parent getDashboard(Runnable backAction) {
         Font dyslexicFont = FontUtil.loadDyslexicFont();
+        // Derive a bigger font for UI elements (for buttons, etc.)
+        Font bigFont = Font.font(dyslexicFont.getFamily(), dyslexicFont.getSize() + 6);
+        // Derive a big bold font for the title
+        Font titleFont = Font.font(dyslexicFont.getFamily(), FontWeight.BOLD, dyslexicFont.getSize() + 12);
 
         // Main layout using BorderPane.
         BorderPane dashboard = new BorderPane();
@@ -45,8 +50,9 @@ public class  TeacherDashboard {
 
         // Top left: "Name" button (flush left) with a light orange background.
         Button nameButton = new Button("Name");
-        nameButton.setFont(dyslexicFont);
-        nameButton.setStyle("-fx-background-color: peachpuff; -fx-text-fill: #333333; -fx-font-size: 14px;");
+        nameButton.setFont(bigFont);
+        nameButton.setStyle("-fx-background-color: peachpuff; -fx-text-fill: #333333; -fx-font-size: " + bigFont.getSize() + "px;");
+        nameButton.setAlignment(Pos.CENTER);
         topBar.setLeft(nameButton);
 
         // Top center: Welcome label (centered)
@@ -57,14 +63,25 @@ public class  TeacherDashboard {
 
         // Top right: "Sign Up/Login" button (flush right) with pastel purple background.
         Button signUpLoginButton = new Button("Sign Up/Login");
-        signUpLoginButton.setFont(dyslexicFont);
-        signUpLoginButton.setStyle("-fx-background-color: lavender; -fx-text-fill: #333333; -fx-font-size: 14px;");
+        signUpLoginButton.setFont(bigFont);
+        signUpLoginButton.setStyle("-fx-background-color: lavender; -fx-text-fill: #333333; -fx-font-size: " + bigFont.getSize() + "px;");
+        signUpLoginButton.setAlignment(Pos.CENTER);
         signUpLoginButton.setOnAction(e -> {
             // TODO: Implement your showTeacherSignUp functionality here.
         });
         topBar.setRight(signUpLoginButton);
 
-        dashboard.setTop(topBar);
+        // --- Title Label: Big bold title at the top of the scene ---
+        Label titleLabel = new Label("EquiLearn: Empowering every learner with inclusive education");
+        titleLabel.setFont(titleFont);
+        titleLabel.setAlignment(Pos.CENTER);
+        titleLabel.setMaxWidth(Double.MAX_VALUE);
+
+        // Create a VBox to hold the title and the original top bar.
+        VBox topContainer = new VBox(10);
+        topContainer.getChildren().addAll(titleLabel, topBar);
+        topContainer.setAlignment(Pos.CENTER);
+        dashboard.setTop(topContainer);
 
         // --- Center Content ---
         VBox centerContent = new VBox(30);
@@ -77,7 +94,8 @@ public class  TeacherDashboard {
         grid6.setAlignment(Pos.CENTER);
 
         String squareButtonStyle = "-fx-background-color: lightblue; -fx-text-fill: #333333; " +
-                "-fx-font-size: 14px; -fx-border-color: #333333; -fx-border-width: 1px;";
+                "-fx-font-size: " + bigFont.getSize() + "px; -fx-border-color: #333333; -fx-border-width: 1px; " +
+                "-fx-background-radius: 15px; -fx-border-radius: 15px;";
         Button btn1 = new Button("Create Announcements");
         Button btn2 = new Button("Join Discussions");
         Button btn3 = new Button("Grade Assignments");
@@ -85,18 +103,19 @@ public class  TeacherDashboard {
         Button btn5 = new Button("Issue Certificate");
         Button btn6 = new Button("Review Feedback");
 
-        // Set preferred sizes for square buttons
-        btn1.setPrefSize(150, 150);
-        btn2.setPrefSize(150, 150);
-        btn3.setPrefSize(150, 150);
-        btn4.setPrefSize(150, 150);
-        btn5.setPrefSize(150, 150);
-        btn6.setPrefSize(150, 150);
+        // Set preferred sizes for square buttons (a little bigger than before)
+        btn1.setPrefSize(170, 170);
+        btn2.setPrefSize(170, 170);
+        btn3.setPrefSize(170, 170);
+        btn4.setPrefSize(170, 170);
+        btn5.setPrefSize(170, 170);
+        btn6.setPrefSize(170, 170);
 
         Button[] squareButtons = {btn1, btn2, btn3, btn4, btn5, btn6};
         for (Button btn : squareButtons) {
             btn.setStyle(squareButtonStyle);
-            btn.setFont(dyslexicFont);
+            btn.setFont(bigFont);
+            btn.setAlignment(Pos.CENTER);
         }
 
         // Arrange the square buttons in 2 rows and 3 columns.
@@ -111,21 +130,22 @@ public class  TeacherDashboard {
         HBox circleButtons = new HBox(20);
         circleButtons.setAlignment(Pos.CENTER);
         String circularButtonStyle = "-fx-background-color: lightpink; -fx-text-fill: #333333; " +
-                "-fx-font-size: 14px; -fx-border-color: #333333; -fx-border-width: 1px; " +
+                "-fx-font-size: " + bigFont.getSize() + "px; -fx-border-color: #333333; -fx-border-width: 1px; " +
                 "-fx-background-radius: 50%; -fx-border-radius: 50%;";
         Button circBtn1 = new Button("Individualized Education Plans (IEPs)");
         Button circBtn2 = new Button("Extended Time for Assignments/Tests");
         Button circBtn3 = new Button("Scheduled Check-ins");
 
-        // Set preferred sizes for circular buttons (ensuring they are square)
-        circBtn1.setPrefSize(120, 120);
-        circBtn2.setPrefSize(120, 120);
-        circBtn3.setPrefSize(120, 120);
+        // Set preferred sizes for circular buttons (ensuring they are square and a bit bigger)
+        circBtn1.setPrefSize(140, 140);
+        circBtn2.setPrefSize(140, 140);
+        circBtn3.setPrefSize(140, 140);
 
         Button[] circularButtonsArr = {circBtn1, circBtn2, circBtn3};
         for (Button btn : circularButtonsArr) {
             btn.setStyle(circularButtonStyle);
-            btn.setFont(dyslexicFont);
+            btn.setFont(bigFont);
+            btn.setAlignment(Pos.CENTER);
         }
 
         circleButtons.getChildren().addAll(circBtn1, circBtn2, circBtn3);
