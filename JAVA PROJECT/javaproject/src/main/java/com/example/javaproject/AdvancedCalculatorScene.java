@@ -13,10 +13,14 @@ import javafx.scene.layout.GridPane;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.scene.text.Font;
+import javafx.scene.text.FontWeight;
 
 public class AdvancedCalculatorScene {
 
     public static Parent build(SceneNavigator nav, Font dyslexicFont) {
+        // Derive a bigger font for general usage.
+        Font bigFont = Font.font(dyslexicFont.getFamily(), dyslexicFont.getSize() + 10);
+
         // Main layout with padding and background bg14
         BorderPane mainPane = new BorderPane();
         mainPane.setPadding(new Insets(20));
@@ -25,15 +29,15 @@ public class AdvancedCalculatorScene {
             mainPane.setBackground(bg);
         }
 
-        // Title at the top
-        Label titleLabel = new Label("Advanced Scientific Calculator");
-        titleLabel.setFont(dyslexicFont);
+        // Title at the top with big bold fonts
+        Label titleLabel = new Label("EquiLearn: Empowering every learner with inclusive education");
+        titleLabel.setFont(Font.font(dyslexicFont.getFamily(), FontWeight.BOLD, dyslexicFont.getSize() + 12));
         mainPane.setTop(titleLabel);
         BorderPane.setAlignment(titleLabel, Pos.CENTER);
 
         // Create a display for the calculator
         TextField display = new TextField();
-        display.setFont(dyslexicFont);
+        display.setFont(bigFont);
         display.setEditable(false);
         display.setPrefHeight(50);
 
@@ -47,8 +51,9 @@ public class AdvancedCalculatorScene {
         // Helper lambda to create buttons that append text to the display
         java.util.function.Function<String, Button> createButton = (text) -> {
             Button btn = new Button(text);
-            btn.setFont(dyslexicFont);
+            btn.setFont(bigFont);
             btn.setPrefSize(70, 50);
+            btn.setAlignment(Pos.CENTER);
             btn.setOnAction(e -> display.appendText(text));
             addHoverEffect(btn, "-fx-background-color: lightgray;", "-fx-background-color: darkgray;");
             return btn;
@@ -56,15 +61,17 @@ public class AdvancedCalculatorScene {
 
         // Clear button
         Button clearButton = new Button("C");
-        clearButton.setFont(dyslexicFont);
+        clearButton.setFont(bigFont);
         clearButton.setPrefSize(70, 50);
+        clearButton.setAlignment(Pos.CENTER);
         clearButton.setOnAction(e -> display.clear());
         addHoverEffect(clearButton, "-fx-background-color: #ff9999;", "-fx-background-color: #ff4d4d;");
 
         // Equals button: evaluates the expression in the display using our custom evaluator
         Button equalsButton = new Button("=");
-        equalsButton.setFont(dyslexicFont);
+        equalsButton.setFont(bigFont);
         equalsButton.setPrefSize(70, 50);
+        equalsButton.setAlignment(Pos.CENTER);
         equalsButton.setOnAction(e -> {
             try {
                 double result = evaluateExpression(display.getText());
@@ -77,32 +84,37 @@ public class AdvancedCalculatorScene {
 
         // Scientific function buttons: they append the function name with an opening parenthesis
         Button sinButton = new Button("sin");
-        sinButton.setFont(dyslexicFont);
+        sinButton.setFont(bigFont);
         sinButton.setPrefSize(70, 50);
+        sinButton.setAlignment(Pos.CENTER);
         sinButton.setOnAction(e -> display.appendText("sin("));
         addHoverEffect(sinButton, "-fx-background-color: #e6e6fa;", "-fx-background-color: #b0c4de;");
 
         Button cosButton = new Button("cos");
-        cosButton.setFont(dyslexicFont);
+        cosButton.setFont(bigFont);
         cosButton.setPrefSize(70, 50);
+        cosButton.setAlignment(Pos.CENTER);
         cosButton.setOnAction(e -> display.appendText("cos("));
         addHoverEffect(cosButton, "-fx-background-color: #e6e6fa;", "-fx-background-color: #b0c4de;");
 
         Button tanButton = new Button("tan");
-        tanButton.setFont(dyslexicFont);
+        tanButton.setFont(bigFont);
         tanButton.setPrefSize(70, 50);
+        tanButton.setAlignment(Pos.CENTER);
         tanButton.setOnAction(e -> display.appendText("tan("));
         addHoverEffect(tanButton, "-fx-background-color: #e6e6fa;", "-fx-background-color: #b0c4de;");
 
         Button logButton = new Button("log");
-        logButton.setFont(dyslexicFont);
+        logButton.setFont(bigFont);
         logButton.setPrefSize(70, 50);
+        logButton.setAlignment(Pos.CENTER);
         logButton.setOnAction(e -> display.appendText("log("));
         addHoverEffect(logButton, "-fx-background-color: #e6e6fa;", "-fx-background-color: #b0c4de;");
 
         Button sqrtButton = new Button("√");
-        sqrtButton.setFont(dyslexicFont);
+        sqrtButton.setFont(bigFont);
         sqrtButton.setPrefSize(70, 50);
+        sqrtButton.setAlignment(Pos.CENTER);
         sqrtButton.setOnAction(e -> display.appendText("sqrt("));
         addHoverEffect(sqrtButton, "-fx-background-color: #e6e6fa;", "-fx-background-color: #b0c4de;");
 

@@ -11,6 +11,7 @@ import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.scene.text.Font;
+import javafx.scene.text.FontWeight;
 
 public class ClassPreparationScene {
 
@@ -23,9 +24,14 @@ public class ClassPreparationScene {
             mainPane.setBackground(bg);
         }
 
-        // Title at the top
-        Label titleLabel = new Label("Class Preparation");
-        titleLabel.setFont(dyslexicFont);
+        // Derive a bigger font for all UI elements (except back button)
+        Font bigFont = Font.font(dyslexicFont.getFamily(), dyslexicFont.getSize() + 6);
+        // Derive a big bold font for the title.
+        Font titleFont = Font.font(dyslexicFont.getFamily(), FontWeight.BOLD, dyslexicFont.getSize() + 12);
+
+        // Title at the top with new text in big bold fonts
+        Label titleLabel = new Label("EquiLearn: Empowering every learner with inclusive education");
+        titleLabel.setFont(titleFont);
         mainPane.setTop(titleLabel);
         BorderPane.setAlignment(titleLabel, Pos.CENTER);
 
@@ -33,24 +39,27 @@ public class ClassPreparationScene {
         VBox buttonBox = new VBox(30);
         buttonBox.setAlignment(Pos.CENTER);
 
-        // Flashcards Button (light orange)
+        // Flashcards Button (light orange) with rounded corners
         Button flashcardsButton = new Button("Flashcards");
-        flashcardsButton.setFont(dyslexicFont);
+        flashcardsButton.setFont(bigFont);
         flashcardsButton.setPrefSize(250, 100);
-        String flashcardsStyle = "-fx-background-color: #FFDAB9; -fx-text-fill: #333333; -fx-font-size: 16px;";
+        // Rounded corners added via -fx-background-radius property
+        String flashcardsStyle = "-fx-background-color: #FFDAB9; -fx-text-fill: #333333; -fx-font-size: 16px; -fx-background-radius: 15px;";
         flashcardsButton.setStyle(flashcardsStyle);
+        flashcardsButton.setAlignment(Pos.CENTER);
         addHoverEffect(flashcardsButton, flashcardsStyle);
         flashcardsButton.setOnAction(e -> {
             nav.pushCurrentRoot();
             nav.setRoot(FlashcardsScene.build(nav, dyslexicFont));
         });
 
-        // Mind Mapping Button (light pink)
+        // Mind Mapping Button (light pink) with rounded corners
         Button mindMappingButton = new Button("Mind Mapping");
-        mindMappingButton.setFont(dyslexicFont);
+        mindMappingButton.setFont(bigFont);
         mindMappingButton.setPrefSize(250, 100);
-        String mindMappingStyle = "-fx-background-color: #FFB6C1; -fx-text-fill: #333333; -fx-font-size: 16px;";
+        String mindMappingStyle = "-fx-background-color: #FFB6C1; -fx-text-fill: #333333; -fx-font-size: 16px; -fx-background-radius: 15px;";
         mindMappingButton.setStyle(mindMappingStyle);
+        mindMappingButton.setAlignment(Pos.CENTER);
         addHoverEffect(mindMappingButton, mindMappingStyle);
         mindMappingButton.setOnAction(e -> {
             nav.pushCurrentRoot();
@@ -60,7 +69,7 @@ public class ClassPreparationScene {
         buttonBox.getChildren().addAll(flashcardsButton, mindMappingButton);
         mainPane.setCenter(buttonBox);
 
-        // Wrap with particle effect and add the back button (same as in TeacherDashboardScene)
+        // Wrap with particle effect and add the back button (only one back button is added; its font remains unchanged)
         StackPane rootStack = UIHelper.addParticleEffect(mainPane);
         Node backButton = UIHelper.createBackButton(nav);
         StackPane.setAlignment(backButton, Pos.TOP_LEFT);

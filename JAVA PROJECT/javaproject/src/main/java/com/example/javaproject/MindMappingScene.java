@@ -6,6 +6,7 @@ import javafx.scene.Cursor;
 import javafx.scene.Node;
 import javafx.scene.Parent;
 import javafx.scene.control.Button;
+import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
 import javafx.scene.layout.Background;
 import javafx.scene.layout.BorderPane;
@@ -15,11 +16,12 @@ import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
 import javafx.scene.shape.Circle;
 import javafx.scene.text.Font;
+import javafx.scene.text.FontWeight;
 
 public class MindMappingScene {
 
     public static Parent build(SceneNavigator nav, Font dyslexicFont) {
-        // Main layout with padding and background bg17
+        // Create main layout and set background to bg17
         BorderPane mainPane = new BorderPane();
         mainPane.setPadding(new Insets(20));
         Background bg = UIHelper.getBackground("bg17.jpg");
@@ -27,10 +29,15 @@ public class MindMappingScene {
             mainPane.setBackground(bg);
         }
 
-        // Title at the top
-        TextField titleLabel = new TextField("Mind Mapping");
-        titleLabel.setFont(dyslexicFont);
-        titleLabel.setEditable(false);
+        // Derive a larger font for UI elements (except back button)
+        Font bigFont = Font.font(dyslexicFont.getFamily(), dyslexicFont.getSize() + 6);
+        // Derive a big bold font for the top title.
+        Font titleFont = Font.font(dyslexicFont.getFamily(), FontWeight.BOLD, dyslexicFont.getSize() + 12);
+
+        // Title at the top: change text to the new title, using titleFont and centered.
+        Label titleLabel = new Label("EquiLearn: Empowering every learner with inclusive education");
+        titleLabel.setFont(titleFont);
+        titleLabel.setStyle("-fx-text-fill: #333333;");
         titleLabel.setAlignment(Pos.CENTER);
         mainPane.setTop(titleLabel);
         BorderPane.setAlignment(titleLabel, Pos.CENTER);
@@ -40,9 +47,12 @@ public class MindMappingScene {
         mindMapPane.setPrefSize(800, 600);
         mainPane.setCenter(mindMapPane);
 
-        // Button to add a new node
+        // Button to add a new node: update font, alignment and rounded corners
         Button addNodeButton = new Button("Add Node");
-        addNodeButton.setFont(dyslexicFont);
+        addNodeButton.setFont(bigFont);
+        addNodeButton.setStyle("-fx-background-radius: 15px;");
+        addNodeButton.setPrefWidth(150);
+        addNodeButton.setAlignment(Pos.CENTER);
         addNodeButton.setOnAction(e -> {
             // Create a new node as a StackPane containing a Circle and an editable TextField.
             StackPane node = new StackPane();
@@ -52,7 +62,7 @@ public class MindMappingScene {
             circle.setStroke(Color.BLACK);
             // Create a TextField for the node's text
             TextField textField = new TextField("New Node");
-            textField.setFont(dyslexicFont);
+            textField.setFont(bigFont);
             textField.setMaxWidth(80);
             textField.setAlignment(Pos.CENTER);
             // Remove background and border from TextField for a cleaner look
@@ -76,7 +86,7 @@ public class MindMappingScene {
         bottomBox.setPadding(new Insets(10));
         mainPane.setBottom(bottomBox);
 
-        // Wrap with particle effect and add the back button
+        // Wrap with particle effect and add a single back button (unchanged)
         StackPane rootStack = UIHelper.addParticleEffect(mainPane);
         Node backButton = UIHelper.createBackButton(nav);
         StackPane.setAlignment(backButton, Pos.TOP_LEFT);

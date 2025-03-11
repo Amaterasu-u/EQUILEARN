@@ -13,11 +13,17 @@ import javafx.scene.layout.HBox;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.scene.text.Font;
+import javafx.scene.text.FontWeight;
 import org.bson.Document;
 
 public class DyslexicLoginScene {
 
     public static Parent build(SceneNavigator nav, Font dyslexicFont, SpeechService speechService) {
+        // Derive a bigger font for UI elements (except the back button)
+        Font bigFont = Font.font(dyslexicFont.getFamily(), dyslexicFont.getSize() + 6);
+        // Derive a big bold font for the top title.
+        Font titleFont = Font.font(dyslexicFont.getFamily(), FontWeight.BOLD, dyslexicFont.getSize() + 12);
+
         VBox layout = new VBox(20);
         layout.setAlignment(Pos.CENTER);
         layout.setMaxSize(Double.MAX_VALUE, Double.MAX_VALUE);
@@ -26,46 +32,51 @@ public class DyslexicLoginScene {
             layout.setBackground(bg);
         }
 
-        Label loginLabel = new Label("Dyslexic Student Login");
-        loginLabel.setFont(dyslexicFont);
+        // Update the top title to the new text with big bold font.
+        Label loginLabel = new Label("EquiLearn: Empowering every learner with inclusive education");
+        loginLabel.setFont(titleFont);
         loginLabel.setStyle("-fx-text-fill: #333333;");
 
+        // Update remaining labels to use bigFont.
         Label usernameLabel = new Label("Username:");
-        usernameLabel.setFont(dyslexicFont);
+        usernameLabel.setFont(bigFont);
         usernameLabel.setStyle("-fx-text-fill: #333333;");
         TextField usernameField = new TextField();
         usernameField.setPromptText("Enter your username");
         usernameField.setMaxWidth(200);
-        usernameField.setStyle("-fx-font-size: 18px; -fx-pref-height: 40px;");
+        // Increase text field font via inline style.
+        usernameField.setStyle("-fx-font-size: 24px; -fx-pref-height: 40px;");
 
         Label question1Label = new Label("What is the name of your first pet?");
-        question1Label.setFont(dyslexicFont);
+        question1Label.setFont(bigFont);
         question1Label.setStyle("-fx-text-fill: #333333;");
-        TextField answer1Field = createAnswerField("Enter your answer", dyslexicFont);
+        TextField answer1Field = createAnswerField("Enter your answer", bigFont);
 
         Label question2Label = new Label("What is your favorite color?");
-        question2Label.setFont(dyslexicFont);
+        question2Label.setFont(bigFont);
         question2Label.setStyle("-fx-text-fill: #333333;");
-        TextField answer2Field = createAnswerField("Enter your answer", dyslexicFont);
+        TextField answer2Field = createAnswerField("Enter your answer", bigFont);
 
         Label question3Label = new Label("What is your mother's maiden name?");
-        question3Label.setFont(dyslexicFont);
+        question3Label.setFont(bigFont);
         question3Label.setStyle("-fx-text-fill: #333333;");
-        TextField answer3Field = createAnswerField("Enter your answer", dyslexicFont);
+        TextField answer3Field = createAnswerField("Enter your answer", bigFont);
 
         Label question4Label = new Label("What is your favourite subject in school?");
-        question4Label.setFont(dyslexicFont);
+        question4Label.setFont(bigFont);
         question4Label.setStyle("-fx-text-fill: #333333;");
-        TextField answer4Field = createAnswerField("Enter your answer", dyslexicFont);
+        TextField answer4Field = createAnswerField("Enter your answer", bigFont);
 
         Label question5Label = new Label("What is the name of your best friend?");
-        question5Label.setFont(dyslexicFont);
+        question5Label.setFont(bigFont);
         question5Label.setStyle("-fx-text-fill: #333333;");
-        TextField answer5Field = createAnswerField("Enter your answer", dyslexicFont);
+        TextField answer5Field = createAnswerField("Enter your answer", bigFont);
 
+        // Create the Submit button with rounded corners and centered text.
         Button submitButton = new Button("Submit");
-        submitButton.setFont(dyslexicFont);
-        submitButton.setStyle("-fx-text-fill: #333333;");
+        submitButton.setFont(bigFont);
+        // Update style to include text color and round the corners.
+        submitButton.setStyle("-fx-text-fill: #333333; -fx-background-radius: 15px;");
         submitButton.setOnAction(e -> {
             String username = usernameField.getText();
             String answer1 = answer1Field.getText();
@@ -99,6 +110,8 @@ public class DyslexicLoginScene {
                 alert.showAndWait();
             }
         });
+        // Center the text inside the button.
+        submitButton.setAlignment(Pos.CENTER);
 
         layout.getChildren().addAll(
                 loginLabel,
@@ -112,8 +125,14 @@ public class DyslexicLoginScene {
         );
 
         StackPane root = UIHelper.addParticleEffect(layout);
+        // Only one back button is added (its font remains unchanged).
         root.getChildren().add(UIHelper.createBackButton(nav));
+
+        // Adjust the sign-up button as well to have bigger font, centered text, and rounded corners.
         Button signUp = UIHelper.createSignUpButton("Student", nav, dyslexicFont);
+        signUp.setFont(bigFont);
+        signUp.setStyle(signUp.getStyle() + " -fx-background-radius: 15px;");
+        signUp.setAlignment(Pos.CENTER);
         StackPane.setAlignment(signUp, Pos.TOP_RIGHT);
         StackPane.setMargin(signUp, new Insets(10));
         root.getChildren().add(signUp);
@@ -134,7 +153,8 @@ public class DyslexicLoginScene {
         TextField field = new TextField();
         field.setPromptText(prompt);
         field.setMaxWidth(200);
-        field.setStyle("-fx-font-size: 18px; -fx-pref-height: 40px;");
+        // Increase the font size for answer fields.
+        field.setStyle("-fx-font-size: 24px; -fx-pref-height: 40px;");
         return field;
     }
 }

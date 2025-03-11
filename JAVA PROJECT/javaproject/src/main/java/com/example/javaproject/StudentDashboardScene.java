@@ -19,6 +19,7 @@ import javafx.util.Duration;
 import java.awt.Desktop;
 import java.io.File;
 import java.io.IOException;
+
 import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -203,7 +204,6 @@ public class StudentDashboardScene {
             PeerMatching.showPeerMatchingDialog(nav.getPrimaryStage());
         });
         circBtn3.setOnAction(e -> {
-            // If your LeaderBoardScene is a full scene (like other scenes):
             nav.pushCurrentRoot();
             nav.setRoot(LeaderBoardScene.build(nav, dyslexicFont));
         });

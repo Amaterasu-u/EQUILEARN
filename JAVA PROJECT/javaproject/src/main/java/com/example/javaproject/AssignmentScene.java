@@ -8,6 +8,7 @@ import javafx.scene.Parent;
 import javafx.scene.control.*;
 import javafx.scene.layout.*;
 import javafx.scene.text.Font;
+import javafx.scene.text.FontWeight;
 import javafx.stage.FileChooser;
 import javafx.util.Duration;
 
@@ -22,6 +23,11 @@ public class AssignmentScene {
     private static List<File> selectedFiles = new ArrayList<>();
 
     public static Parent build(SceneNavigator nav, Font dyslexicFont) {
+        // Derive a bigger font for all UI elements.
+        final Font bigFont = Font.font(dyslexicFont.getFamily(), dyslexicFont.getSize() + 6);
+        // Derive a big bold font for the title.
+        Font titleFont = Font.font(dyslexicFont.getFamily(), FontWeight.BOLD, dyslexicFont.getSize() + 12);
+
         BorderPane assignmentPane = new BorderPane();
         assignmentPane.setPadding(new Insets(20));
 
@@ -31,44 +37,53 @@ public class AssignmentScene {
             assignmentPane.setBackground(bg);
         }
 
-        // Top Bar with Back Button
-        HBox topBar = new HBox();
-        topBar.setAlignment(Pos.TOP_LEFT);
+        // ----- Top Bar with Back Button and Title -----
+        // Replace the original HBox with a BorderPane to allow a centered title.
+        BorderPane topBar = new BorderPane();
+        topBar.setPadding(new Insets(10));
         Node backButton = UIHelper.createBackButton(nav);
-        topBar.getChildren().add(backButton);
+        topBar.setLeft(backButton);
+        // Title at the top middle in big bold fonts
+        Label titleLabel = new Label("EquiLearn: Empowering every learner with inclusive education");
+        titleLabel.setFont(titleFont);
+        titleLabel.setStyle("-fx-text-fill: #333333;");
+        topBar.setCenter(titleLabel);
+        BorderPane.setAlignment(titleLabel, Pos.CENTER);
         assignmentPane.setTop(topBar);
 
-        // Form Container
+        // ----- Form Container -----
         VBox formContainer = new VBox(15);
         formContainer.setAlignment(Pos.CENTER);
         formContainer.setPadding(new Insets(20));
         formContainer.setMaxWidth(400);
         formContainer.setStyle("-fx-background-color: rgba(255,255,255,0.8); -fx-background-radius: 10;");
 
-        Label titleLabel = new Label("Give Assignment");
-        titleLabel.setFont(dyslexicFont);
+        // (The original "Give Assignment" label is removed because the new title is now on top.)
 
         TextArea assignmentArea = new TextArea();
         assignmentArea.setPromptText("Provide Assignment");
-        assignmentArea.setFont(dyslexicFont);
+        assignmentArea.setFont(bigFont);
         assignmentArea.setWrapText(true);
         assignmentArea.setPrefRowCount(5);
 
         // Grade Input Field
         Label gradeLabel = new Label("Enter Class/Grade:");
-        gradeLabel.setFont(dyslexicFont);
+        gradeLabel.setFont(bigFont);
         TextField gradeField = new TextField();
         gradeField.setPromptText("e.g., Grade 5, Class 10");
-        gradeField.setFont(dyslexicFont);
+        gradeField.setFont(bigFont);
 
         // Deadline Selection (DatePicker)
         Label deadlineLabel = new Label("Select Deadline:");
-        deadlineLabel.setFont(dyslexicFont);
+        deadlineLabel.setFont(bigFont);
         DatePicker deadlinePicker = new DatePicker();
         deadlinePicker.setPromptText("Select Deadline");
 
         // File Upload Button & File List Container
         Button fileUploadButton = new Button("Select PDFs");
+        fileUploadButton.setFont(bigFont);
+        fileUploadButton.setStyle(""); // Keeping original style if any
+        fileUploadButton.setAlignment(Pos.CENTER);
         VBox fileListContainer = new VBox(5);
 
         fileUploadButton.setOnAction(e -> {
@@ -77,12 +92,14 @@ public class AssignmentScene {
             List<File> files = fileChooser.showOpenMultipleDialog(null);
             if (files != null) {
                 selectedFiles.addAll(files);
-                updateFileList(fileListContainer);
+                updateFileList(fileListContainer, bigFont);
             }
         });
 
         // Submit Button
         Button submitButton = new Button("Submit");
+        submitButton.setFont(bigFont);
+        submitButton.setAlignment(Pos.CENTER);
         submitButton.setOnAction(e -> {
             String assignment = assignmentArea.getText();
             String grade = gradeField.getText();
@@ -104,7 +121,7 @@ public class AssignmentScene {
             }
         });
 
-        formContainer.getChildren().addAll(titleLabel, assignmentArea, gradeLabel, gradeField,
+        formContainer.getChildren().addAll(assignmentArea, gradeLabel, gradeField,
                 deadlineLabel, deadlinePicker, fileUploadButton, fileListContainer, submitButton);
         assignmentPane.setCenter(formContainer);
 
@@ -117,13 +134,19 @@ public class AssignmentScene {
         return assignmentPane;
     }
 
-    private static void updateFileList(VBox fileListContainer) {
+    private static void updateFileList(VBox fileListContainer, Font bigFont) {
         fileListContainer.getChildren().clear();
         for (File file : selectedFiles) {
             HBox fileEntry = new HBox(10);
+            fileEntry.setAlignment(Pos.CENTER_LEFT);
             Label fileName = new Label(file.getName());
+            fileName.setFont(bigFont);
             Button viewButton = new Button("View");
+            viewButton.setFont(bigFont);
+            viewButton.setAlignment(Pos.CENTER);
             Button removeButton = new Button("Remove");
+            removeButton.setFont(bigFont);
+            removeButton.setAlignment(Pos.CENTER);
 
             viewButton.setOnAction(e -> {
                 try {
@@ -135,7 +158,7 @@ public class AssignmentScene {
 
             removeButton.setOnAction(e -> {
                 selectedFiles.remove(file);
-                updateFileList(fileListContainer);
+                updateFileList(fileListContainer, bigFont);
             });
 
             fileEntry.getChildren().addAll(fileName, viewButton, removeButton);

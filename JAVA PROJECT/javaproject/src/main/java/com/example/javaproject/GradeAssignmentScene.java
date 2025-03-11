@@ -8,7 +8,6 @@ import javafx.scene.control.*;
 import javafx.scene.layout.*;
 import javafx.scene.text.Font;
 import javafx.stage.FileChooser;
-
 import java.awt.Desktop;
 import java.io.File;
 import java.io.IOException;
@@ -26,12 +25,18 @@ public class GradeAssignmentScene {
         if (bg != null) {
             pane.setBackground(bg);
         }
-        // Top Bar with Back Button
-        HBox topBar = new HBox();
-        topBar.setAlignment(Pos.TOP_LEFT);
-        Node backButton = UIHelper.createBackButton(nav);
-        topBar.getChildren().add(backButton);
-        pane.setTop(topBar);
+
+        // Derive a larger font for UI elements (except back button)
+        Font bigFont = Font.font(dyslexicFont.getFamily(), dyslexicFont.getSize() + 6);
+        // Derive a big bold font for the top title.
+        Font titleFont = Font.font(dyslexicFont.getFamily(), javafx.scene.text.FontWeight.BOLD, dyslexicFont.getSize() + 12);
+
+        // Top Title: set at the top middle with new text in big bold fonts.
+        Label titleLabel = new Label("EquiLearn: Empowering every learner with inclusive education");
+        titleLabel.setFont(titleFont);
+        titleLabel.setStyle("-fx-text-fill: #333333;");
+        pane.setTop(titleLabel);
+        BorderPane.setAlignment(titleLabel, Pos.CENTER);
 
         // Main form container
         VBox formContainer = new VBox(15);
@@ -40,21 +45,28 @@ public class GradeAssignmentScene {
         formContainer.setMaxWidth(400);
         formContainer.setStyle("-fx-background-color: rgba(255,255,255,0.8); -fx-background-radius: 10;");
 
-        Label titleLabel = new Label("View Student Submissions");
-        titleLabel.setFont(dyslexicFont);
+        // Form Title
+        Label formTitleLabel = new Label("View Student Submissions");
+        formTitleLabel.setFont(bigFont);
 
+        // Grade Field
         TextField gradeField = new TextField();
         gradeField.setPromptText("Enter Grade (e.g., Grade 5)");
-        gradeField.setFont(dyslexicFont);
+        gradeField.setFont(bigFont);
 
+        // Check Button (rounded corners and centered text)
         Button checkButton = new Button("Check Submissions");
-        checkButton.setFont(dyslexicFont);
+        checkButton.setFont(bigFont);
+        checkButton.setStyle("-fx-background-radius: 15px;");
+        checkButton.setAlignment(Pos.CENTER);
 
         VBox pdfList = new VBox(5);
 
-        // New: Clear Button, initially disabled.
+        // Clear Button (rounded corners, centered text, initially disabled)
         Button clearButton = new Button("Clear Submissions");
-        clearButton.setFont(dyslexicFont);
+        clearButton.setFont(bigFont);
+        clearButton.setStyle("-fx-background-radius: 15px;");
+        clearButton.setAlignment(Pos.CENTER);
         clearButton.setDisable(true);
 
         // Action for Check Button: display submissions if available.
@@ -70,9 +82,16 @@ public class GradeAssignmentScene {
                     HBox fileBox = new HBox(10);
                     fileBox.setAlignment(Pos.CENTER_LEFT);
                     Label fileLabel = new Label(file.getName());
+                    fileLabel.setFont(bigFont);
                     Button openButton = new Button("Open");
+                    openButton.setFont(bigFont);
+                    openButton.setStyle("-fx-background-radius: 15px;");
+                    openButton.setAlignment(Pos.CENTER);
                     openButton.setOnAction(ev -> openFile(file));
                     Button downloadButton = new Button("Download");
+                    downloadButton.setFont(bigFont);
+                    downloadButton.setStyle("-fx-background-radius: 15px;");
+                    downloadButton.setAlignment(Pos.CENTER);
                     downloadButton.setOnAction(ev -> {
                         downloadFile(file);
                         downloadButton.setDisable(true); // Disable after downloading
@@ -81,7 +100,6 @@ public class GradeAssignmentScene {
                     fileBox.getChildren().addAll(fileLabel, openButton, downloadButton);
                     pdfList.getChildren().add(fileBox);
                 }
-                // Initially disable clear button; it will be enabled by checkAllDownloads when ready.
                 clearButton.setDisable(true);
             } else {
                 Alert alert = new Alert(Alert.AlertType.INFORMATION, "No student submissions found for this grade.");
@@ -102,9 +120,10 @@ public class GradeAssignmentScene {
             }
         });
 
-        formContainer.getChildren().addAll(titleLabel, gradeField, checkButton, pdfList, clearButton);
+        formContainer.getChildren().addAll(formTitleLabel, gradeField, checkButton, pdfList, clearButton);
         pane.setCenter(formContainer);
 
+        // Wrap with particle effect and add a single back button (unchanged)
         StackPane root = new StackPane(pane);
         Node backBtn = UIHelper.createBackButton(nav);
         StackPane.setAlignment(backBtn, Pos.TOP_LEFT);
@@ -140,7 +159,6 @@ public class GradeAssignmentScene {
         }
     }
 
-    // Checks if all download buttons in pdfList are disabled; if so, enables clearButton.
     private static void checkAllDownloads(VBox pdfList, Button clearButton) {
         boolean allDisabled = pdfList.getChildren().stream().allMatch(node -> {
             if (node instanceof HBox) {

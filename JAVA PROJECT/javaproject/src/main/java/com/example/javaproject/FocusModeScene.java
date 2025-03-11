@@ -18,6 +18,7 @@ import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.scene.layout.Background;
 import javafx.scene.text.Font;
+import javafx.scene.text.FontWeight;
 import javafx.util.Duration;
 import java.time.LocalTime;
 import org.bson.Document;
@@ -35,9 +36,19 @@ public class FocusModeScene {
         // ----- Main Focus Mode Layout -----
         BorderPane focusPane = new BorderPane();
         focusPane.setPadding(new Insets(20));
-
-        // Set background to bg8.jpg using UIHelper (similar to StudentDashboardScene)
         focusPane.setBackground(UIHelper.getBackground("bg8.jpg"));
+
+        // Derive a larger font for UI elements (except back button)
+        Font bigFont = Font.font(dyslexicFont.getFamily(), dyslexicFont.getSize() + 6);
+        // Derive a big bold font for the top title.
+        Font titleFont = Font.font(dyslexicFont.getFamily(), FontWeight.BOLD, dyslexicFont.getSize() + 12);
+
+        // Top Title: set at the top middle with new text in big bold fonts.
+        Label topTitle = new Label("EquiLearn: Empowering every learner with inclusive education");
+        topTitle.setFont(titleFont);
+        topTitle.setStyle("-fx-text-fill: black;");
+        focusPane.setTop(topTitle);
+        BorderPane.setAlignment(topTitle, Pos.CENTER);
 
         // Create a VBox to hold the focus mode controls
         VBox contentBox = new VBox(15);
@@ -45,7 +56,7 @@ public class FocusModeScene {
 
         // 1. Question Label (bigger text and black color)
         Label questionLabel = new Label("How many minutes do you plan to Study?");
-        questionLabel.setFont(Font.font(dyslexicFont.getFamily(), 24));
+        questionLabel.setFont(bigFont);
         questionLabel.setStyle("-fx-text-fill: black;");
         contentBox.getChildren().add(questionLabel);
 
@@ -53,40 +64,46 @@ public class FocusModeScene {
         TextField minutesInput = new TextField();
         minutesInput.setPromptText("Enter minutes");
         minutesInput.setMaxWidth(200);
-        minutesInput.setFont(Font.font(dyslexicFont.getFamily(), 24));
-        minutesInput.setStyle("-fx-text-fill: black; -fx-font-size: 24px;");
+        minutesInput.setFont(bigFont);
+        minutesInput.setStyle("-fx-text-fill: black; -fx-font-size: " + bigFont.getSize() + "px;");
         contentBox.getChildren().add(minutesInput);
 
-        // 3. Submit Button in light green to start the timers
-        String submitNormalStyle = "-fx-background-color: lightgreen; -fx-text-fill: black; -fx-font-size: 24px;";
-        String submitHoverStyle  = "-fx-background-color: #90EE90; -fx-text-fill: black; -fx-font-size: 24px;";
+        // 3. Submit Button in light green to start the timers (centered text, rounded corners)
+        String submitNormalStyle = "-fx-background-color: lightgreen; -fx-text-fill: black; -fx-font-size: "
+                + bigFont.getSize() + "px; -fx-background-radius: 15px;";
+        String submitHoverStyle  = "-fx-background-color: #90EE90; -fx-text-fill: black; -fx-font-size: "
+                + bigFont.getSize() + "px; -fx-background-radius: 15px;";
         Button submitButton = new Button("Submit");
-        submitButton.setFont(Font.font(dyslexicFont.getFamily(), 24));
+        submitButton.setFont(bigFont);
         submitButton.setStyle(submitNormalStyle);
+        submitButton.setAlignment(Pos.CENTER);
         addHoverEffect(submitButton, submitNormalStyle, submitHoverStyle);
         contentBox.getChildren().add(submitButton);
 
         // 4. Timer Labels (initially set to 0 minutes and 0 seconds, with bigger text in black)
         Label elapsedTimerLabel = new Label("Elapsed Time: 0 minute(s) 0 second(s)");
-        elapsedTimerLabel.setFont(Font.font(dyslexicFont.getFamily(), 24));
+        elapsedTimerLabel.setFont(bigFont);
         elapsedTimerLabel.setStyle("-fx-text-fill: black;");
         Label remainingTimerLabel = new Label("Remaining Time: 0 minute(s) 0 second(s)");
-        remainingTimerLabel.setFont(Font.font(dyslexicFont.getFamily(), 24));
+        remainingTimerLabel.setFont(bigFont);
         remainingTimerLabel.setStyle("-fx-text-fill: black;");
         contentBox.getChildren().addAll(elapsedTimerLabel, remainingTimerLabel);
 
         // 5. Score Label (to display current score after time is exceeded)
         Label scoreLabel = new Label("");
-        scoreLabel.setFont(Font.font(dyslexicFont.getFamily(), 24));
+        scoreLabel.setFont(bigFont);
         scoreLabel.setStyle("-fx-text-fill: black;");
         contentBox.getChildren().add(scoreLabel);
 
-        // 6. "Work Completed" button in light pink to stop the timers and check score
-        String workNormalStyle = "-fx-background-color: lightpink; -fx-text-fill: black; -fx-font-size: 24px;";
-        String workHoverStyle  = "-fx-background-color: #FFB6C1; -fx-text-fill: black; -fx-font-size: 24px;";
+        // 6. "Work Completed" button in light pink to stop the timers and check score (centered text, rounded corners)
+        String workNormalStyle = "-fx-background-color: lightpink; -fx-text-fill: black; -fx-font-size: "
+                + bigFont.getSize() + "px; -fx-background-radius: 15px;";
+        String workHoverStyle  = "-fx-background-color: #FFB6C1; -fx-text-fill: black; -fx-font-size: "
+                + bigFont.getSize() + "px; -fx-background-radius: 15px;";
         Button workCompletedButton = new Button("Work Completed");
-        workCompletedButton.setFont(Font.font(dyslexicFont.getFamily(), 24));
+        workCompletedButton.setFont(bigFont);
         workCompletedButton.setStyle(workNormalStyle);
+        workCompletedButton.setAlignment(Pos.CENTER);
         addHoverEffect(workCompletedButton, workNormalStyle, workHoverStyle);
         contentBox.getChildren().add(workCompletedButton);
 
@@ -97,7 +114,7 @@ public class FocusModeScene {
         // Wrap the pane with a particle effect
         StackPane rootStack = UIHelper.addParticleEffect(focusPane);
 
-        // Create the back button and override its action to show study time.
+        // Create the back button (unchanged) and add it only once
         Node backButton = UIHelper.createBackButton(nav);
         StackPane.setAlignment(backButton, Pos.TOP_LEFT);
         StackPane.setMargin(backButton, new Insets(10, 0, 0, 10));
@@ -208,7 +225,6 @@ public class FocusModeScene {
                 alert.showAndWait();
             }
             // Update the score in the database.
-            // Assume SessionManager.getCurrentUsername() returns the student's username.
             String username = SessionManager.getCurrentUser();
             Document scoreDoc = new Document("username", username)
                     .append("score", score)

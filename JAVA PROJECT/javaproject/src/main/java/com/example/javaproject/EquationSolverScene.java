@@ -16,6 +16,7 @@ import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
 import javafx.scene.text.Font;
+import javafx.scene.text.FontWeight;
 
 public class EquationSolverScene {
 
@@ -28,9 +29,15 @@ public class EquationSolverScene {
             mainPane.setBackground(bg);
         }
 
-        // Title at the top
-        Label titleLabel = new Label("Equation Solver & Plotter");
-        titleLabel.setFont(dyslexicFont);
+        // Derive a larger font for all UI elements (except back button)
+        Font bigFont = Font.font(dyslexicFont.getFamily(), dyslexicFont.getSize() + 6);
+        // Derive a big bold font for the title.
+        Font titleFont = Font.font(dyslexicFont.getFamily(), FontWeight.BOLD, dyslexicFont.getSize() + 12);
+
+        // Title at the top with the new text in big bold fonts
+        Label titleLabel = new Label("EquiLearn: Empowering every learner with inclusive education");
+        titleLabel.setFont(titleFont);
+        titleLabel.setStyle("-fx-text-fill: #333333;");
         mainPane.setTop(titleLabel);
         BorderPane.setAlignment(titleLabel, Pos.CENTER);
 
@@ -42,30 +49,36 @@ public class EquationSolverScene {
         // Input fields for quadratic coefficients
         HBox coeffBox = new HBox(10);
         coeffBox.setAlignment(Pos.CENTER);
+
         Label aLabel = new Label("a:");
-        aLabel.setFont(dyslexicFont);
+        aLabel.setFont(bigFont);
         TextField aField = new TextField();
         aField.setPrefWidth(50);
+        aField.setFont(bigFont);
 
         Label bLabel = new Label("b:");
-        bLabel.setFont(dyslexicFont);
+        bLabel.setFont(bigFont);
         TextField bField = new TextField();
         bField.setPrefWidth(50);
+        bField.setFont(bigFont);
 
         Label cLabel = new Label("c:");
-        cLabel.setFont(dyslexicFont);
+        cLabel.setFont(bigFont);
         TextField cField = new TextField();
         cField.setPrefWidth(50);
+        cField.setFont(bigFont);
 
         coeffBox.getChildren().addAll(aLabel, aField, bLabel, bField, cLabel, cField);
 
-        // Button to solve equation
+        // Button to solve equation, using bigger font, centered text, and rounded corners.
         Button solveButton = new Button("Solve Equation");
-        solveButton.setFont(dyslexicFont);
+        solveButton.setFont(bigFont);
+        solveButton.setStyle("-fx-background-radius: 15px; -fx-font-size: " + bigFont.getSize() + "px;");
+        solveButton.setAlignment(Pos.CENTER);
 
         // Label to display the solution
         Label solutionLabel = new Label("Solution:");
-        solutionLabel.setFont(dyslexicFont);
+        solutionLabel.setFont(bigFont);
 
         // Canvas for plotting the function (400x300)
         Canvas plotCanvas = new Canvas(400, 300);
@@ -112,7 +125,7 @@ public class EquationSolverScene {
         centerBox.getChildren().addAll(coeffBox, solveButton, solutionLabel, plotCanvas);
         mainPane.setCenter(centerBox);
 
-        // Wrap with particle effect and add the back button
+        // Wrap with particle effect and add the back button (only one back button is added)
         StackPane rootStack = UIHelper.addParticleEffect(mainPane);
         Node backButton = UIHelper.createBackButton(nav);
         StackPane.setAlignment(backButton, Pos.TOP_LEFT);

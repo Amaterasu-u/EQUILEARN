@@ -7,6 +7,7 @@ import javafx.scene.Parent;
 import javafx.scene.control.*;
 import javafx.scene.layout.*;
 import javafx.scene.text.Font;
+import javafx.scene.text.FontWeight;
 
 public class BreakActivityScene {
 
@@ -20,12 +21,29 @@ public class BreakActivityScene {
             root.setBackground(bg);
         }
 
-        // Top: Add back button (same style as in StudentDashboardScene)
+        // Derive a bigger font for all UI elements and a bold title font.
+        Font bigFont = Font.font(dyslexicFont.getFamily(), dyslexicFont.getSize() + 6);
+        Font titleFont = Font.font(dyslexicFont.getFamily(), FontWeight.BOLD, dyslexicFont.getSize() + 12);
+
+        // Top: Create a top bar with a back button on the left and the title in the center.
+        BorderPane topBar = new BorderPane();
+        topBar.setPadding(new Insets(10));
+
         Node backButton = UIHelper.createBackButton(nav);
-        // (If needed, you can override its action to simply go back to StudentDashboardScene)
-        StackPane topStack = new StackPane(backButton);
-        topStack.setAlignment(Pos.TOP_LEFT);
-        root.setTop(topStack);
+        // If the back button is a Button, update its font and center its text.
+        if (backButton instanceof Button) {
+            ((Button) backButton).setFont(bigFont);
+            ((Button) backButton).setAlignment(Pos.CENTER);
+        }
+        topBar.setLeft(backButton);
+
+        Label titleLabel = new Label("EquiLearn: Empowering every learner with inclusive education");
+        titleLabel.setFont(titleFont);
+        titleLabel.setAlignment(Pos.CENTER);
+        topBar.setCenter(titleLabel);
+        BorderPane.setAlignment(titleLabel, Pos.CENTER);
+
+        root.setTop(topBar);
 
         // Center: Timer selection and game (gate) options
         VBox centerBox = new VBox(20);
@@ -33,19 +51,19 @@ public class BreakActivityScene {
 
         // Timer selection options
         Label timerLabel = new Label("Select break duration:");
-        timerLabel.setFont(dyslexicFont);
+        timerLabel.setFont(bigFont);
         ToggleGroup timerGroup = new ToggleGroup();
         RadioButton rb10 = new RadioButton("10 minutes");
-        rb10.setFont(dyslexicFont);
+        rb10.setFont(bigFont);
         rb10.setToggleGroup(timerGroup);
         RadioButton rb30 = new RadioButton("30 minutes");
-        rb30.setFont(dyslexicFont);
+        rb30.setFont(bigFont);
         rb30.setToggleGroup(timerGroup);
         RadioButton rb45 = new RadioButton("45 minutes");
-        rb45.setFont(dyslexicFont);
+        rb45.setFont(bigFont);
         rb45.setToggleGroup(timerGroup);
         RadioButton rb60 = new RadioButton("60 minutes");
-        rb60.setFont(dyslexicFont);
+        rb60.setFont(bigFont);
         rb60.setToggleGroup(timerGroup);
         rb10.setSelected(true);
         VBox timerBox = new VBox(10, timerLabel, rb10, rb30, rb45, rb60);
@@ -53,16 +71,16 @@ public class BreakActivityScene {
 
         // Game selection options
         Label gameLabel = new Label("Select an activity:");
-        gameLabel.setFont(dyslexicFont);
+        gameLabel.setFont(bigFont);
         ToggleGroup gameGroup = new ToggleGroup();
         RadioButton ticTacToeOption = new RadioButton("Tic Tac Toe");
-        ticTacToeOption.setFont(dyslexicFont);
+        ticTacToeOption.setFont(bigFont);
         ticTacToeOption.setToggleGroup(gameGroup);
         RadioButton memoryGameOption = new RadioButton("Memory Card Game");
-        memoryGameOption.setFont(dyslexicFont);
+        memoryGameOption.setFont(bigFont);
         memoryGameOption.setToggleGroup(gameGroup);
         RadioButton sudokuOption = new RadioButton("Sudoku");
-        sudokuOption.setFont(dyslexicFont);
+        sudokuOption.setFont(bigFont);
         sudokuOption.setToggleGroup(gameGroup);
         ticTacToeOption.setSelected(true);
         VBox gameBox = new VBox(10, gameLabel, ticTacToeOption, memoryGameOption, sudokuOption);
@@ -73,7 +91,8 @@ public class BreakActivityScene {
 
         // Bottom: Submit button to confirm selections
         Button submitButton = new Button("Submit");
-        submitButton.setFont(dyslexicFont);
+        submitButton.setFont(bigFont);
+        submitButton.setAlignment(Pos.CENTER);
         submitButton.setOnAction(e -> {
             // Determine selected break duration (in minutes)
             RadioButton selectedTimer = (RadioButton) timerGroup.getSelectedToggle();

@@ -12,7 +12,7 @@ import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.scene.text.Font;
-
+import javafx.scene.text.FontWeight;
 import java.util.ArrayList;
 
 public class FlashcardsScene {
@@ -29,11 +29,17 @@ public class FlashcardsScene {
             mainPane.setBackground(bg);
         }
 
-        // Title at the top
-        Label titleLabel = new Label("Flashcards & Quizzes");
-        titleLabel.setFont(dyslexicFont);
-        mainPane.setTop(titleLabel);
-        BorderPane.setAlignment(titleLabel, Pos.CENTER);
+        // Derive a larger font for UI elements (except back button)
+        Font bigFont = Font.font(dyslexicFont.getFamily(), dyslexicFont.getSize() + 6);
+        // Derive a big bold font for the top title.
+        Font titleFont = Font.font(dyslexicFont.getFamily(), FontWeight.BOLD, dyslexicFont.getSize() + 12);
+
+        // Title at the top: now with new text in big bold fonts
+        Label topTitle = new Label("EquiLearn: Empowering every learner with inclusive education");
+        topTitle.setFont(titleFont);
+        topTitle.setStyle("-fx-text-fill: #333333;");
+        mainPane.setTop(topTitle);
+        BorderPane.setAlignment(topTitle, Pos.CENTER);
 
         // Data structure to store flashcards (each as a String array: [question, answer])
         ArrayList<String[]> flashcards = new ArrayList<>();
@@ -45,19 +51,22 @@ public class FlashcardsScene {
         reviewBox.setVisible(false); // initially hidden
 
         Label questionLabelReview = new Label();
-        questionLabelReview.setFont(dyslexicFont);
+        questionLabelReview.setFont(bigFont);
         questionLabelReview.setWrapText(true);
         questionLabelReview.setAlignment(Pos.CENTER);
         questionLabelReview.setMaxWidth(400);
 
         Label answerLabelReview = new Label();
-        answerLabelReview.setFont(dyslexicFont);
+        answerLabelReview.setFont(bigFont);
         answerLabelReview.setWrapText(true);
         answerLabelReview.setAlignment(Pos.CENTER);
         answerLabelReview.setMaxWidth(400);
 
         Button showAnswerButton = new Button("Show Answer");
-        showAnswerButton.setFont(dyslexicFont);
+        showAnswerButton.setFont(bigFont);
+        // Round the button corners and center the text
+        showAnswerButton.setStyle("-fx-background-color: #FFDAB9; -fx-text-fill: #333333; -fx-background-radius: 15px;");
+        showAnswerButton.setAlignment(Pos.CENTER);
         showAnswerButton.setOnAction(e -> {
             if (answerLabelReview.getText().isEmpty()) {
                 answerLabelReview.setText("Answer: " + flashcards.get(currentIndex[0])[1]);
@@ -67,15 +76,15 @@ public class FlashcardsScene {
                 showAnswerButton.setText("Show Answer");
             }
         });
-        addHoverEffect(showAnswerButton, "-fx-background-color: #FFDAB9; -fx-text-fill: #333333;");
 
         Button nextButton = new Button("Next Flashcard");
-        nextButton.setFont(dyslexicFont);
+        nextButton.setFont(bigFont);
+        nextButton.setStyle("-fx-background-color: #FFB6C1; -fx-text-fill: #333333; -fx-background-radius: 15px;");
+        nextButton.setAlignment(Pos.CENTER);
         nextButton.setOnAction(e -> {
             currentIndex[0] = (currentIndex[0] + 1) % flashcards.size();
             updateReviewUI(flashcards, currentIndex[0], questionLabelReview, answerLabelReview, showAnswerButton);
         });
-        addHoverEffect(nextButton, "-fx-background-color: #FFB6C1; -fx-text-fill: #333333;");
 
         reviewBox.getChildren().addAll(questionLabelReview, answerLabelReview, showAnswerButton, nextButton);
 
@@ -85,24 +94,26 @@ public class FlashcardsScene {
         creationBox.setPadding(new Insets(20));
 
         Label createLabel = new Label("Create a Flashcard");
-        createLabel.setFont(dyslexicFont);
+        createLabel.setFont(bigFont);
 
         TextArea questionInput = new TextArea();
         questionInput.setPromptText("Enter your question here...");
         questionInput.setPrefRowCount(2);
         questionInput.setWrapText(true);
-        questionInput.setFont(dyslexicFont);
+        questionInput.setFont(bigFont);
         questionInput.setMaxWidth(400);
 
         TextArea answerInput = new TextArea();
         answerInput.setPromptText("Enter the answer here...");
         answerInput.setPrefRowCount(2);
         answerInput.setWrapText(true);
-        answerInput.setFont(dyslexicFont);
+        answerInput.setFont(bigFont);
         answerInput.setMaxWidth(400);
 
         Button addFlashcardButton = new Button("Add Flashcard");
-        addFlashcardButton.setFont(dyslexicFont);
+        addFlashcardButton.setFont(bigFont);
+        addFlashcardButton.setStyle("-fx-background-color: lightblue; -fx-text-fill: #333333; -fx-background-radius: 15px;");
+        addFlashcardButton.setAlignment(Pos.CENTER);
         addFlashcardButton.setOnAction(e -> {
             String question = questionInput.getText().trim();
             String answer = answerInput.getText().trim();
@@ -112,10 +123,11 @@ public class FlashcardsScene {
                 answerInput.clear();
             }
         });
-        addHoverEffect(addFlashcardButton, "-fx-background-color: lightblue; -fx-text-fill: #333333;");
 
         Button startReviewButton = new Button("Start Review");
-        startReviewButton.setFont(dyslexicFont);
+        startReviewButton.setFont(bigFont);
+        startReviewButton.setStyle("-fx-background-color: lightgreen; -fx-text-fill: #333333; -fx-background-radius: 15px;");
+        startReviewButton.setAlignment(Pos.CENTER);
         startReviewButton.setOnAction(e -> {
             if (!flashcards.isEmpty()) {
                 creationBox.setVisible(false);
@@ -124,7 +136,6 @@ public class FlashcardsScene {
                 updateReviewUI(flashcards, currentIndex[0], questionLabelReview, answerLabelReview, showAnswerButton);
             }
         });
-        addHoverEffect(startReviewButton, "-fx-background-color: lightgreen; -fx-text-fill: #333333;");
 
         creationBox.getChildren().addAll(createLabel, questionInput, answerInput, addFlashcardButton, startReviewButton);
 
@@ -134,7 +145,7 @@ public class FlashcardsScene {
         mainContent.getChildren().addAll(creationBox, reviewBox);
         mainPane.setCenter(mainContent);
 
-        // Wrap with particle effect and add the back button (consistent with TeacherDashboardScene)
+        // Wrap with particle effect and add the back button (only one back button is added)
         StackPane rootStack = UIHelper.addParticleEffect(mainPane);
         Node backButton = UIHelper.createBackButton(nav);
         StackPane.setAlignment(backButton, Pos.TOP_LEFT);

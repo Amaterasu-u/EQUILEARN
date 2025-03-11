@@ -29,10 +29,22 @@ public class ExamScene {
         }
         StackPane rootStack = UIHelper.addParticleEffect(examPane);
 
-        // Back Button
+        // Back Button (only one, unchanged)
         Node backButton = UIHelper.createBackButton(nav);
         StackPane.setAlignment(backButton, Pos.TOP_LEFT);
-        StackPane.setMargin(backButton, new Insets(10));
+        StackPane.setMargin(backButton, new Insets(10, 0, 0, 10));
+
+        // Derive a larger font for UI elements (except back button)
+        Font bigFont = Font.font(dyslexicFont.getFamily(), dyslexicFont.getSize() + 6);
+        // Derive a big bold font for the top title.
+        Font titleFont = Font.font(dyslexicFont.getFamily(), javafx.scene.text.FontWeight.BOLD, dyslexicFont.getSize() + 12);
+
+        // Top Title: set at the top middle with new text and big bold fonts.
+        Label topTitle = new Label("EquiLearn: Empowering every learner with inclusive education");
+        topTitle.setFont(titleFont);
+        topTitle.setStyle("-fx-text-fill: #333333;");
+        examPane.setTop(topTitle);
+        BorderPane.setAlignment(topTitle, Pos.CENTER);
 
         VBox formContainer = new VBox(15);
         formContainer.setAlignment(Pos.CENTER);
@@ -40,16 +52,28 @@ public class ExamScene {
         formContainer.setMaxWidth(400);
         formContainer.setStyle("-fx-background-color: rgba(255,255,255,0.8); -fx-background-radius: 10;");
 
-        Label titleLabel = new Label("Enter Your Class/Grade");
-        titleLabel.setFont(dyslexicFont);
+        // Instead of the old title label, we now use the top title.
+        // Grade Field
         TextField gradeField = new TextField();
         gradeField.setPromptText("e.g., Grade 5");
-        gradeField.setFont(dyslexicFont);
+        gradeField.setFont(bigFont);
 
+        // Button to check assignment (with rounded corners and centered text)
         Button submitButton = new Button("Check Assignment");
+        submitButton.setFont(bigFont);
+        submitButton.setStyle("-fx-background-radius: 15px;");
+        submitButton.setAlignment(Pos.CENTER);
+
         Label assignmentLabel = new Label();
+        assignmentLabel.setFont(bigFont);
+
         VBox pdfList = new VBox(5);
+        pdfList.setAlignment(Pos.CENTER_LEFT);
+
         Button checkButton = new Button("CHECK");
+        checkButton.setFont(bigFont);
+        checkButton.setStyle("-fx-background-radius: 15px;");
+        checkButton.setAlignment(Pos.CENTER);
         checkButton.setDisable(true); // Initially disabled
 
         submitButton.setOnAction(e -> {
@@ -70,8 +94,16 @@ public class ExamScene {
                     fileBox.setAlignment(Pos.CENTER_LEFT);
 
                     Label fileName = new Label(file.getName());
+                    fileName.setFont(bigFont);
+
                     Button openButton = new Button("Open");
+                    openButton.setFont(bigFont);
+                    openButton.setStyle("-fx-background-radius: 15px;");
+                    openButton.setAlignment(Pos.CENTER);
                     Button downloadButton = new Button("Download");
+                    downloadButton.setFont(bigFont);
+                    downloadButton.setStyle("-fx-background-radius: 15px;");
+                    downloadButton.setAlignment(Pos.CENTER);
 
                     // Open File
                     openButton.setOnAction(ev -> openFile(file));
@@ -107,7 +139,7 @@ public class ExamScene {
             }
         });
 
-        formContainer.getChildren().addAll(titleLabel, gradeField, submitButton, assignmentLabel, pdfList, checkButton);
+        formContainer.getChildren().addAll(gradeField, submitButton, assignmentLabel, pdfList, checkButton);
         examPane.setCenter(formContainer);
         rootStack.getChildren().add(backButton);
 
