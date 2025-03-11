@@ -86,17 +86,18 @@ public class VisuallyImpairedSignUpScene {
         // Enlarge the voice activation button.
         Button voiceActivation = VoiceActivationButton.create(speechService);
         voiceActivation.setFont(buttonFont);
-        voiceActivation.setPrefSize(300, 80);
+       // voiceActivation.setPrefSize(300, 80);
         voiceActivation.setAlignment(Pos.CENTER);
-        voiceActivation.setStyle("-fx-background-radius: 15px; -fx-text-fill: #333333;");
-
+        String vaStyle = "-fx-background-color: lightgreen; -fx-text-fill: #333333; -fx-font-size: " + buttonFont.getSize() + "px;";
+        voiceActivation.setStyle(vaStyle);
         // Enlarge the TTS button.
         Button ttsButton = new Button("🔊 Read Instructions");
+        String ttsStyle = "-fx-background-color: lightblue; -fx-text-fill: #333333; -fx-font-size: " + buttonFont.getSize() + "px;";
         ttsButton.setFont(buttonFont);
-        ttsButton.setPrefSize(300, 80);
+        ttsButton.setStyle(ttsStyle);
+        //  ttsButton.setPrefSize(200, 70);
         ttsButton.setAlignment(Pos.CENTER);
-        ttsButton.setStyle("-fx-background-radius: 15px; -fx-text-fill: #333333;");
-        ttsButton.setOnAction(e -> {
+           ttsButton.setOnAction(e -> {
             String instructions = "Please enter your email, username, and password. " +
                     "Use the microphone button next to each field to enter the information by voice. " +
                     "Once entered, the field will be fixed.";
