@@ -181,8 +181,7 @@ public class StudentDashboardScene {
 
         Button circBtn1 = new Button("View Routine");
         Button circBtn2 = new Button("peer match");
-        Button circBtn3 = new Button("view files");
-
+        Button circBtn3 = new Button("Leaderboard_Scene");
         Button[] circularButtonsArr = {circBtn1, circBtn2, circBtn3};
         for (Button btn : circularButtonsArr) {
             btn.setStyle(circularButtonStyle);
@@ -200,6 +199,11 @@ public class StudentDashboardScene {
         });
         circBtn2.setOnAction(e -> {
             PeerMatching.showPeerMatchingDialog(nav.getPrimaryStage());
+        });
+        circBtn3.setOnAction(e -> {
+            // If your LeaderBoardScene is a full scene (like other scenes):
+            nav.pushCurrentRoot();
+            nav.setRoot(LeaderBoardScene.build(nav, dyslexicFont));
         });
         centerContent.getChildren().addAll(squareGrid, circleButtons);
         dashboard.setCenter(centerContent);
