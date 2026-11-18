@@ -1,16 +1,115 @@
-/* Accessible foundational styling */
-:root {
-  --font-family: 'Lexend', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  --bg-primary: #f8fafc;
-  --bg-surface: #ffffff;
-  --text-primary: #1e293b;
-  --text-muted: #64748b;
-  --border-color: #e2e8f0;
-  --focus-ring: #2563eb;
-  --primary-color: #3b82f6;
-  --primary-hover: #1d4ed8;
+/* =============================================================================
+   EquiLearn 2.0 Design Tokens & Accessible Theme Engine
+   ============================================================================= */
+
+@font-face {
+  font-family: 'LexendDecaLocal';
+  src: url('/fonts/LexendDeca.ttf') format('truetype');
+  font-weight: 100 900;
+  font-display: swap;
 }
 
+:root {
+  /* Default Typography */
+  --font-family: 'Lexend', 'LexendDecaLocal', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-scale: 1;
+  --line-height: 1.7;
+  --letter-spacing: 0.02em;
+  --word-spacing: 0.04em;
+  --max-content-width: 1200px;
+
+  /* Default Theme: Calm Slate & Clean Light */
+  --bg-primary: #f8fafc;
+  --bg-surface: #ffffff;
+  --bg-surface-hover: #f1f5f9;
+  --border-color: #e2e8f0;
+  --text-primary: #1e293b;
+  --text-muted: #64748b;
+  --primary-accent: #2563eb;
+  --primary-hover: #1d4ed8;
+  --primary-light: #dbeafe;
+  --focus-ring: #2563eb;
+  --reading-ruler-color: rgba(254, 240, 138, 0.35);
+  --ruler-mask: rgba(0, 0, 0, 0.45);
+  --card-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.05), 0 1px 2px -1px rgba(0, 0, 0, 0.05);
+}
+
+/* --- THEME 1: Warm Cream (Irlen Syndrome Glare Reduction) --- */
+body.theme-cream {
+  --bg-primary: #fdf6e2;
+  --bg-surface: #fffdf5;
+  --bg-surface-hover: #f7eed2;
+  --border-color: #ebdcb9;
+  --text-primary: #2c2518;
+  --text-muted: #6b5c3e;
+  --primary-accent: #b45309;
+  --primary-hover: #92400e;
+  --primary-light: #fef3c7;
+  --focus-ring: #b45309;
+  --reading-ruler-color: rgba(253, 224, 71, 0.4);
+}
+
+/* --- THEME 2: Soft Peach (Spectral Visual Stress Relief) --- */
+body.theme-peach {
+  --bg-primary: #fff1e6;
+  --bg-surface: #fff8f2;
+  --bg-surface-hover: #fde2cf;
+  --border-color: #f7ceb4;
+  --text-primary: #3b2314;
+  --text-muted: #78533b;
+  --primary-accent: #c2410c;
+  --primary-hover: #9a3412;
+  --primary-light: #ffedd5;
+  --focus-ring: #c2410c;
+  --reading-ruler-color: rgba(251, 146, 60, 0.3);
+}
+
+/* --- THEME 3: Soft Mint / Sage (Calming Visual Comfort) --- */
+body.theme-mint {
+  --bg-primary: #edf7ee;
+  --bg-surface: #f7fdf7;
+  --bg-surface-hover: #dcf0de;
+  --border-color: #c7e6ca;
+  --text-primary: #15321a;
+  --text-muted: #416747;
+  --primary-accent: #15803d;
+  --primary-hover: #166534;
+  --primary-light: #dcfce7;
+  --focus-ring: #15803d;
+  --reading-ruler-color: rgba(134, 239, 172, 0.35);
+}
+
+/* --- THEME 4: Dark Amber (Night Reading / Photophobia Relief) --- */
+body.theme-dark-amber {
+  --bg-primary: #161514;
+  --bg-surface: #22201d;
+  --bg-surface-hover: #2e2b27;
+  --border-color: #3f3b35;
+  --text-primary: #ffedd5;
+  --text-muted: #d4a373;
+  --primary-accent: #fb923c;
+  --primary-hover: #f97316;
+  --primary-light: #432818;
+  --focus-ring: #fb923c;
+  --reading-ruler-color: rgba(251, 146, 60, 0.25);
+}
+
+/* --- THEME 5: High Contrast Yellow on Black (Low Vision / Certified Accessibility) --- */
+body.theme-high-contrast {
+  --bg-primary: #000000;
+  --bg-surface: #0a0a0a;
+  --bg-surface-hover: #171717;
+  --border-color: #eab308;
+  --text-primary: #fef08a;
+  --text-muted: #facc15;
+  --primary-accent: #fde047;
+  --primary-hover: #ffffff;
+  --primary-light: #422006;
+  --focus-ring: #ffffff;
+  --reading-ruler-color: rgba(254, 240, 138, 0.5);
+}
+
+/* --- Global Reset & Rhythm --- */
 * {
   box-sizing: border-box;
   margin: 0;
@@ -21,30 +120,86 @@ body {
   font-family: var(--font-family);
   background-color: var(--bg-primary);
   color: var(--text-primary);
-  line-height: 1.7;
-  letter-spacing: 0.02em;
-  -webkit-font-smoothing: antialiased;
+  font-size: calc(16px * var(--font-scale));
+  line-height: var(--line-height);
+  letter-spacing: var(--letter-spacing);
+  word-spacing: var(--word-spacing);
+  transition: background-color 0.2s ease, color 0.2s ease;
+  min-height: 100vh;
 }
 
+/* --- Focus Indicator (WCAG 2.2 AAA Compliant) --- */
 :focus-visible {
   outline: 3px solid var(--focus-ring);
   outline-offset: 3px;
   border-radius: 4px;
 }
 
+/* Skip link for keyboard users */
 .skip-link {
   position: absolute;
-  top: -40px;
-  left: 0;
+  top: -60px;
+  left: 16px;
   background: var(--focus-ring);
   color: #ffffff;
-  padding: 8px 16px;
-  z-index: 100;
-  transition: top 0.2s;
+  padding: 10px 18px;
+  border-radius: 6px;
+  z-index: 9999;
+  font-weight: 700;
   text-decoration: none;
-  font-weight: 600;
+  transition: top 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.15);
 }
 
 .skip-link:focus {
-  top: 0;
+  top: 16px;
+}
+
+/* --- Bionic Reading Anchors --- */
+.bionic-anchor {
+  font-weight: 800 !important;
+  color: inherit;
+}
+
+/* --- Screen Reader Only Class --- */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border-width: 0;
+}
+
+/* --- Reduced Motion Enforcement --- */
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+body.reduced-motion *, body.reduced-motion ::before, body.reduced-motion ::after {
+  animation: none !important;
+  transition: none !important;
+}
+
+/* --- Reading Ruler Overlay --- */
+.reading-ruler {
+  position: fixed;
+  left: 0;
+  right: 0;
+  height: 38px;
+  background-color: var(--reading-ruler-color);
+  border-top: 2px solid var(--primary-accent);
+  border-bottom: 2px solid var(--primary-accent);
+  pointer-events: none;
+  z-index: 9998;
+  transform: translateY(-50%);
+  transition: top 0.05s ease-out;
 }
