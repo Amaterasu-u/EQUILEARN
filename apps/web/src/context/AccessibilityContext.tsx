@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useEffect, useCallback, ReactNode } from 'react';
+import React, { createContext, useContext, useState, useEffect, useCallback, useRef, ReactNode } from 'react';
 import { AccessibilitySettings } from '@equilearn/contracts';
 
 interface ExtendedAccessibilitySettings extends AccessibilitySettings {
@@ -15,6 +15,8 @@ interface AccessibilityContextValue {
   setIsDrawerOpen: (open: boolean) => void;
   speak: (text: string) => void;
   stopSpeaking: () => void;
+  toggleSpeech: () => void;
+  setPageSpeechContent: (text: string) => void;
   isSpeaking: boolean;
   announcement: string;
   announceToScreenReader: (message: string) => void;
@@ -54,6 +56,7 @@ export const AccessibilityProvider: React.FC<{ children: ReactNode }> = ({ child
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
   const [isSpeaking, setIsSpeaking] = useState(false);
   const [announcement, setAnnouncement] = useState('');
+  const pageSpeechTextRef = useRef<string>('Welcome to EquiLearn. Universal inclusive learning platform.');
 
   // Persist settings to localStorage
   useEffect(() => {
@@ -109,27 +112,6 @@ export const AccessibilityProvider: React.FC<{ children: ReactNode }> = ({ child
     return () => window.removeEventListener('mousemove', handleMouseMove);
   }, [settings.readingRuler]);
 
-  // Global keyboard shortcut: Alt + A opens/closes the Accessibility Drawer
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.altKey && (e.key === 'a' || e.key === 'A')) {
-        e.preventDefault();
-        setIsDrawerOpen((prev) => !prev);
-      }
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, []);
-
-  const updateSettings = useCallback((partial: Partial<ExtendedAccessibilitySettings>) => {
-    setSettings((prev) => ({ ...prev, ...partial }));
-  }, []);
-
-  const resetSettings = useCallback(() => {
-    setSettings(defaultSettings);
-    stopSpeaking();
-  }, []);
-
   // Web Speech Synthesis wrapper
   const speak = useCallback((text: string) => {
     if (!('speechSynthesis' in window)) {
@@ -155,10 +137,47 @@ export const AccessibilityProvider: React.FC<{ children: ReactNode }> = ({ child
     setIsSpeaking(false);
   }, []);
 
+  const setPageSpeechContent = useCallback((text: string) => {
+    pageSpeechTextRef.current = text;
+  }, []);
+
+  const toggleSpeech = useCallback(() => {
+    if (isSpeaking) {
+      stopSpeaking();
+    } else {
+      speak(pageSpeechTextRef.current);
+    }
+  }, [isSpeaking, stopSpeaking, speak]);
+
+  // Global keyboard shortcuts:
+  // Alt + A: Open/close Accessibility Drawer
+  // Alt + R: Play/pause Audio Read Aloud
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.altKey && (e.key === 'a' || e.key === 'A')) {
+        e.preventDefault();
+        setIsDrawerOpen((prev) => !prev);
+      } else if (e.altKey && (e.key === 'r' || e.key === 'R')) {
+        e.preventDefault();
+        toggleSpeech();
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [toggleSpeech]);
+
+  const updateSettings = useCallback((partial: Partial<ExtendedAccessibilitySettings>) => {
+    setSettings((prev) => ({ ...prev, ...partial }));
+  }, []);
+
+  const resetSettings = useCallback(() => {
+    setSettings(defaultSettings);
+    stopSpeaking();
+  }, [stopSpeaking]);
+
   // Screen reader announcer for live regions
   const announceToScreenReader = useCallback((message: string) => {
     setAnnouncement(message);
-    // Clear buffer after announcement so identical messages can re-trigger
     setTimeout(() => setAnnouncement(''), 1000);
   }, []);
 
@@ -172,6 +191,8 @@ export const AccessibilityProvider: React.FC<{ children: ReactNode }> = ({ child
         setIsDrawerOpen,
         speak,
         stopSpeaking,
+        toggleSpeech,
+        setPageSpeechContent,
         isSpeaking,
         announcement,
         announceToScreenReader,

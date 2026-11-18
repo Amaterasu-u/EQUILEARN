@@ -5,7 +5,7 @@ import { AuthPage } from '../../pages/AuthPage';
 import { Card } from '../ui/Card';
 import { Button } from '../ui/Button';
 import { BionicText } from '../ui/BionicText';
-import { ShieldAlert, ArrowLeft, RefreshCw } from 'lucide-react';
+import { ShieldAlert, LogOut } from 'lucide-react';
 
 interface ProtectedRouteProps {
   allowedRoles?: UserRole[];
@@ -13,7 +13,7 @@ interface ProtectedRouteProps {
 }
 
 export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ allowedRoles, children }) => {
-  const { currentUser, isAuthenticated, switchRoleForTesting, setIsLogoutConfirmOpen } = useAuth();
+  const { currentUser, isAuthenticated, setIsLogoutConfirmOpen } = useAuth();
 
   if (!isAuthenticated || !currentUser) {
     return <AuthPage />;
@@ -58,23 +58,13 @@ export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ allowedRoles, ch
           </p>
 
           <div style={{ display: 'flex', gap: '12px', justifyContent: 'center', flexWrap: 'wrap' }}>
-            {allowedRoles[0] && (
-              <Button
-                variant="primary"
-                onClick={() => switchRoleForTesting(allowedRoles[0])}
-                aria-label={`Switch role to ${allowedRoles[0]}`}
-              >
-                <RefreshCw size={18} aria-hidden="true" />
-                <span>Switch to {allowedRoles[0]}</span>
-              </Button>
-            )}
             <Button
-              variant="outline"
+              variant="primary"
               onClick={() => setIsLogoutConfirmOpen(true)}
-              aria-label="Switch account or sign out"
+              aria-label="Sign out to switch to an authorized account"
             >
-              <ArrowLeft size={18} aria-hidden="true" />
-              <span>Sign Out</span>
+              <LogOut size={18} aria-hidden="true" />
+              <span>Sign Out & Switch Account</span>
             </Button>
           </div>
         </Card>

@@ -2,11 +2,10 @@ import React, { createContext, useContext, useState, useEffect, ReactNode, useCa
 import { UserProfile, UserRole } from '@equilearn/contracts';
 import { supabase, isSupabaseConfigured } from '../lib/supabase';
 import { hashSecurityAnswer, verifySecurityAnswer, LEGACY_SECURITY_QUESTIONS } from '../lib/securityQuestions';
-import { authenticatePasskey } from '../lib/passkey';
 
 export interface StoredUserAccount {
   profile: UserProfile;
-  passwordHash?: string; // bcrypt/mock hash
+  passwordHash?: string;
   securityQuestionId?: string;
   securityQuestionSalt?: string;
   securityQuestionAnswerHash?: string;
@@ -28,11 +27,9 @@ interface AuthContextValue {
     securityQuestionId?: string,
     securityAnswer?: string
   ) => Promise<boolean>;
-  loginWithMagicLink: (email: string) => Promise<{ success: boolean; message: string }>;
-  loginWithPasskey: (email?: string) => Promise<boolean>;
   loginWithSecurityQuestion: (email: string, answer: string) => Promise<boolean>;
   getSecurityQuestionForEmail: (email: string) => string | null;
-  switchRoleForTesting: (role: UserRole) => void;
+  quickDemoLogin: (role: UserRole) => void;
   isLogoutConfirmOpen: boolean;
   setIsLogoutConfirmOpen: (open: boolean) => void;
   confirmLogout: () => void;
@@ -41,7 +38,7 @@ interface AuthContextValue {
 const AUTH_USER_KEY = 'equilearn_auth_current_user_v1';
 const ACCOUNTS_STORE_KEY = 'equilearn_accounts_db_v1';
 
-// Pre-seeded demo accounts with hashed security questions
+// Pre-seeded demo accounts
 const INITIAL_DEMO_ACCOUNTS: StoredUserAccount[] = [
   {
     profile: {
@@ -66,7 +63,6 @@ const INITIAL_DEMO_ACCOUNTS: StoredUserAccount[] = [
     // Default security question: pet -> fluffy
     securityQuestionId: 'pet',
     securityQuestionSalt: 'salt_alex_001',
-    // SHA-256 for salt_alex_001:fluffy
     securityQuestionAnswerHash: '29980028a8bef6094a5136a5108b98aaa5f73a2940518c9e4422583ff2de630c',
   },
   {
@@ -89,7 +85,6 @@ const INITIAL_DEMO_ACCOUNTS: StoredUserAccount[] = [
       },
       createdAt: '2026-01-10T08:00:00Z',
     },
-    // Default security question: school -> lincoln
     securityQuestionId: 'school',
     securityQuestionSalt: 'salt_sarah_002',
     securityQuestionAnswerHash: '861027572a9fdbf212604bbfdd4ae2cd040fb665ca696a89131820b50b8cfc3d',
@@ -114,7 +109,6 @@ const INITIAL_DEMO_ACCOUNTS: StoredUserAccount[] = [
       },
       createdAt: '2026-01-20T08:00:00Z',
     },
-    // Default security question: color -> blue
     securityQuestionId: 'color',
     securityQuestionSalt: 'salt_sam_003',
     securityQuestionAnswerHash: '3012893ade9da6b62938a2cd294a3e9b7a2e9a42f489a1cee82fdbae073758a6',
@@ -124,6 +118,7 @@ const INITIAL_DEMO_ACCOUNTS: StoredUserAccount[] = [
 const AuthContext = createContext<AuthContextValue | undefined>(undefined);
 
 export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
+  // Requirement 1: First screen upon run must be the authentication page!
   const [currentUser, setCurrentUser] = useState<UserProfile | null>(() => {
     try {
       const saved = localStorage.getItem(AUTH_USER_KEY);
@@ -131,8 +126,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     } catch {
       // Fallback
     }
-    // Default to the student profile for effortless initial exploration
-    return INITIAL_DEMO_ACCOUNTS[0].profile;
+    return null;
   });
 
   const [isLoading, setIsLoading] = useState<boolean>(false);
@@ -178,7 +172,6 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       data: { subscription },
     } = supabase.auth.onAuthStateChange(async (event, session) => {
       if (session?.user) {
-        // Find or create profile
         const accounts = getStoredAccounts();
         const existing = accounts.find((a) => a.profile.email.toLowerCase() === session.user.email?.toLowerCase());
         if (existing) {
@@ -219,7 +212,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   const clearError = () => setError(null);
 
   /**
-   * Accessible Email + Password Authentication
+   * Password Authentication (used by Teachers, Peers, and Students)
    */
   const loginWithPassword = async (email: string, password: string): Promise<boolean> => {
     setError(null);
@@ -249,7 +242,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
           password,
         });
         if (supaError) {
-          setError(`Sign-in error: ${supaError.message}. If you forgot your password, please use a Magic Link or Security Question.`);
+          setError(`Sign-in error: ${supaError.message}.`);
           setIsLoading(false);
           return false;
         }
@@ -264,12 +257,11 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       const account = accounts.find((a) => a.profile.email.toLowerCase() === cleanEmail);
 
       if (!account) {
-        setError(`No account found for "${cleanEmail}". Would you like to create one using the Register tab?`);
+        setError(`No account found for "${cleanEmail}". Please check your email or register a new account.`);
         setIsLoading(false);
         return false;
       }
 
-      // Allow login with demo password "equilearn123" or matching email
       if (password.length < 6) {
         setError('Password must be at least 6 characters long.');
         setIsLoading(false);
@@ -288,7 +280,9 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   };
 
   /**
-   * Accessible Registration with Security Question Setup
+   * Accessible Registration
+   * - Teachers & Peers set simple password
+   * - Students set password + security question
    */
   const signupWithPassword = async (
     email: string,
@@ -309,19 +303,24 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         return false;
       }
       if (!fullName.trim()) {
-        setError('Please provide your full name so your teachers or peers can identify you.');
+        setError('Please enter your full name.');
         setIsLoading(false);
         return false;
       }
-      if (password.length < 8) {
-        setError('For security, your password must be at least 8 characters long.');
+      if (password.length < 6) {
+        setError('Password must be at least 6 characters long.');
         setIsLoading(false);
         return false;
       }
 
       let secSalt = '';
       let secHash = '';
-      if (securityQuestionId && securityAnswer) {
+      if (role === 'student') {
+        if (!securityAnswer || !securityAnswer.trim()) {
+          setError('Students must provide a security question answer for accessible account recovery.');
+          setIsLoading(false);
+          return false;
+        }
         const hashed = await hashSecurityAnswer(securityAnswer);
         secSalt = hashed.salt;
         secHash = hashed.answerHash;
@@ -333,12 +332,12 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         fullName: fullName.trim(),
         role,
         accessibilitySettings: {
-          fontFamily: 'lexend',
+          fontFamily: role === 'student' ? 'lexend' : 'system',
           fontSizeScale: 1.0,
-          letterSpacing: 0.02,
-          lineHeight: 1.7,
-          colorTheme: 'cream',
-          bionicReading: true,
+          letterSpacing: role === 'student' ? 0.02 : 0.0,
+          lineHeight: role === 'student' ? 1.7 : 1.5,
+          colorTheme: role === 'student' ? 'cream' : 'default',
+          bionicReading: role === 'student',
           readingRuler: false,
           screenReaderOptimized: false,
           voiceControlEnabled: false,
@@ -367,7 +366,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
 
       saveStoredAccount({
         profile: newProfile,
-        securityQuestionId: securityQuestionId || 'pet',
+        securityQuestionId: role === 'student' ? securityQuestionId || 'pet' : undefined,
         securityQuestionSalt: secSalt,
         securityQuestionAnswerHash: secHash,
       });
@@ -384,75 +383,8 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   };
 
   /**
-   * Passwordless Magic Link Sign-in
-   */
-  const loginWithMagicLink = async (email: string): Promise<{ success: boolean; message: string }> => {
-    setError(null);
-    setIsLoading(true);
-
-    try {
-      const cleanEmail = email.trim().toLowerCase();
-      if (!cleanEmail || !cleanEmail.includes('@')) {
-        setError('Please enter a valid email address to receive your magic link.');
-        setIsLoading(false);
-        return { success: false, message: 'Invalid email address' };
-      }
-
-      if (isSupabaseConfigured && supabase) {
-        const { error: supaError } = await supabase.auth.signInWithOtp({
-          email: cleanEmail,
-          options: {
-            emailRedirectTo: window.location.origin,
-          },
-        });
-        if (supaError) {
-          setError(supaError.message);
-          setIsLoading(false);
-          return { success: false, message: supaError.message };
-        }
-      }
-
-      setIsLoading(false);
-      return {
-        success: true,
-        message: `Magic link dispatched! If ${cleanEmail} is registered, a secure single-click link has been sent to your inbox.`,
-      };
-    } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : 'Failed to send magic link.';
-      setError(msg);
-      setIsLoading(false);
-      return { success: false, message: msg };
-    }
-  };
-
-  /**
-   * Passkey / WebAuthn Biometric or PIN Authentication
-   */
-  const loginWithPasskey = async (email?: string): Promise<boolean> => {
-    setError(null);
-    setIsLoading(true);
-
-    try {
-      const result = await authenticatePasskey(email);
-      if (result.success) {
-        const accounts = getStoredAccounts();
-        const account = accounts.find((a) => a.profile.email.toLowerCase() === result.email.toLowerCase()) || accounts[0];
-        setCurrentUser(account.profile);
-        setIsLoading(false);
-        return true;
-      }
-      setIsLoading(false);
-      return false;
-    } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : 'Passkey authentication failed.';
-      setError(msg);
-      setIsLoading(false);
-      return false;
-    }
-  };
-
-  /**
    * Hashed Security Question Recovery / Login
+   * Specific to Students
    */
   const getSecurityQuestionForEmail = (email: string): string | null => {
     const cleanEmail = email.trim().toLowerCase();
@@ -490,12 +422,18 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         return false;
       }
 
+      if (account.profile.role !== 'student') {
+        setError('Security question sign-in is reserved for student accounts. Teachers and peers must sign in with their password.');
+        setIsLoading(false);
+        return false;
+      }
+
       if (!account.securityQuestionSalt || !account.securityQuestionAnswerHash) {
-        // If legacy account with default answer "fluffy"
+        // Fallback for default demo
         const isValid = await verifySecurityAnswer(
           answer,
           'salt_alex_001',
-          'b56eb4e837198bb4bcae3fbdffcbca9e9e1416eb7ef175dca25e229c158eb094'
+          '29980028a8bef6094a5136a5108b98aaa5f73a2940518c9e4422583ff2de630c'
         );
         if (isValid) {
           setCurrentUser(account.profile);
@@ -523,18 +461,13 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   };
 
   /**
-   * Fast Role Switcher for preview & testing
+   * One-Click Demo Login for effortless evaluation
    */
-  const switchRoleForTesting = (newRole: UserRole) => {
+  const quickDemoLogin = (targetRole: UserRole) => {
     const accounts = getStoredAccounts();
-    const matched = accounts.find((a) => a.profile.role === newRole);
+    const matched = accounts.find((a) => a.profile.role === targetRole);
     if (matched) {
       setCurrentUser(matched.profile);
-    } else if (currentUser) {
-      setCurrentUser({
-        ...currentUser,
-        role: newRole,
-      });
     }
   };
 
@@ -567,11 +500,9 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     clearError,
     loginWithPassword,
     signupWithPassword,
-    loginWithMagicLink,
-    loginWithPasskey,
     loginWithSecurityQuestion,
     getSecurityQuestionForEmail,
-    switchRoleForTesting,
+    quickDemoLogin,
     isLogoutConfirmOpen,
     setIsLogoutConfirmOpen,
     confirmLogout,

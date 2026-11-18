@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useAccessibility } from '../../context/AccessibilityContext';
 import { useAuth } from '../../context/AuthContext';
 import { UserRole } from '@equilearn/contracts';
@@ -14,9 +14,6 @@ import {
   Sliders,
   Volume2,
   Square,
-  GraduationCap,
-  Briefcase,
-  Users,
   HelpCircle,
   Keyboard,
   LogOut,
@@ -26,8 +23,14 @@ import {
 import { BionicText } from '../ui/BionicText';
 
 export const AppShell: React.FC = () => {
-  const { setIsDrawerOpen, speak, stopSpeaking, isSpeaking, announceToScreenReader } = useAccessibility();
-  const { currentUser, role, isAuthenticated, switchRoleForTesting, setIsLogoutConfirmOpen } = useAuth();
+  const {
+    setIsDrawerOpen,
+    speak,
+    stopSpeaking,
+    isSpeaking,
+    setPageSpeechContent,
+  } = useAccessibility();
+  const { currentUser, role, isAuthenticated, setIsLogoutConfirmOpen } = useAuth();
   const [isHelpOpen, setIsHelpOpen] = useState(false);
 
   const activeRole: UserRole = role || 'student';
@@ -41,7 +44,7 @@ export const AppShell: React.FC = () => {
     },
     teacher: {
       label: 'Educator',
-      title: 'Educator & IEP Command Center',
+      title: 'Educator Command Center',
       color: '#7c3aed',
       bg: '#ede9fe',
     },
@@ -59,11 +62,14 @@ export const AppShell: React.FC = () => {
     },
   };
 
-  const handleRoleChange = (newRole: UserRole) => {
-    switchRoleForTesting(newRole);
-    announceToScreenReader(`Switched workspace to ${roleLabels[newRole].title}`);
-    speak(`Navigating to ${roleLabels[newRole].title}`);
-  };
+  // Register audio read-aloud summary for student workspace
+  useEffect(() => {
+    if (isAuthenticated && activeRole === 'student') {
+      setPageSpeechContent(
+        'Student Learning Workspace. You have two active assignments: History Chapter 4 due tomorrow, and Biology Cell Structure due Friday. Reading Accommodations and Bionic reading are active. Press Alt plus R to listen again, or press Alt plus A for reading options.'
+      );
+    }
+  }, [isAuthenticated, activeRole, setPageSpeechContent]);
 
   return (
     <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
@@ -118,7 +124,7 @@ export const AppShell: React.FC = () => {
             <div>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                 <h1 style={{ fontSize: '1.35rem', fontWeight: '800', lineHeight: 1.2, margin: 0 }}>
-                  <BionicText>EquiLearn</BionicText>
+                  {activeRole === 'student' ? <BionicText>EquiLearn</BionicText> : 'EquiLearn'}
                 </h1>
                 {/* Active Role Badge */}
                 {isAuthenticated && (
@@ -146,141 +152,92 @@ export const AppShell: React.FC = () => {
             </div>
           </div>
 
-          {/* Role Switcher Tabs (Accessible when authenticated) */}
-          {isAuthenticated && (
-            <nav aria-label="Portal Role Navigation">
-              <div
-                role="tablist"
-                aria-label="Select educational role workspace"
-                style={{
-                  display: 'flex',
-                  gap: '4px',
-                  backgroundColor: 'var(--bg-canvas)',
-                  padding: '4px',
-                  borderRadius: '8px',
-                  border: '1px solid var(--border-color)',
-                }}
-              >
-                {[
-                  { id: 'student', label: 'Student', icon: GraduationCap },
-                  { id: 'teacher', label: 'Teacher', icon: Briefcase },
-                  { id: 'peer', label: 'Peer', icon: Users },
-                ].map((tab) => {
-                  const Icon = tab.icon;
-                  const isActive = activeRole === tab.id;
-                  return (
-                    <button
-                      key={tab.id}
-                      role="tab"
-                      aria-selected={isActive}
-                      onClick={() => handleRoleChange(tab.id as UserRole)}
-                      style={{
-                        display: 'inline-flex',
-                        alignItems: 'center',
-                        gap: '6px',
-                        padding: '8px 14px',
-                        borderRadius: '6px',
-                        border: 'none',
-                        backgroundColor: isActive ? 'var(--bg-surface)' : 'transparent',
-                        color: isActive ? 'var(--primary-accent)' : 'var(--text-muted)',
-                        fontWeight: isActive ? '700' : '500',
-                        boxShadow: isActive ? '0 1px 3px rgba(0,0,0,0.1)' : 'none',
-                        cursor: 'pointer',
-                        fontSize: '0.88rem',
-                        minHeight: '40px',
-                      }}
-                      className="focus-ring"
-                    >
-                      <Icon size={16} aria-hidden="true" />
-                      <span>{tab.label}</span>
-                    </button>
-                  );
-                })}
-              </div>
-            </nav>
-          )}
-
           {/* Toolbar Controls & User Session */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-            {/* Quick Audio Read-Aloud Toggle */}
-            {!isSpeaking ? (
-              <button
-                onClick={() =>
-                  speak(
-                    `Welcome to ${roleLabels[activeRole].title}. Use the Tab key to navigate, or press Alt plus A for accessibility options.`
-                  )
-                }
-                title="Read workspace summary aloud"
-                aria-label="Read workspace summary aloud"
-                style={{
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: '6px',
-                  padding: '8px 12px',
-                  borderRadius: '6px',
-                  border: '1px solid var(--border-color)',
-                  backgroundColor: 'var(--bg-surface)',
-                  color: 'var(--text-primary)',
-                  cursor: 'pointer',
-                  fontWeight: '600',
-                  fontSize: '0.85rem',
-                  minHeight: '44px',
-                }}
-                className="focus-ring"
-              >
-                <Volume2 size={16} color="var(--primary-accent)" aria-hidden="true" />
-                <span>Audio</span>
-              </button>
-            ) : (
-              <button
-                onClick={stopSpeaking}
-                title="Stop reading aloud"
-                aria-label="Stop reading aloud"
-                style={{
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: '6px',
-                  padding: '8px 12px',
-                  borderRadius: '6px',
-                  border: '1px solid #ef4444',
-                  backgroundColor: '#fee2e2',
-                  color: '#b91c1c',
-                  cursor: 'pointer',
-                  fontWeight: '600',
-                  fontSize: '0.85rem',
-                  minHeight: '44px',
-                }}
-                className="focus-ring"
-              >
-                <Square size={16} aria-hidden="true" />
-                <span>Stop</span>
-              </button>
-            )}
+          <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+            {/* Screen Reader & Audio Controls: SPECIFIC TO STUDENTS ONLY */}
+            {activeRole === 'student' && (
+              <>
+                {/* Quick Audio Read-Aloud Toggle (Alt + R) */}
+                {!isSpeaking ? (
+                  <button
+                    onClick={() =>
+                      speak(
+                        'Student Learning Workspace. Two assignments active. Press Alt plus R to listen, or Alt plus A for accessibility options.'
+                      )
+                    }
+                    title="Read workspace summary aloud (Keyboard shortcut: Alt + R)"
+                    aria-label="Read workspace summary aloud (Keyboard shortcut: Alt plus R)"
+                    style={{
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: '6px',
+                      padding: '8px 12px',
+                      borderRadius: '6px',
+                      border: '1px solid var(--border-color)',
+                      backgroundColor: 'var(--bg-surface)',
+                      color: 'var(--text-primary)',
+                      cursor: 'pointer',
+                      fontWeight: '600',
+                      fontSize: '0.85rem',
+                      minHeight: '44px',
+                    }}
+                    className="focus-ring"
+                  >
+                    <Volume2 size={16} color="var(--primary-accent)" aria-hidden="true" />
+                    <span>Audio (Alt + R)</span>
+                  </button>
+                ) : (
+                  <button
+                    onClick={stopSpeaking}
+                    title="Stop reading aloud (Keyboard shortcut: Alt + R)"
+                    aria-label="Stop reading aloud (Keyboard shortcut: Alt + R)"
+                    style={{
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: '6px',
+                      padding: '8px 12px',
+                      borderRadius: '6px',
+                      border: '1px solid #ef4444',
+                      backgroundColor: '#fee2e2',
+                      color: '#b91c1c',
+                      cursor: 'pointer',
+                      fontWeight: '600',
+                      fontSize: '0.85rem',
+                      minHeight: '44px',
+                    }}
+                    className="focus-ring"
+                  >
+                    <Square size={16} aria-hidden="true" />
+                    <span>Stop</span>
+                  </button>
+                )}
 
-            {/* Accessibility Drawer Toggle */}
-            <button
-              onClick={() => setIsDrawerOpen(true)}
-              aria-label="Open reading and accessibility preferences panel (Press Alt+A)"
-              title="Reading & Accessibility Preferences (Alt + A)"
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '6px',
-                padding: '8px 14px',
-                borderRadius: '6px',
-                border: '2px solid var(--primary-accent)',
-                backgroundColor: 'var(--primary-light)',
-                color: 'var(--primary-accent)',
-                cursor: 'pointer',
-                fontWeight: '700',
-                fontSize: '0.88rem',
-                minHeight: '44px',
-              }}
-              className="focus-ring"
-            >
-              <Sliders size={17} aria-hidden="true" />
-              <span>Accessibility</span>
-            </button>
+                {/* Accessibility Drawer Toggle (Alt + A) */}
+                <button
+                  onClick={() => setIsDrawerOpen(true)}
+                  aria-label="Open reading and accessibility preferences panel (Press Alt+A)"
+                  title="Reading & Accessibility Preferences (Alt + A)"
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '6px',
+                    padding: '8px 14px',
+                    borderRadius: '6px',
+                    border: '2px solid var(--primary-accent)',
+                    backgroundColor: 'var(--primary-light)',
+                    color: 'var(--primary-accent)',
+                    cursor: 'pointer',
+                    fontWeight: '700',
+                    fontSize: '0.88rem',
+                    minHeight: '44px',
+                  }}
+                  className="focus-ring"
+                >
+                  <Sliders size={17} aria-hidden="true" />
+                  <span>Accessibility (Alt + A)</span>
+                </button>
+              </>
+            )}
 
             {/* Help & Guide Dialog Trigger */}
             <button
@@ -306,7 +263,7 @@ export const AppShell: React.FC = () => {
               <HelpCircle size={20} aria-hidden="true" />
             </button>
 
-            {/* User Session Pill & Accessible Sign Out */}
+            {/* User Session Pill & Sign Out Button */}
             {isAuthenticated && currentUser && (
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginLeft: '4px' }}>
                 <div
@@ -315,7 +272,7 @@ export const AppShell: React.FC = () => {
                     display: 'flex',
                     alignItems: 'center',
                     gap: '6px',
-                    padding: '6px 10px',
+                    padding: '6px 12px',
                     borderRadius: '6px',
                     backgroundColor: 'var(--bg-canvas)',
                     border: '1px solid var(--border-color)',
@@ -457,13 +414,15 @@ export const AppShell: React.FC = () => {
           }}
         >
           <div>
-            EquiLearn 2.0 • Designed for W3C WCAG 2.2 AAA accessibility compliance.
+            EquiLearn 2.0 • Universal Inclusive Learning Platform
           </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
-            <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
-              <Keyboard size={14} aria-hidden="true" />
-              <span>Shortcut: <b>Alt + A</b> for Accessibility</span>
-            </span>
+            {activeRole === 'student' && (
+              <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
+                <Keyboard size={14} aria-hidden="true" />
+                <span>Shortcuts: <b>Alt + A</b> (Tools) • <b>Alt + R</b> (Audio)</span>
+              </span>
+            )}
             <button
               onClick={() => setIsHelpOpen(true)}
               style={{
@@ -485,34 +444,36 @@ export const AppShell: React.FC = () => {
         </div>
       </footer>
 
-      {/* Floating Quick Accessibility Button */}
-      <button
-        onClick={() => setIsDrawerOpen(true)}
-        aria-label="Open Accessibility Preferences (Alt + A)"
-        title="Open Accessibility Preferences (Alt + A)"
-        style={{
-          position: 'fixed',
-          bottom: '24px',
-          right: '24px',
-          width: '54px',
-          height: '54px',
-          borderRadius: '50%',
-          backgroundColor: 'var(--primary-accent)',
-          color: '#ffffff',
-          border: 'none',
-          boxShadow: '0 4px 12px rgba(0, 0, 0, 0.2)',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          cursor: 'pointer',
-          zIndex: 999,
-        }}
-        className="focus-ring"
-      >
-        <Sliders size={24} aria-hidden="true" />
-      </button>
+      {/* Floating Quick Accessibility Button: SPECIFIC TO STUDENTS ONLY */}
+      {activeRole === 'student' && (
+        <button
+          onClick={() => setIsDrawerOpen(true)}
+          aria-label="Open Accessibility Preferences (Alt + A)"
+          title="Open Accessibility Preferences (Alt + A)"
+          style={{
+            position: 'fixed',
+            bottom: '24px',
+            right: '24px',
+            width: '54px',
+            height: '54px',
+            borderRadius: '50%',
+            backgroundColor: 'var(--primary-accent)',
+            color: '#ffffff',
+            border: 'none',
+            boxShadow: '0 4px 12px rgba(0, 0, 0, 0.2)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            cursor: 'pointer',
+            zIndex: 999,
+          }}
+          className="focus-ring"
+        >
+          <Sliders size={24} aria-hidden="true" />
+        </button>
+      )}
 
-      {/* Persistent Accessibility Drawer */}
+      {/* Central Accessibility Drawer (Students) */}
       <AccessibilityDrawer />
 
       {/* Accessible Logout Confirmation Dialog */}

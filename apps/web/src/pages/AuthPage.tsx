@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { useAccessibility } from '../context/AccessibilityContext';
 import { UserRole, LEGACY_SECURITY_QUESTIONS } from '@equilearn/contracts';
@@ -9,61 +9,77 @@ import { Card } from '../components/ui/Card';
 import { BionicText } from '../components/ui/BionicText';
 import {
   KeyRound,
-  Fingerprint,
-  Mail,
   ShieldCheck,
   UserPlus,
   Volume2,
   Square,
   AlertCircle,
-  CheckCircle2,
+  GraduationCap,
+  Briefcase,
+  Users,
   Sparkles,
 } from 'lucide-react';
 
-type AuthTab = 'password' | 'passkey' | 'magic_link' | 'security_question' | 'signup';
+type AuthRoleTab = 'student' | 'educator' | 'signup';
+type StudentAuthMode = 'security_question' | 'password';
 
 export const AuthPage: React.FC = () => {
   const {
     loginWithPassword,
     signupWithPassword,
-    loginWithMagicLink,
-    loginWithPasskey,
     loginWithSecurityQuestion,
     getSecurityQuestionForEmail,
-    switchRoleForTesting,
+    quickDemoLogin,
     error: authError,
     clearError,
     isLoading,
   } = useAuth();
 
-  const { speak, stopSpeaking, isSpeaking } = useAccessibility();
+  const { speak, stopSpeaking, isSpeaking, setPageSpeechContent } = useAccessibility();
 
-  const [activeTab, setActiveTab] = useState<AuthTab>('password');
+  const [activeTab, setActiveTab] = useState<AuthRoleTab>('student');
+  const [studentMode, setStudentMode] = useState<StudentAuthMode>('security_question');
 
   // Form states
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [fullName, setFullName] = useState('');
-  const [selectedRole, setSelectedRole] = useState<UserRole>('student');
+  const [signupRole, setSignupRole] = useState<UserRole>('student');
   const [securityQuestionId, setSecurityQuestionId] = useState('pet');
   const [securityAnswer, setSecurityAnswer] = useState('');
-  const [magicLinkSentMessage, setMagicLinkSentMessage] = useState<string | null>(null);
 
-  // Field-specific validation errors
+  // Field validation error states
   const [emailError, setEmailError] = useState('');
   const [passwordError, setPasswordError] = useState('');
   const [answerError, setAnswerError] = useState('');
 
+  // Update speech text dynamically based on active tab
+  useEffect(() => {
+    let text = '';
+    if (activeTab === 'student') {
+      text =
+        studentMode === 'security_question'
+          ? 'Student sign in with security question. Enter your registered email and answer your security question. You do not need to worry about capital letters. Press Alt plus R to listen again.'
+          : 'Student sign in with password. Enter your student email and password. Press Alt plus R to listen again.';
+    } else if (activeTab === 'educator') {
+      text = 'Teacher and peer portal sign in. Enter your email and password. Press Alt plus R to listen again.';
+    } else {
+      text = 'Create a new EquiLearn account. Enter your full name, email, select your role, and choose your password. Press Alt plus R to listen again.';
+    }
+    setPageSpeechContent(text);
+  }, [activeTab, studentMode, setPageSpeechContent]);
+
   const readInstructionsAloud = () => {
-    let msg = 'EquiLearn Sign In. You can sign in using your email and password, a one-touch passkey, a magic link sent to your email, or your security question answer.';
-    if (activeTab === 'passkey') {
-      msg = 'Passkey sign-in. Press the Continue with Passkey button to verify with your fingerprint, face recognition, or device PIN.';
-    } else if (activeTab === 'magic_link') {
-      msg = 'Magic link sign-in. Enter your email address and press Send Magic Link to receive a password-free sign-in email.';
-    } else if (activeTab === 'security_question') {
-      msg = 'Security question sign-in. Enter your email address and answer your registered security question to sign in.';
-    } else if (activeTab === 'signup') {
-      msg = 'Register a new account. Enter your full name, email address, choose your password, and pick a security question for account recovery.';
+    let msg = '';
+    if (activeTab === 'student') {
+      msg =
+        studentMode === 'security_question'
+          ? 'Student sign in using your secret security question. Enter your registered email and type your secret answer. Capitalization does not matter.'
+          : 'Student sign in with password. Enter your registered student email and password.';
+    } else if (activeTab === 'educator') {
+      msg = 'Educator and Peer sign in. Enter your email address and password to open your dashboard.';
+    } else {
+      msg = 'Create an EquiLearn account. Enter your full name, email, choose your role, and set your password.';
     }
     speak(msg);
   };
@@ -75,66 +91,56 @@ export const AuthPage: React.FC = () => {
     setAnswerError('');
     clearError();
 
-    if (!email.trim()) {
-      setEmailError('Please enter your email address in the field above.');
+    const cleanEmail = email.trim();
+    if (!cleanEmail) {
+      setEmailError('Please enter your email address.');
       valid = false;
-    } else if (!email.includes('@') || !email.includes('.')) {
-      setEmailError('Please check your email address format (example: student@school.edu).');
+    } else if (!cleanEmail.includes('@') || !cleanEmail.includes('.')) {
+      setEmailError('Please enter a valid email format (e.g., user@school.edu).');
       valid = false;
     }
 
-    if (activeTab === 'password' || activeTab === 'signup') {
+    if (activeTab === 'educator' || (activeTab === 'student' && studentMode === 'password') || activeTab === 'signup') {
       if (!password) {
         setPasswordError('Please enter your password.');
         valid = false;
-      } else if (password.length < (activeTab === 'signup' ? 8 : 6)) {
-        setPasswordError(`Password must be at least ${activeTab === 'signup' ? 8 : 6} characters long.`);
+      } else if (password.length < 6) {
+        setPasswordError('Password must be at least 6 characters long.');
         valid = false;
       }
     }
 
-    if (activeTab === 'security_question' && !securityAnswer.trim()) {
-      setAnswerError('Please provide your answer to the security question.');
+    if (activeTab === 'student' && studentMode === 'security_question' && !securityAnswer.trim()) {
+      setAnswerError('Please type your answer to the security question.');
       valid = false;
     }
 
     return valid;
   };
 
-  const handlePasswordSubmit = async (e: React.FormEvent) => {
+  const handleStudentSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!validateFields()) return;
+
+    if (studentMode === 'security_question') {
+      await loginWithSecurityQuestion(email, securityAnswer);
+    } else {
+      await loginWithPassword(email, password);
+    }
+  };
+
+  const handleEducatorSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!validateFields()) return;
     await loginWithPassword(email, password);
   };
 
-  const handleMagicLinkSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!validateFields()) return;
-    const res = await loginWithMagicLink(email);
-    if (res.success) {
-      setMagicLinkSentMessage(res.message);
-      speak(res.message);
-    }
-  };
-
-  const handlePasskeySubmit = async () => {
-    clearError();
-    await loginWithPasskey(email.trim() || undefined);
-  };
-
-  const handleSecurityQuestionSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!validateFields()) return;
-    await loginWithSecurityQuestion(email, securityAnswer);
-  };
-
   const handleSignupSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!validateFields()) return;
-    await signupWithPassword(email, password, fullName, selectedRole, securityQuestionId, securityAnswer);
+    await signupWithPassword(email, password, fullName, signupRole, securityQuestionId, securityAnswer);
   };
 
-  // Determine active security question text if email is entered
   const currentSecurityQuestionText = email
     ? getSecurityQuestionForEmail(email) || 'What is the name of your first pet?'
     : 'What is the name of your first pet?';
@@ -145,9 +151,10 @@ export const AuthPage: React.FC = () => {
         display: 'flex',
         flexDirection: 'column',
         alignItems: 'center',
-        justifyContent: 'center',
-        minHeight: '75vh',
-        padding: '24px 16px',
+        justifyContent: 'flex-start',
+        minHeight: '80vh',
+        padding: '24px 16px 48px 16px',
+        boxSizing: 'border-box',
       }}
     >
       <div style={{ maxWidth: '580px', width: '100%' }}>
@@ -155,7 +162,7 @@ export const AuthPage: React.FC = () => {
         <div
           style={{
             textAlign: 'center',
-            marginBottom: '24px',
+            marginBottom: '20px',
             padding: '20px',
             backgroundColor: 'var(--bg-surface)',
             border: '1px solid var(--border-color)',
@@ -163,39 +170,45 @@ export const AuthPage: React.FC = () => {
           }}
         >
           <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '8px', marginBottom: '8px' }}>
-            <Sparkles size={28} color="var(--primary-accent)" aria-hidden="true" />
-            <h1 style={{ fontSize: '1.75rem', fontWeight: '800', margin: 0 }}>
-              <BionicText>Sign In to EquiLearn</BionicText>
+            <Sparkles size={26} color="var(--primary-accent)" aria-hidden="true" />
+            <h1 style={{ fontSize: '1.7rem', fontWeight: '800', margin: 0 }}>
+              <BionicText>EquiLearn Portal Sign In</BionicText>
             </h1>
           </div>
-          <p style={{ color: 'var(--text-muted)', fontSize: '0.95rem', margin: '0 0 16px 0' }}>
+          <p style={{ color: 'var(--text-muted)', fontSize: '0.92rem', margin: '0 0 16px 0', lineHeight: '1.5' }}>
             <BionicText>
-              Empowering dyslexic, visually impaired, and neurodivergent learners through multimodal access.
+              Please sign in to access your designated student, educator, or peer learning workspace.
             </BionicText>
           </p>
 
-          {/* Audio Instructions Button */}
+          {/* Audio Instructions Button with Alt + R shortcut hint */}
           <div style={{ display: 'flex', justifyContent: 'center', gap: '8px' }}>
             {!isSpeaking ? (
               <Button
                 variant="outline"
                 size="sm"
                 onClick={readInstructionsAloud}
-                aria-label="Read sign-in instructions aloud"
+                aria-label="Read sign in instructions aloud (Keyboard shortcut: Alt plus R)"
+                title="Keyboard shortcut: Alt + R"
               >
                 <Volume2 size={18} aria-hidden="true" />
-                <span>Hear Instructions</span>
+                <span>Hear Instructions (Alt + R)</span>
               </Button>
             ) : (
-              <Button variant="secondary" size="sm" onClick={stopSpeaking}>
+              <Button
+                variant="secondary"
+                size="sm"
+                onClick={stopSpeaking}
+                aria-label="Stop reading aloud (Keyboard shortcut: Alt plus R)"
+              >
                 <Square size={16} aria-hidden="true" />
-                <span>Stop Audio</span>
+                <span>Stop Audio (Alt + R)</span>
               </Button>
             )}
           </div>
         </div>
 
-        {/* Instant Demo Accounts Bar */}
+        {/* Quick Demo Access Bar */}
         <div
           style={{
             marginBottom: '20px',
@@ -208,7 +221,7 @@ export const AuthPage: React.FC = () => {
           <span
             style={{
               display: 'block',
-              fontSize: '0.85rem',
+              fontSize: '0.82rem',
               fontWeight: '700',
               color: 'var(--text-primary)',
               marginBottom: '8px',
@@ -216,52 +229,51 @@ export const AuthPage: React.FC = () => {
               letterSpacing: '0.05em',
             }}
           >
-            Quick Demo Access (One-Click Testing)
+            Quick 1-Click Evaluation Logins:
           </span>
           <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
             <Button
               variant="primary"
               size="sm"
-              onClick={() => switchRoleForTesting('student')}
-              aria-label="Sign in as Student Alex Rivera"
+              onClick={() => quickDemoLogin('student')}
+              aria-label="Instant login as Student Alex Rivera"
             >
-              Student (Alex)
+              <GraduationCap size={16} aria-hidden="true" />
+              <span>Student (Alex)</span>
             </Button>
             <Button
               variant="outline"
               size="sm"
-              onClick={() => switchRoleForTesting('teacher')}
-              aria-label="Sign in as Teacher Dr. Sarah Johnson"
+              onClick={() => quickDemoLogin('teacher')}
+              aria-label="Instant login as Teacher Dr. Sarah Johnson"
             >
-              Teacher (Dr. Sarah)
+              <Briefcase size={16} aria-hidden="true" />
+              <span>Teacher (Dr. Sarah)</span>
             </Button>
             <Button
               variant="outline"
               size="sm"
-              onClick={() => switchRoleForTesting('peer')}
-              aria-label="Sign in as Peer Sam Taylor"
+              onClick={() => quickDemoLogin('peer')}
+              aria-label="Instant login as Peer Sam Taylor"
             >
-              Peer (Sam)
+              <Users size={16} aria-hidden="true" />
+              <span>Peer (Sam)</span>
             </Button>
           </div>
         </div>
 
-        {/* Accessible Auth Method Selection Tabs */}
+        {/* Stable Auth Role Tabs */}
         <nav
-          aria-label="Sign-in methods"
+          aria-label="Portal sign-in categories"
           style={{
             display: 'flex',
             gap: '6px',
             marginBottom: '16px',
-            overflowX: 'auto',
-            paddingBottom: '4px',
           }}
         >
           {[
-            { id: 'password', label: 'Password', icon: KeyRound },
-            { id: 'passkey', label: 'Passkey', icon: Fingerprint },
-            { id: 'magic_link', label: 'Magic Link', icon: Mail },
-            { id: 'security_question', label: 'Security Q', icon: ShieldCheck },
+            { id: 'student', label: 'Student Sign In', icon: GraduationCap },
+            { id: 'educator', label: 'Teacher / Peer Sign In', icon: Briefcase },
             { id: 'signup', label: 'Register', icon: UserPlus },
           ].map((tab) => {
             const Icon = tab.icon;
@@ -271,25 +283,26 @@ export const AuthPage: React.FC = () => {
                 key={tab.id}
                 type="button"
                 onClick={() => {
-                  setActiveTab(tab.id as AuthTab);
+                  setActiveTab(tab.id as AuthRoleTab);
                   clearError();
-                  setMagicLinkSentMessage(null);
                 }}
                 aria-pressed={isCurrent}
                 style={{
+                  flex: 1,
                   display: 'flex',
                   alignItems: 'center',
+                  justifyContent: 'center',
                   gap: '6px',
-                  padding: '10px 14px',
+                  padding: '10px 8px',
                   minHeight: '44px',
                   borderRadius: '8px',
                   border: isCurrent ? '2px solid var(--primary-accent)' : '1px solid var(--border-color)',
                   backgroundColor: isCurrent ? 'var(--primary-light)' : 'var(--bg-surface)',
                   color: isCurrent ? 'var(--text-primary)' : 'var(--text-muted)',
                   fontWeight: isCurrent ? '700' : '500',
-                  fontSize: '0.9rem',
+                  fontSize: '0.88rem',
                   cursor: 'pointer',
-                  whiteSpace: 'nowrap',
+                  textAlign: 'center',
                 }}
                 className="focus-ring"
               >
@@ -300,9 +313,9 @@ export const AuthPage: React.FC = () => {
           })}
         </nav>
 
-        {/* Main Auth Form Container */}
-        <Card>
-          {/* General Live Error Banner */}
+        {/* Main Fixed Card Container with stable min-height to prevent vertical layout jitter */}
+        <Card style={{ minHeight: '440px', display: 'flex', flexDirection: 'column' }}>
+          {/* Live Alert Banner */}
           {authError && (
             <div
               role="alert"
@@ -316,8 +329,8 @@ export const AuthPage: React.FC = () => {
                 backgroundColor: 'rgba(239, 68, 68, 0.12)',
                 border: '1px solid var(--danger-color, #dc2626)',
                 color: 'var(--danger-color, #dc2626)',
-                marginBottom: '18px',
-                fontSize: '0.92rem',
+                marginBottom: '16px',
+                fontSize: '0.9rem',
                 lineHeight: '1.5',
               }}
             >
@@ -326,19 +339,178 @@ export const AuthPage: React.FC = () => {
             </div>
           )}
 
-          {/* TAB 1: Password Sign In */}
-          {activeTab === 'password' && (
-            <form onSubmit={handlePasswordSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-              <h2 style={{ fontSize: '1.2rem', fontWeight: '700', margin: '0 0 4px 0' }}>
-                <BionicText>Sign In with Password</BionicText>
-              </h2>
+          {/* TAB 1: Student Sign In (Security Question OR Password) */}
+          {activeTab === 'student' && (
+            <form onSubmit={handleStudentSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '16px', flex: 1 }}>
+              <div>
+                <h2 style={{ fontSize: '1.2rem', fontWeight: '700', margin: '0 0 4px 0' }}>
+                  <BionicText>Student Portal Sign In</BionicText>
+                </h2>
+                <p style={{ color: 'var(--text-muted)', fontSize: '0.88rem', margin: 0 }}>
+                  <BionicText>
+                    Sign in with your secret security question answer or your password.
+                  </BionicText>
+                </p>
+              </div>
+
+              {/* Sub-mode selector for student: Security Question vs Password */}
+              <div
+                style={{
+                  display: 'flex',
+                  gap: '8px',
+                  backgroundColor: 'var(--bg-canvas)',
+                  padding: '4px',
+                  borderRadius: '6px',
+                  border: '1px solid var(--border-color)',
+                }}
+              >
+                <button
+                  type="button"
+                  onClick={() => setStudentMode('security_question')}
+                  aria-pressed={studentMode === 'security_question'}
+                  style={{
+                    flex: 1,
+                    minHeight: '38px',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    gap: '6px',
+                    borderRadius: '4px',
+                    border: 'none',
+                    backgroundColor: studentMode === 'security_question' ? 'var(--bg-surface)' : 'transparent',
+                    color: studentMode === 'security_question' ? 'var(--primary-accent)' : 'var(--text-muted)',
+                    fontWeight: studentMode === 'security_question' ? '700' : '500',
+                    cursor: 'pointer',
+                    fontSize: '0.85rem',
+                    boxShadow: studentMode === 'security_question' ? '0 1px 3px rgba(0,0,0,0.1)' : 'none',
+                  }}
+                  className="focus-ring"
+                >
+                  <ShieldCheck size={16} aria-hidden="true" />
+                  <span>Security Question</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setStudentMode('password')}
+                  aria-pressed={studentMode === 'password'}
+                  style={{
+                    flex: 1,
+                    minHeight: '38px',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    gap: '6px',
+                    borderRadius: '4px',
+                    border: 'none',
+                    backgroundColor: studentMode === 'password' ? 'var(--bg-surface)' : 'transparent',
+                    color: studentMode === 'password' ? 'var(--primary-accent)' : 'var(--text-muted)',
+                    fontWeight: studentMode === 'password' ? '700' : '500',
+                    cursor: 'pointer',
+                    fontSize: '0.85rem',
+                    boxShadow: studentMode === 'password' ? '0 1px 3px rgba(0,0,0,0.1)' : 'none',
+                  }}
+                  className="focus-ring"
+                >
+                  <KeyRound size={16} aria-hidden="true" />
+                  <span>Password</span>
+                </button>
+              </div>
 
               <Input
-                id="auth-email-input"
+                id="student-email"
+                label="Student Email Address"
+                type="email"
+                placeholder="student@equilearn.edu"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                error={emailError}
+                required
+              />
+
+              {studentMode === 'security_question' ? (
+                <>
+                  <div
+                    style={{
+                      padding: '12px 14px',
+                      backgroundColor: 'var(--bg-canvas)',
+                      border: '1px solid var(--border-color)',
+                      borderRadius: '6px',
+                    }}
+                  >
+                    <span
+                      style={{
+                        display: 'block',
+                        fontSize: '0.8rem',
+                        textTransform: 'uppercase',
+                        color: 'var(--text-muted)',
+                        fontWeight: '700',
+                        marginBottom: '4px',
+                      }}
+                    >
+                      Your Security Question
+                    </span>
+                    <span style={{ fontSize: '0.95rem', fontWeight: '600', color: 'var(--text-primary)' }}>
+                      {currentSecurityQuestionText}
+                    </span>
+                  </div>
+
+                  <Input
+                    id="student-sec-answer"
+                    label="Secret Answer"
+                    type="text"
+                    autoComplete="off"
+                    placeholder="Type your answer (e.g., fluffy)"
+                    value={securityAnswer}
+                    onChange={(e) => setSecurityAnswer(e.target.value)}
+                    error={answerError}
+                    helperText="Case-insensitive: you do not need to worry about capital letters."
+                    required
+                  />
+
+                  <Button type="submit" variant="primary" disabled={isLoading} style={{ width: '100%', marginTop: 'auto' }}>
+                    <ShieldCheck size={18} aria-hidden="true" />
+                    <span>{isLoading ? 'Verifying...' : 'Sign In as Student'}</span>
+                  </Button>
+                </>
+              ) : (
+                <>
+                  <PasswordInput
+                    id="student-password"
+                    label="Student Password"
+                    placeholder="Enter your password"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    error={passwordError}
+                    helperText="Demo password is 'equilearn123'."
+                    required
+                  />
+
+                  <Button type="submit" variant="primary" disabled={isLoading} style={{ width: '100%', marginTop: 'auto' }}>
+                    <KeyRound size={18} aria-hidden="true" />
+                    <span>{isLoading ? 'Signing In...' : 'Sign In with Password'}</span>
+                  </Button>
+                </>
+              )}
+            </form>
+          )}
+
+          {/* TAB 2: Teacher & Peer Sign In (Simple Password) */}
+          {activeTab === 'educator' && (
+            <form onSubmit={handleEducatorSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '16px', flex: 1 }}>
+              <div>
+                <h2 style={{ fontSize: '1.2rem', fontWeight: '700', margin: '0 0 4px 0' }}>
+                  Teacher & Peer Portal Sign In
+                </h2>
+                <p style={{ color: 'var(--text-muted)', fontSize: '0.88rem', margin: 0 }}>
+                  Educators and peer learners sign in securely with their email and password.
+                </p>
+              </div>
+
+              <Input
+                id="staff-email"
                 label="Email Address"
                 type="email"
-                autoComplete="email"
-                placeholder="student@equilearn.edu"
+                placeholder="teacher@equilearn.edu or peer@equilearn.edu"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 error={emailError}
@@ -346,230 +518,32 @@ export const AuthPage: React.FC = () => {
               />
 
               <PasswordInput
-                id="auth-password-input"
+                id="staff-password"
                 label="Password"
-                autoComplete="current-password"
                 placeholder="Enter your password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 error={passwordError}
-                helperText="Tip: You can use 'equilearn123' for test accounts."
+                helperText="Tip: You can use 'equilearn123' for demo accounts."
                 required
               />
 
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '4px' }}>
-                <button
-                  type="button"
-                  onClick={() => setActiveTab('security_question')}
-                  style={{
-                    backgroundColor: 'transparent',
-                    border: 'none',
-                    color: 'var(--primary-accent)',
-                    textDecoration: 'underline',
-                    cursor: 'pointer',
-                    fontSize: '0.88rem',
-                    padding: '6px 0',
-                    minHeight: '44px',
-                    display: 'flex',
-                    alignItems: 'center',
-                  }}
-                  className="focus-ring"
-                >
-                  Forgot password? Answer security question
-                </button>
-              </div>
-
-              <Button type="submit" variant="primary" disabled={isLoading} style={{ width: '100%', marginTop: '8px' }}>
+              <Button type="submit" variant="primary" disabled={isLoading} style={{ width: '100%', marginTop: 'auto' }}>
                 <KeyRound size={18} aria-hidden="true" />
-                <span>{isLoading ? 'Signing In...' : 'Sign In'}</span>
+                <span>{isLoading ? 'Signing In...' : 'Sign In to Workspace'}</span>
               </Button>
             </form>
           )}
 
-          {/* TAB 2: Passkey Sign In */}
-          {activeTab === 'passkey' && (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '18px', textAlign: 'center' }}>
-              <div
-                style={{
-                  width: '64px',
-                  height: '64px',
-                  borderRadius: '50%',
-                  backgroundColor: 'var(--primary-light)',
-                  color: 'var(--primary-accent)',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  margin: '0 auto',
-                }}
-              >
-                <Fingerprint size={36} aria-hidden="true" />
-              </div>
-
-              <div>
-                <h2 style={{ fontSize: '1.25rem', fontWeight: '700', marginBottom: '8px' }}>
-                  <BionicText>One-Touch Passkey Sign In</BionicText>
-                </h2>
-                <p style={{ color: 'var(--text-muted)', fontSize: '0.92rem', lineHeight: '1.6' }}>
-                  <BionicText>
-                    No password to memorize or spell. Use your fingerprint, face scan (Windows Hello / Touch ID), or
-                    device PIN to sign in instantly.
-                  </BionicText>
-                </p>
-              </div>
-
-              <Input
-                id="passkey-email-input"
-                label="Your Email (Optional)"
-                type="email"
-                placeholder="student@equilearn.edu"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                helperText="Leave empty to use the active passkey registered on this device."
-              />
-
-              <Button
-                variant="primary"
-                onClick={handlePasskeySubmit}
-                disabled={isLoading}
-                style={{ width: '100%', minHeight: '48px' }}
-              >
-                <Fingerprint size={20} aria-hidden="true" />
-                <span>{isLoading ? 'Verifying Device...' : 'Continue with Passkey'}</span>
-              </Button>
-            </div>
-          )}
-
-          {/* TAB 3: Magic Link Sign In */}
-          {activeTab === 'magic_link' && (
-            <form onSubmit={handleMagicLinkSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-              <h2 style={{ fontSize: '1.2rem', fontWeight: '700', margin: '0 0 4px 0' }}>
-                <BionicText>Password-Free Magic Link</BionicText>
-              </h2>
-              <p style={{ color: 'var(--text-muted)', fontSize: '0.9rem', margin: 0 }}>
-                <BionicText>
-                  Receive a secure single-click sign in link delivered directly to your email inbox.
-                </BionicText>
-              </p>
-
-              {magicLinkSentMessage && (
-                <div
-                  role="status"
-                  aria-live="polite"
-                  style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: '10px',
-                    padding: '12px 16px',
-                    borderRadius: '8px',
-                    backgroundColor: 'rgba(34, 197, 94, 0.12)',
-                    border: '1px solid #16a34a',
-                    color: '#15803d',
-                    fontSize: '0.92rem',
-                  }}
-                >
-                  <CheckCircle2 size={20} aria-hidden="true" />
-                  <span>{magicLinkSentMessage}</span>
-                </div>
-              )}
-
-              <Input
-                id="magic-email-input"
-                label="Email Address"
-                type="email"
-                placeholder="student@equilearn.edu"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                error={emailError}
-                required
-              />
-
-              <Button type="submit" variant="primary" disabled={isLoading} style={{ width: '100%', marginTop: '8px' }}>
-                <Mail size={18} aria-hidden="true" />
-                <span>{isLoading ? 'Sending Link...' : 'Send Magic Sign-In Link'}</span>
-              </Button>
-            </form>
-          )}
-
-          {/* TAB 4: Hashed Security Question Recovery / Login */}
-          {activeTab === 'security_question' && (
-            <form
-              onSubmit={handleSecurityQuestionSubmit}
-              style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}
-            >
-              <h2 style={{ fontSize: '1.2rem', fontWeight: '700', margin: '0 0 4px 0' }}>
-                <BionicText>Security Question Sign In</BionicText>
-              </h2>
-              <p style={{ color: 'var(--text-muted)', fontSize: '0.9rem', margin: 0 }}>
-                <BionicText>
-                  Migrated from legacy EquiLearn: Answer your registered security question to access your account.
-                </BionicText>
-              </p>
-
-              <Input
-                id="sec-email-input"
-                label="Your Registered Email"
-                type="email"
-                placeholder="student@equilearn.edu"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                error={emailError}
-                required
-              />
-
-              <div
-                style={{
-                  padding: '12px 14px',
-                  backgroundColor: 'var(--bg-canvas)',
-                  border: '1px solid var(--border-color)',
-                  borderRadius: '6px',
-                }}
-              >
-                <span
-                  style={{
-                    display: 'block',
-                    fontSize: '0.82rem',
-                    textTransform: 'uppercase',
-                    color: 'var(--text-muted)',
-                    fontWeight: '700',
-                    marginBottom: '4px',
-                  }}
-                >
-                  Security Question
-                </span>
-                <span style={{ fontSize: '1rem', fontWeight: '600', color: 'var(--text-primary)' }}>
-                  {currentSecurityQuestionText}
-                </span>
-              </div>
-
-              <Input
-                id="sec-answer-input"
-                label="Your Answer"
-                type="text"
-                autoComplete="off"
-                placeholder="Type your answer (e.g., fluffy)"
-                value={securityAnswer}
-                onChange={(e) => setSecurityAnswer(e.target.value)}
-                error={answerError}
-                helperText="Tip: Answers are case-insensitive so you do not need to worry about capital letters."
-                required
-              />
-
-              <Button type="submit" variant="primary" disabled={isLoading} style={{ width: '100%', marginTop: '8px' }}>
-                <ShieldCheck size={18} aria-hidden="true" />
-                <span>{isLoading ? 'Verifying Answer...' : 'Verify Answer & Sign In'}</span>
-              </Button>
-            </form>
-          )}
-
-          {/* TAB 5: Registration Form */}
+          {/* TAB 3: Create Account */}
           {activeTab === 'signup' && (
-            <form onSubmit={handleSignupSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+            <form onSubmit={handleSignupSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '14px', flex: 1 }}>
               <h2 style={{ fontSize: '1.2rem', fontWeight: '700', margin: '0 0 4px 0' }}>
-                <BionicText>Create an EquiLearn Account</BionicText>
+                Create an EquiLearn Account
               </h2>
 
               <Input
-                id="signup-name-input"
+                id="reg-name"
                 label="Full Name"
                 type="text"
                 placeholder="e.g. Jordan Miller"
@@ -579,7 +553,7 @@ export const AuthPage: React.FC = () => {
               />
 
               <Input
-                id="signup-email-input"
+                id="reg-email"
                 label="Email Address"
                 type="email"
                 placeholder="jordan@school.edu"
@@ -589,59 +563,15 @@ export const AuthPage: React.FC = () => {
                 required
               />
 
-              {/* Accessible Role Picker */}
+              {/* Role Picker */}
               <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-                <label
-                  htmlFor="signup-role-select"
-                  style={{ fontSize: '0.95rem', fontWeight: '600', color: 'var(--text-primary)' }}
-                >
+                <label htmlFor="reg-role" style={{ fontSize: '0.92rem', fontWeight: '600', color: 'var(--text-primary)' }}>
                   Your Educational Role
                 </label>
                 <select
-                  id="signup-role-select"
-                  value={selectedRole}
-                  onChange={(e) => setSelectedRole(e.target.value as UserRole)}
-                  style={{
-                    minHeight: '44px',
-                    padding: '10px 14px',
-                    fontSize: '1rem',
-                    fontFamily: 'inherit',
-                    borderRadius: '6px',
-                    border: '1px solid var(--border-color)',
-                    backgroundColor: 'var(--bg-surface)',
-                    color: 'var(--text-primary)',
-                  }}
-                  className="focus-ring"
-                >
-                  <option value="student">Student (Dyslexic / Visually Impaired)</option>
-                  <option value="teacher">Teacher / Special Educator</option>
-                  <option value="peer">Peer Learning Partner</option>
-                </select>
-              </div>
-
-              <PasswordInput
-                id="signup-password-input"
-                label="Create Password"
-                placeholder="At least 8 characters"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                error={passwordError}
-                helperText="Must be at least 8 characters long."
-                required
-              />
-
-              {/* Security Question Selector */}
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-                <label
-                  htmlFor="signup-security-select"
-                  style={{ fontSize: '0.95rem', fontWeight: '600', color: 'var(--text-primary)' }}
-                >
-                  Choose a Security Question (For Password Recovery)
-                </label>
-                <select
-                  id="signup-security-select"
-                  value={securityQuestionId}
-                  onChange={(e) => setSecurityQuestionId(e.target.value)}
+                  id="reg-role"
+                  value={signupRole}
+                  onChange={(e) => setSignupRole(e.target.value as UserRole)}
                   style={{
                     minHeight: '44px',
                     padding: '10px 14px',
@@ -654,26 +584,70 @@ export const AuthPage: React.FC = () => {
                   }}
                   className="focus-ring"
                 >
-                  {LEGACY_SECURITY_QUESTIONS.map((q) => (
-                    <option key={q.id} value={q.id}>
-                      {q.question}
-                    </option>
-                  ))}
+                  <option value="student">Student (Dyslexic / Visually Impaired)</option>
+                  <option value="teacher">Teacher / Educator</option>
+                  <option value="peer">Peer Learning Partner</option>
                 </select>
               </div>
 
-              <Input
-                id="signup-sec-answer"
-                label="Security Question Answer"
-                type="text"
-                placeholder="Your secret answer"
-                value={securityAnswer}
-                onChange={(e) => setSecurityAnswer(e.target.value)}
-                helperText="Your answer is cryptographically salted and hashed before saving."
+              <PasswordInput
+                id="reg-password"
+                label="Create Password"
+                placeholder="At least 6 characters"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                error={passwordError}
                 required
               />
 
-              <Button type="submit" variant="primary" disabled={isLoading} style={{ width: '100%', marginTop: '8px' }}>
+              {/* Security Question for Students only */}
+              {signupRole === 'student' && (
+                <>
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+                    <label
+                      htmlFor="reg-sec-select"
+                      style={{ fontSize: '0.92rem', fontWeight: '600', color: 'var(--text-primary)' }}
+                    >
+                      Choose a Security Question
+                    </label>
+                    <select
+                      id="reg-sec-select"
+                      value={securityQuestionId}
+                      onChange={(e) => setSecurityQuestionId(e.target.value)}
+                      style={{
+                        minHeight: '44px',
+                        padding: '10px 14px',
+                        fontSize: '0.92rem',
+                        fontFamily: 'inherit',
+                        borderRadius: '6px',
+                        border: '1px solid var(--border-color)',
+                        backgroundColor: 'var(--bg-surface)',
+                        color: 'var(--text-primary)',
+                      }}
+                      className="focus-ring"
+                    >
+                      {LEGACY_SECURITY_QUESTIONS.map((q) => (
+                        <option key={q.id} value={q.id}>
+                          {q.question}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <Input
+                    id="reg-sec-answer"
+                    label="Your Secret Answer"
+                    type="text"
+                    placeholder="e.g. fluffy"
+                    value={securityAnswer}
+                    onChange={(e) => setSecurityAnswer(e.target.value)}
+                    helperText="Salted and hashed before saving. Case-insensitive."
+                    required
+                  />
+                </>
+              )}
+
+              <Button type="submit" variant="primary" disabled={isLoading} style={{ width: '100%', marginTop: 'auto' }}>
                 <UserPlus size={18} aria-hidden="true" />
                 <span>{isLoading ? 'Creating Account...' : 'Complete Registration'}</span>
               </Button>

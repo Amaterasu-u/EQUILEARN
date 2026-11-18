@@ -112,6 +112,12 @@ export const HelpModal: React.FC<HelpModalProps> = ({ isOpen, onClose }) => {
                 <strong>Enter / Space</strong>: Activate buttons, links, or toggle options.
               </li>
               <li>
+                <strong>Alt + R</strong>: Play or stop Audio Read Aloud on active educational views.
+              </li>
+              <li>
+                <strong>Alt + A</strong>: Open or close the Accessibility Preferences Drawer.
+              </li>
+              <li>
                 <strong>Escape</strong>: Close preferences drawer, help dialog, or logout prompt.
               </li>
               <li>
