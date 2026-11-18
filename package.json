@@ -13,7 +13,7 @@
     "dev:api": "npm run dev -w @equilearn/api",
     "build": "npm run build -w @equilearn/contracts && npm run build --workspaces --if-present",
     "lint": "npm run lint --workspaces --if-present",
-    "test": "npm run test -w @equilearn/api",
+    "test": "npm run test --workspaces --if-present",
     "test:python": "python -m pytest services/speech"
   },
   "devDependencies": {

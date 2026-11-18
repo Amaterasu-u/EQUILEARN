@@ -37,3 +37,32 @@ export interface UserProfile {
   accessibilitySettings: AccessibilitySettings;
   createdAt: string;
 }
+
+export interface SecurityQuestion {
+  id: string;
+  question: string;
+}
+
+export const LEGACY_SECURITY_QUESTIONS: readonly SecurityQuestion[] = [
+  { id: 'pet', question: 'What is the name of your first pet?' },
+  { id: 'color', question: 'What is your favorite color?' },
+  { id: 'maiden', question: "What is your mother's maiden name?" },
+  { id: 'school', question: 'What was the name of your first elementary school?' },
+  { id: 'city', question: 'What is the city or town where you were born?' },
+] as const;
+
+export interface SecurityQuestionRecord {
+  questionId: string;
+  questionText: string;
+  salt: string;
+  answerHash: string;
+}
+
+export type AuthMethod = 'password' | 'magic_link' | 'passkey' | 'security_question';
+
+export interface AuthSession {
+  user: UserProfile;
+  accessToken: string;
+  expiresAt: number;
+}
+

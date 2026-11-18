@@ -1,26 +1,68 @@
 import React, { useState } from 'react';
 import { useAccessibility } from '../../context/AccessibilityContext';
+import { useAuth } from '../../context/AuthContext';
 import { UserRole } from '@equilearn/contracts';
 import { AccessibilityDrawer } from '../AccessibilityDrawer';
+import { LogoutConfirmDialog } from '../auth/LogoutConfirmDialog';
+import { HelpModal } from '../HelpModal';
+import { AuthPage } from '../../pages/AuthPage';
+import { ProtectedRoute } from '../auth/ProtectedRoute';
 import { StudentPlaceholder } from '../../pages/StudentPlaceholder';
 import { TeacherPlaceholder } from '../../pages/TeacherPlaceholder';
 import { PeerPlaceholder } from '../../pages/PeerPlaceholder';
-import { Sliders, Volume2, Square, GraduationCap, Briefcase, Users, HelpCircle, Keyboard } from 'lucide-react';
+import {
+  Sliders,
+  Volume2,
+  Square,
+  GraduationCap,
+  Briefcase,
+  Users,
+  HelpCircle,
+  Keyboard,
+  LogOut,
+  UserCheck,
+  ChevronRight,
+} from 'lucide-react';
+import { BionicText } from '../ui/BionicText';
 
 export const AppShell: React.FC = () => {
   const { setIsDrawerOpen, speak, stopSpeaking, isSpeaking, announceToScreenReader } = useAccessibility();
-  const [activeRole, setActiveRole] = useState<UserRole>('student');
+  const { currentUser, role, isAuthenticated, switchRoleForTesting, setIsLogoutConfirmOpen } = useAuth();
+  const [isHelpOpen, setIsHelpOpen] = useState(false);
 
-  const handleRoleChange = (role: UserRole) => {
-    setActiveRole(role);
-    const roleNames: Record<UserRole, string> = {
-      student: 'Student Learning Dashboard',
-      teacher: 'Teacher and Educator Command Center',
-      peer: 'Peer Collaborative Hub',
-      admin: 'Administrator Portal',
-    };
-    announceToScreenReader(`Switched to ${roleNames[role]}`);
-    speak(`Navigating to ${roleNames[role]}`);
+  const activeRole: UserRole = role || 'student';
+
+  const roleLabels: Record<UserRole, { label: string; title: string; color: string; bg: string }> = {
+    student: {
+      label: 'Student',
+      title: 'Student Learning Workspace',
+      color: '#1d4ed8',
+      bg: '#dbeafe',
+    },
+    teacher: {
+      label: 'Educator',
+      title: 'Educator & IEP Command Center',
+      color: '#7c3aed',
+      bg: '#ede9fe',
+    },
+    peer: {
+      label: 'Peer Partner',
+      title: 'Peer Collaborative Learning Hub',
+      color: '#047857',
+      bg: '#d1fae5',
+    },
+    admin: {
+      label: 'Administrator',
+      title: 'System Administration',
+      color: '#b91c1c',
+      bg: '#fee2e2',
+    },
+  };
+
+  const handleRoleChange = (newRole: UserRole) => {
+    switchRoleForTesting(newRole);
+    announceToScreenReader(`Switched workspace to ${roleLabels[newRole].title}`);
+    speak(`Navigating to ${roleLabels[newRole].title}`);
   };
 
   return (
@@ -54,11 +96,11 @@ export const AppShell: React.FC = () => {
           }}
         >
           {/* Logo & Platform Title */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
             <div
               style={{
-                width: '40px',
-                height: '40px',
+                width: '42px',
+                height: '42px',
                 borderRadius: '10px',
                 background: 'linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%)',
                 display: 'flex',
@@ -66,80 +108,110 @@ export const AppShell: React.FC = () => {
                 justifyContent: 'center',
                 color: '#ffffff',
                 fontWeight: '800',
-                fontSize: '1.25rem',
+                fontSize: '1.3rem',
+                boxShadow: '0 2px 6px rgba(59, 130, 246, 0.35)',
               }}
               aria-hidden="true"
             >
               E
             </div>
             <div>
-              <h1 style={{ fontSize: '1.35rem', fontWeight: '700', lineHeight: 1.2 }}>
-                EquiLearn
-              </h1>
-              <p style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>
-                Universal Inclusive Learning Platform
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <h1 style={{ fontSize: '1.35rem', fontWeight: '800', lineHeight: 1.2, margin: 0 }}>
+                  <BionicText>EquiLearn</BionicText>
+                </h1>
+                {/* Active Role Badge */}
+                {isAuthenticated && (
+                  <span
+                    role="status"
+                    aria-label={`Current active role: ${roleLabels[activeRole].label}`}
+                    style={{
+                      padding: '3px 8px',
+                      borderRadius: '12px',
+                      fontSize: '0.75rem',
+                      fontWeight: '700',
+                      textTransform: 'uppercase',
+                      letterSpacing: '0.04em',
+                      backgroundColor: roleLabels[activeRole].bg,
+                      color: roleLabels[activeRole].color,
+                    }}
+                  >
+                    {roleLabels[activeRole].label}
+                  </span>
+                )}
+              </div>
+              <p style={{ fontSize: '0.78rem', color: 'var(--text-muted)', margin: 0 }}>
+                Inclusive Multimodal Educational Platform
               </p>
             </div>
           </div>
 
-          {/* Role Navigation Switcher */}
-          <nav aria-label="Portal Role Switcher">
-            <div
-              role="tablist"
-              aria-label="Select portal view"
-              style={{
-                display: 'flex',
-                gap: '4px',
-                backgroundColor: 'var(--bg-primary)',
-                padding: '4px',
-                borderRadius: '8px',
-                border: '1px solid var(--border-color)',
-              }}
-            >
-              {[
-                { id: 'student', label: 'Student', icon: GraduationCap },
-                { id: 'teacher', label: 'Teacher', icon: Briefcase },
-                { id: 'peer', label: 'Peer', icon: Users },
-              ].map((tab) => {
-                const Icon = tab.icon;
-                const isActive = activeRole === tab.id;
-                return (
-                  <button
-                    key={tab.id}
-                    role="tab"
-                    aria-selected={isActive}
-                    onClick={() => handleRoleChange(tab.id as UserRole)}
-                    style={{
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      gap: '6px',
-                      padding: '8px 16px',
-                      borderRadius: '6px',
-                      border: 'none',
-                      backgroundColor: isActive ? 'var(--bg-surface)' : 'transparent',
-                      color: isActive ? 'var(--primary-accent)' : 'var(--text-muted)',
-                      fontWeight: isActive ? '700' : '500',
-                      boxShadow: isActive ? '0 1px 3px rgba(0,0,0,0.08)' : 'none',
-                      cursor: 'pointer',
-                      fontSize: '0.9rem',
-                    }}
-                  >
-                    <Icon size={16} aria-hidden="true" />
-                    <span>{tab.label}</span>
-                  </button>
-                );
-              })}
-            </div>
-          </nav>
+          {/* Role Switcher Tabs (Accessible when authenticated) */}
+          {isAuthenticated && (
+            <nav aria-label="Portal Role Navigation">
+              <div
+                role="tablist"
+                aria-label="Select educational role workspace"
+                style={{
+                  display: 'flex',
+                  gap: '4px',
+                  backgroundColor: 'var(--bg-canvas)',
+                  padding: '4px',
+                  borderRadius: '8px',
+                  border: '1px solid var(--border-color)',
+                }}
+              >
+                {[
+                  { id: 'student', label: 'Student', icon: GraduationCap },
+                  { id: 'teacher', label: 'Teacher', icon: Briefcase },
+                  { id: 'peer', label: 'Peer', icon: Users },
+                ].map((tab) => {
+                  const Icon = tab.icon;
+                  const isActive = activeRole === tab.id;
+                  return (
+                    <button
+                      key={tab.id}
+                      role="tab"
+                      aria-selected={isActive}
+                      onClick={() => handleRoleChange(tab.id as UserRole)}
+                      style={{
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: '6px',
+                        padding: '8px 14px',
+                        borderRadius: '6px',
+                        border: 'none',
+                        backgroundColor: isActive ? 'var(--bg-surface)' : 'transparent',
+                        color: isActive ? 'var(--primary-accent)' : 'var(--text-muted)',
+                        fontWeight: isActive ? '700' : '500',
+                        boxShadow: isActive ? '0 1px 3px rgba(0,0,0,0.1)' : 'none',
+                        cursor: 'pointer',
+                        fontSize: '0.88rem',
+                        minHeight: '40px',
+                      }}
+                      className="focus-ring"
+                    >
+                      <Icon size={16} aria-hidden="true" />
+                      <span>{tab.label}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </nav>
+          )}
 
-          {/* Accessibility & Read-Aloud Toolbar Controls */}
+          {/* Toolbar Controls & User Session */}
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-            {/* Quick Audio Toggle */}
+            {/* Quick Audio Read-Aloud Toggle */}
             {!isSpeaking ? (
               <button
-                onClick={() => speak('EquiLearn accessibility voice active. Press Alt plus A for reading options.')}
-                title="Read instructions aloud"
-                aria-label="Read instructions aloud"
+                onClick={() =>
+                  speak(
+                    `Welcome to ${roleLabels[activeRole].title}. Use the Tab key to navigate, or press Alt plus A for accessibility options.`
+                  )
+                }
+                title="Read workspace summary aloud"
+                aria-label="Read workspace summary aloud"
                 style={{
                   display: 'inline-flex',
                   alignItems: 'center',
@@ -154,6 +226,7 @@ export const AppShell: React.FC = () => {
                   fontSize: '0.85rem',
                   minHeight: '44px',
                 }}
+                className="focus-ring"
               >
                 <Volume2 size={16} color="var(--primary-accent)" aria-hidden="true" />
                 <span>Audio</span>
@@ -177,6 +250,7 @@ export const AppShell: React.FC = () => {
                   fontSize: '0.85rem',
                   minHeight: '44px',
                 }}
+                className="focus-ring"
               >
                 <Square size={16} aria-hidden="true" />
                 <span>Stop</span>
@@ -191,24 +265,149 @@ export const AppShell: React.FC = () => {
               style={{
                 display: 'inline-flex',
                 alignItems: 'center',
-                gap: '8px',
-                padding: '8px 16px',
+                gap: '6px',
+                padding: '8px 14px',
                 borderRadius: '6px',
                 border: '2px solid var(--primary-accent)',
                 backgroundColor: 'var(--primary-light)',
                 color: 'var(--primary-accent)',
                 cursor: 'pointer',
                 fontWeight: '700',
-                fontSize: '0.9rem',
+                fontSize: '0.88rem',
                 minHeight: '44px',
               }}
+              className="focus-ring"
             >
-              <Sliders size={18} aria-hidden="true" />
+              <Sliders size={17} aria-hidden="true" />
               <span>Accessibility</span>
             </button>
+
+            {/* Help & Guide Dialog Trigger */}
+            <button
+              onClick={() => setIsHelpOpen(true)}
+              aria-label="Open keyboard shortcuts and accessibility help"
+              title="Help & Shortcuts"
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                width: '44px',
+                height: '44px',
+                minWidth: '44px',
+                minHeight: '44px',
+                borderRadius: '6px',
+                border: '1px solid var(--border-color)',
+                backgroundColor: 'var(--bg-surface)',
+                color: 'var(--text-muted)',
+                cursor: 'pointer',
+              }}
+              className="focus-ring"
+            >
+              <HelpCircle size={20} aria-hidden="true" />
+            </button>
+
+            {/* User Session Pill & Accessible Sign Out */}
+            {isAuthenticated && currentUser && (
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginLeft: '4px' }}>
+                <div
+                  title={`Signed in as ${currentUser.fullName} (${currentUser.email})`}
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '6px',
+                    padding: '6px 10px',
+                    borderRadius: '6px',
+                    backgroundColor: 'var(--bg-canvas)',
+                    border: '1px solid var(--border-color)',
+                    fontSize: '0.85rem',
+                    color: 'var(--text-primary)',
+                    maxWidth: '180px',
+                    overflow: 'hidden',
+                    textOverflow: 'ellipsis',
+                    whiteSpace: 'nowrap',
+                  }}
+                >
+                  <UserCheck size={16} color="var(--primary-accent)" aria-hidden="true" />
+                  <span style={{ fontWeight: '600' }}>{currentUser.fullName.split(' ')[0]}</span>
+                </div>
+
+                <button
+                  onClick={() => setIsLogoutConfirmOpen(true)}
+                  aria-label="Sign out of EquiLearn session"
+                  title="Sign out of account"
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '6px',
+                    padding: '8px 12px',
+                    borderRadius: '6px',
+                    border: '1px solid var(--border-color)',
+                    backgroundColor: 'var(--bg-surface)',
+                    color: 'var(--danger-color, #dc2626)',
+                    cursor: 'pointer',
+                    fontWeight: '600',
+                    fontSize: '0.85rem',
+                    minHeight: '44px',
+                  }}
+                  className="focus-ring"
+                >
+                  <LogOut size={16} aria-hidden="true" />
+                  <span>Sign Out</span>
+                </button>
+              </div>
+            )}
           </div>
         </div>
       </header>
+
+      {/* Screen-Reader Friendly Breadcrumb Navigation (Shown when authenticated) */}
+      {isAuthenticated && (
+        <div
+          style={{
+            backgroundColor: 'var(--bg-surface)',
+            borderBottom: '1px solid var(--border-color)',
+            padding: '8px 24px',
+          }}
+        >
+          <div style={{ maxWidth: '1200px', margin: '0 auto' }}>
+            <nav aria-label="Breadcrumbs">
+              <ol
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '8px',
+                  listStyle: 'none',
+                  margin: 0,
+                  padding: 0,
+                  fontSize: '0.85rem',
+                  color: 'var(--text-muted)',
+                }}
+              >
+                <li>
+                  <a
+                    href="#main-content"
+                    style={{ color: 'var(--primary-accent)', textDecoration: 'none', fontWeight: '500' }}
+                  >
+                    EquiLearn
+                  </a>
+                </li>
+                <li aria-hidden="true">
+                  <ChevronRight size={14} />
+                </li>
+                <li>
+                  <span>{roleLabels[activeRole].label} Portal</span>
+                </li>
+                <li aria-hidden="true">
+                  <ChevronRight size={14} />
+                </li>
+                <li aria-current="page" style={{ fontWeight: '700', color: 'var(--text-primary)' }}>
+                  {roleLabels[activeRole].title}
+                </li>
+              </ol>
+            </nav>
+          </div>
+        </div>
+      )}
 
       {/* Main Content Area */}
       <main
@@ -218,14 +417,20 @@ export const AppShell: React.FC = () => {
         style={{
           maxWidth: '1200px',
           width: '100%',
-          margin: '28px auto',
+          margin: '24px auto',
           padding: '0 24px',
           flex: 1,
         }}
       >
-        {activeRole === 'student' && <StudentPlaceholder />}
-        {activeRole === 'teacher' && <TeacherPlaceholder />}
-        {activeRole === 'peer' && <PeerPlaceholder />}
+        {!isAuthenticated ? (
+          <AuthPage />
+        ) : (
+          <ProtectedRoute allowedRoles={[activeRole]}>
+            {activeRole === 'student' && <StudentPlaceholder />}
+            {activeRole === 'teacher' && <TeacherPlaceholder />}
+            {activeRole === 'peer' && <PeerPlaceholder />}
+          </ProtectedRoute>
+        )}
       </main>
 
       {/* Accessible Footer */}
@@ -259,18 +464,32 @@ export const AppShell: React.FC = () => {
               <Keyboard size={14} aria-hidden="true" />
               <span>Shortcut: <b>Alt + A</b> for Accessibility</span>
             </span>
-            <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
+            <button
+              onClick={() => setIsHelpOpen(true)}
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '6px',
+                background: 'none',
+                border: 'none',
+                color: 'var(--text-muted)',
+                cursor: 'pointer',
+                fontSize: '0.85rem',
+              }}
+              className="focus-ring"
+            >
               <HelpCircle size={14} aria-hidden="true" />
-              <span>Full Keyboard & Screen-Reader Ready</span>
-            </span>
+              <span>Help & Shortcuts</span>
+            </button>
           </div>
         </div>
       </footer>
 
-      {/* Floating Quick Accessibility Button (Always accessible) */}
+      {/* Floating Quick Accessibility Button */}
       <button
         onClick={() => setIsDrawerOpen(true)}
         aria-label="Open Accessibility Preferences (Alt + A)"
+        title="Open Accessibility Preferences (Alt + A)"
         style={{
           position: 'fixed',
           bottom: '24px',
@@ -288,12 +507,19 @@ export const AppShell: React.FC = () => {
           cursor: 'pointer',
           zIndex: 999,
         }}
+        className="focus-ring"
       >
         <Sliders size={24} aria-hidden="true" />
       </button>
 
-      {/* Central Accessibility Drawer */}
+      {/* Persistent Accessibility Drawer */}
       <AccessibilityDrawer />
+
+      {/* Accessible Logout Confirmation Dialog */}
+      <LogoutConfirmDialog />
+
+      {/* Accessible Help & Shortcuts Modal */}
+      <HelpModal isOpen={isHelpOpen} onClose={() => setIsHelpOpen(false)} />
     </div>
   );
 };

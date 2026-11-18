@@ -7,10 +7,12 @@
     "dev": "vite --port 3000 --host",
     "build": "tsc && vite build",
     "lint": "tsc --noEmit",
+    "test": "tsx test/auth-crypto.test.ts",
     "preview": "vite preview --port 3000"
   },
   "dependencies": {
     "@equilearn/contracts": "*",
+    "@supabase/supabase-js": "^2.119.0",
     "lucide-react": "^1.16.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0"
