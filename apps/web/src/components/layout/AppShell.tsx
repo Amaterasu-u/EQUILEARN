@@ -7,7 +7,7 @@ import { LogoutConfirmDialog } from '../auth/LogoutConfirmDialog';
 import { HelpModal } from '../HelpModal';
 import { AuthPage } from '../../pages/AuthPage';
 import { ProtectedRoute } from '../auth/ProtectedRoute';
-import { StudentPlaceholder } from '../../pages/StudentPlaceholder';
+import { StudentDashboard } from '../../pages/StudentDashboard';
 import { TeacherPlaceholder } from '../../pages/TeacherPlaceholder';
 import { PeerPlaceholder } from '../../pages/PeerPlaceholder';
 import {
@@ -412,7 +412,7 @@ export const AppShell: React.FC = () => {
           <AuthPage />
         ) : (
           <ProtectedRoute allowedRoles={[activeRole]}>
-            {activeRole === 'student' && <StudentPlaceholder />}
+            {activeRole === 'student' && <StudentDashboard />}
             {activeRole === 'teacher' && <TeacherPlaceholder />}
             {activeRole === 'peer' && <PeerPlaceholder />}
           </ProtectedRoute>

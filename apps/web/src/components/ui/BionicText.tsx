@@ -3,7 +3,7 @@ import { useAccessibility } from '../../context/AccessibilityContext';
 import { useAuth } from '../../context/AuthContext';
 
 interface BionicTextProps {
-  children: string;
+  children: React.ReactNode;
   className?: string;
   as?: 'p' | 'span' | 'h1' | 'h2' | 'h3' | 'div';
 }
@@ -17,13 +17,17 @@ export const BionicText: React.FC<BionicTextProps> = ({ children, className = ''
   const { settings } = useAccessibility();
   const { role } = useAuth();
 
+  const textContent = typeof children === 'string' 
+    ? children 
+    : React.Children.toArray(children).map((c) => (typeof c === 'string' || typeof c === 'number' ? String(c) : '')).join('');
+
   // Bionic reading is strictly restricted to students
-  if (role !== 'student' || !settings.bionicReading || typeof children !== 'string') {
+  if (role !== 'student' || !settings.bionicReading || !textContent) {
     return <Component className={className}>{children}</Component>;
   }
 
   // Tokenize words while preserving punctuation and spacing
-  const words = children.split(/(\s+)/);
+  const words = textContent.split(/(\s+)/);
 
   return (
     <Component className={className}>

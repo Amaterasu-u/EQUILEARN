@@ -7,7 +7,7 @@
     "dev": "vite --port 3000 --host",
     "build": "tsc && vite build",
     "lint": "tsc --noEmit",
-    "test": "tsx test/auth-crypto.test.ts",
+    "test": "tsx test/auth-crypto.test.ts && tsx test/student-workflows.test.ts",
     "preview": "vite preview --port 3000"
   },
   "dependencies": {

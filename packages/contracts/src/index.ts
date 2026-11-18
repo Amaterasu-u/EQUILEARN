@@ -66,3 +66,102 @@ export interface AuthSession {
   expiresAt: number;
 }
 
+// ==========================================
+// Phase 4: Core Student Workflow Contracts
+// ==========================================
+
+export type AssignmentStatus = 'not_started' | 'in_progress' | 'submitted' | 'graded';
+
+export interface AssignmentMaterial {
+  id: string;
+  title: string;
+  type: 'pdf' | 'doc' | 'link';
+  sizeBytes?: number;
+  url?: string;
+}
+
+export interface Assignment {
+  id: string;
+  title: string;
+  subject: string;
+  grade: string;
+  description: string;
+  simplifiedInstructions?: string;
+  dueDate: string; // ISO date string
+  estimatedMinutes: number;
+  pointsPossible: number;
+  teacherName: string;
+  materials?: AssignmentMaterial[];
+  status: AssignmentStatus;
+}
+
+export type SubmissionType = 'file' | 'text' | 'audio_transcript' | 'mixed';
+
+export interface AssignmentSubmission {
+  id: string;
+  assignmentId: string;
+  studentId: string;
+  studentName: string;
+  submittedAt: string; // ISO timestamp
+  submissionType: SubmissionType;
+  textContent?: string;
+  fileAttachment?: {
+    name: string;
+    sizeBytes: number;
+    type: string;
+  };
+  audioTranscript?: string;
+  status: 'submitted' | 'under_review' | 'graded';
+  grade?: {
+    score: number;
+    maxScore: number;
+    feedbackNotes: string;
+    gradedAt: string;
+  };
+}
+
+export interface ClassScheduleItem {
+  id: string;
+  dayOfWeek: 'Monday' | 'Tuesday' | 'Wednesday' | 'Thursday' | 'Friday';
+  startTime: string; // e.g. "09:00 AM"
+  endTime: string;   // e.g. "10:15 AM"
+  subject: string;
+  teacherName: string;
+  room: string;
+  color: string;
+}
+
+export interface FlashcardItem {
+  id: string;
+  deckId: string;
+  front: string;
+  back: string;
+  hint?: string;
+  subject: string;
+  mastered: boolean;
+}
+
+export interface FlashcardDeck {
+  id: string;
+  title: string;
+  subject: string;
+  description: string;
+  cards: FlashcardItem[];
+}
+
+export interface FocusSessionConfig {
+  workMinutes: number;
+  breakMinutes: number;
+  ambientSound: 'none' | 'pink_noise' | 'brown_noise' | 'soft_rain';
+}
+
+export interface EducationalResource {
+  id: string;
+  title: string;
+  subject: string;
+  description: string;
+  durationMinutes: number;
+  category: 'video' | 'interactive' | 'article';
+  url: string;
+}
+

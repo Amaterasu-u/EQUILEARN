@@ -2,6 +2,8 @@ import express from 'express';
 import cors from 'cors';
 import dotenv from 'dotenv';
 import { healthRouter } from './routes/health.js';
+import { assignmentsRouter } from './routes/assignments.js';
+import { scheduleRouter } from './routes/schedule.js';
 
 dotenv.config();
 
@@ -23,13 +25,18 @@ app.get('/', (_req, res) => {
     message: 'EquiLearn API Server Operational. Browse to http://localhost:3000 for the Web UI.',
     endpoints: {
       health: '/health',
-      apiHealth: '/api/health',
+      assignments: '/api/assignments',
+      schedule: '/api/schedule',
+      flashcards: '/api/flashcards',
+      resources: '/api/resources',
     },
   });
 });
 
 // Register API Routes
 app.use('/api', healthRouter);
+app.use('/api', assignmentsRouter);
+app.use('/api', scheduleRouter);
 app.use('/', healthRouter); // convenient top-level /health
 
 // 404 Handler for undefined routes
