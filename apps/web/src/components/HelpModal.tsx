@@ -112,7 +112,7 @@ export const HelpModal: React.FC<HelpModalProps> = ({ isOpen, onClose }) => {
                 <strong>Enter / Space</strong>: Activate buttons, links, or toggle options.
               </li>
               <li>
-                <strong>Alt + R</strong>: Play or stop Audio Read Aloud on active educational views.
+                <strong>Alt + Windows</strong>: Play or stop Audio Read Aloud on student views.
               </li>
               <li>
                 <strong>Alt + A</strong>: Open or close the Accessibility Preferences Drawer.
@@ -164,7 +164,7 @@ export const HelpModal: React.FC<HelpModalProps> = ({ isOpen, onClose }) => {
               </h3>
             </div>
             <p style={{ color: 'var(--text-muted)', margin: 0 }}>
-              If typing passwords causes fatigue or stress, register a <strong>Passkey</strong> or use your salted{' '}
+              If typing passwords causes fatigue or stress, use your salted{' '}
               <strong>Security Question</strong> for zero-stress authentication.
             </p>
           </div>

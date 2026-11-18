@@ -19,6 +19,7 @@ import {
   LogOut,
   UserCheck,
   ChevronRight,
+  Palette,
 } from 'lucide-react';
 import { BionicText } from '../ui/BionicText';
 
@@ -66,7 +67,7 @@ export const AppShell: React.FC = () => {
   useEffect(() => {
     if (isAuthenticated && activeRole === 'student') {
       setPageSpeechContent(
-        'Student Learning Workspace. You have two active assignments: History Chapter 4 due tomorrow, and Biology Cell Structure due Friday. Reading Accommodations and Bionic reading are active. Press Alt plus R to listen again, or press Alt plus A for reading options.'
+        'Student Learning Workspace. You have two active assignments: History Chapter 4 due tomorrow, and Biology Cell Structure due Friday. Reading Accommodations and Bionic reading are active. Press Alt plus Windows to listen again, or press Alt plus A for reading options.'
       );
     }
   }, [isAuthenticated, activeRole, setPageSpeechContent]);
@@ -154,19 +155,46 @@ export const AppShell: React.FC = () => {
 
           {/* Toolbar Controls & User Session */}
           <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+            {/* Display Preferences for Teacher & Peer (Limited strictly to Font & Color) */}
+            {(activeRole === 'teacher' || activeRole === 'peer') && (
+              <button
+                onClick={() => setIsDrawerOpen(true)}
+                aria-label="Display font and color theme preferences"
+                title="Display Preferences (Font & Color)"
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '6px',
+                  padding: '8px 14px',
+                  borderRadius: '6px',
+                  border: '1px solid var(--border-color)',
+                  backgroundColor: 'var(--bg-surface)',
+                  color: 'var(--text-primary)',
+                  cursor: 'pointer',
+                  fontWeight: '600',
+                  fontSize: '0.88rem',
+                  minHeight: '44px',
+                }}
+                className="focus-ring"
+              >
+                <Palette size={17} color="var(--primary-accent)" aria-hidden="true" />
+                <span>Display</span>
+              </button>
+            )}
+
             {/* Screen Reader & Audio Controls: SPECIFIC TO STUDENTS ONLY */}
             {activeRole === 'student' && (
               <>
-                {/* Quick Audio Read-Aloud Toggle (Alt + R) */}
+                {/* Quick Audio Read-Aloud Toggle (Alt + Windows) */}
                 {!isSpeaking ? (
                   <button
                     onClick={() =>
                       speak(
-                        'Student Learning Workspace. Two assignments active. Press Alt plus R to listen, or Alt plus A for accessibility options.'
+                        'Student Learning Workspace. Two assignments active. Press Alt plus Windows to listen again, or press Alt plus A for accessibility options.'
                       )
                     }
-                    title="Read workspace summary aloud (Keyboard shortcut: Alt + R)"
-                    aria-label="Read workspace summary aloud (Keyboard shortcut: Alt plus R)"
+                    title="Read workspace summary aloud (Keyboard shortcut: Alt + Windows)"
+                    aria-label="Read workspace summary aloud (Keyboard shortcut: Alt + Windows)"
                     style={{
                       display: 'inline-flex',
                       alignItems: 'center',
@@ -184,13 +212,13 @@ export const AppShell: React.FC = () => {
                     className="focus-ring"
                   >
                     <Volume2 size={16} color="var(--primary-accent)" aria-hidden="true" />
-                    <span>Audio (Alt + R)</span>
+                    <span>Audio (Alt + Windows)</span>
                   </button>
                 ) : (
                   <button
                     onClick={stopSpeaking}
-                    title="Stop reading aloud (Keyboard shortcut: Alt + R)"
-                    aria-label="Stop reading aloud (Keyboard shortcut: Alt + R)"
+                    title="Stop reading aloud (Keyboard shortcut: Alt + Windows)"
+                    aria-label="Stop reading aloud (Keyboard shortcut: Alt + Windows)"
                     style={{
                       display: 'inline-flex',
                       alignItems: 'center',
@@ -239,29 +267,31 @@ export const AppShell: React.FC = () => {
               </>
             )}
 
-            {/* Help & Guide Dialog Trigger */}
-            <button
-              onClick={() => setIsHelpOpen(true)}
-              aria-label="Open keyboard shortcuts and accessibility help"
-              title="Help & Shortcuts"
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                width: '44px',
-                height: '44px',
-                minWidth: '44px',
-                minHeight: '44px',
-                borderRadius: '6px',
-                border: '1px solid var(--border-color)',
-                backgroundColor: 'var(--bg-surface)',
-                color: 'var(--text-muted)',
-                cursor: 'pointer',
-              }}
-              className="focus-ring"
-            >
-              <HelpCircle size={20} aria-hidden="true" />
-            </button>
+            {/* Help & Guide Dialog Trigger (Students only) */}
+            {activeRole === 'student' && (
+              <button
+                onClick={() => setIsHelpOpen(true)}
+                aria-label="Open keyboard shortcuts and accessibility help"
+                title="Help & Shortcuts"
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  width: '44px',
+                  height: '44px',
+                  minWidth: '44px',
+                  minHeight: '44px',
+                  borderRadius: '6px',
+                  border: '1px solid var(--border-color)',
+                  backgroundColor: 'var(--bg-surface)',
+                  color: 'var(--text-muted)',
+                  cursor: 'pointer',
+                }}
+                className="focus-ring"
+              >
+                <HelpCircle size={20} aria-hidden="true" />
+              </button>
+            )}
 
             {/* User Session Pill & Sign Out Button */}
             {isAuthenticated && currentUser && (
@@ -269,23 +299,22 @@ export const AppShell: React.FC = () => {
                 <div
                   title={`Signed in as ${currentUser.fullName} (${currentUser.email})`}
                   style={{
-                    display: 'flex',
+                    display: 'inline-flex',
                     alignItems: 'center',
-                    gap: '6px',
-                    padding: '6px 12px',
+                    gap: '8px',
+                    padding: '8px 14px',
                     borderRadius: '6px',
                     backgroundColor: 'var(--bg-canvas)',
                     border: '1px solid var(--border-color)',
-                    fontSize: '0.85rem',
+                    fontSize: '0.88rem',
+                    fontWeight: '600',
                     color: 'var(--text-primary)',
-                    maxWidth: '180px',
-                    overflow: 'hidden',
-                    textOverflow: 'ellipsis',
+                    minHeight: '44px',
                     whiteSpace: 'nowrap',
                   }}
                 >
-                  <UserCheck size={16} color="var(--primary-accent)" aria-hidden="true" />
-                  <span style={{ fontWeight: '600' }}>{currentUser.fullName.split(' ')[0]}</span>
+                  <UserCheck size={18} color="var(--primary-accent)" aria-hidden="true" />
+                  <span>{currentUser.fullName}</span>
                 </div>
 
                 <button
@@ -418,28 +447,30 @@ export const AppShell: React.FC = () => {
           </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
             {activeRole === 'student' && (
-              <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
-                <Keyboard size={14} aria-hidden="true" />
-                <span>Shortcuts: <b>Alt + A</b> (Tools) • <b>Alt + R</b> (Audio)</span>
-              </span>
+              <>
+                <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
+                  <Keyboard size={14} aria-hidden="true" />
+                  <span>Shortcuts: <b>Alt + A</b> (Tools) • <b>Alt + Windows</b> (Audio)</span>
+                </span>
+                <button
+                  onClick={() => setIsHelpOpen(true)}
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '6px',
+                    background: 'none',
+                    border: 'none',
+                    color: 'var(--text-muted)',
+                    cursor: 'pointer',
+                    fontSize: '0.85rem',
+                  }}
+                  className="focus-ring"
+                >
+                  <HelpCircle size={14} aria-hidden="true" />
+                  <span>Help & Shortcuts</span>
+                </button>
+              </>
             )}
-            <button
-              onClick={() => setIsHelpOpen(true)}
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '6px',
-                background: 'none',
-                border: 'none',
-                color: 'var(--text-muted)',
-                cursor: 'pointer',
-                fontSize: '0.85rem',
-              }}
-              className="focus-ring"
-            >
-              <HelpCircle size={14} aria-hidden="true" />
-              <span>Help & Shortcuts</span>
-            </button>
           </div>
         </div>
       </footer>

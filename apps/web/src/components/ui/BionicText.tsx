@@ -1,5 +1,6 @@
 import React from 'react';
 import { useAccessibility } from '../../context/AccessibilityContext';
+import { useAuth } from '../../context/AuthContext';
 
 interface BionicTextProps {
   children: string;
@@ -10,12 +11,14 @@ interface BionicTextProps {
 /**
  * BionicText Component
  * Dynamically converts plain text into fixation saccade anchors
- * when Bionic Reading is enabled in user accessibility preferences.
+ * strictly for student accounts when Bionic Reading is enabled.
  */
 export const BionicText: React.FC<BionicTextProps> = ({ children, className = '', as: Component = 'span' }) => {
   const { settings } = useAccessibility();
+  const { role } = useAuth();
 
-  if (!settings.bionicReading || typeof children !== 'string') {
+  // Bionic reading is strictly restricted to students
+  if (role !== 'student' || !settings.bionicReading || typeof children !== 'string') {
     return <Component className={className}>{children}</Component>;
   }
 

@@ -5,11 +5,11 @@ import { AppShell } from './components/layout/AppShell';
 
 export const App: React.FC = () => {
   return (
-    <AccessibilityProvider>
-      <AuthProvider>
+    <AuthProvider>
+      <AccessibilityProvider>
         <AppShell />
-      </AuthProvider>
-    </AccessibilityProvider>
+      </AccessibilityProvider>
+    </AuthProvider>
   );
 };
 

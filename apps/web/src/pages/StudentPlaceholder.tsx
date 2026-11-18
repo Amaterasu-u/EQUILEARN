@@ -43,11 +43,11 @@ export const StudentPlaceholder: React.FC = () => {
               variant="outline"
               size="sm"
               onClick={() => speak(pageSummary)}
-              aria-label="Read page summary aloud (Keyboard shortcut: Alt plus R)"
-              title="Keyboard shortcut: Alt + R"
+              aria-label="Read page summary aloud (Keyboard shortcut: Alt + Windows)"
+              title="Keyboard shortcut: Alt + Windows"
             >
               <Volume2 size={18} aria-hidden="true" />
-              <span>Read Aloud (Alt + R)</span>
+              <span>Read Aloud (Alt + Windows)</span>
             </Button>
           ) : (
             <Button

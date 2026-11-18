@@ -2,7 +2,6 @@ import React, { useEffect, useRef } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import { Button } from '../ui/Button';
 import { AlertCircle, LogOut } from 'lucide-react';
-import { BionicText } from '../ui/BionicText';
 
 export const LogoutConfirmDialog: React.FC = () => {
   const { isLogoutConfirmOpen, setIsLogoutConfirmOpen, confirmLogout, isLoading } = useAuth();
@@ -74,15 +73,12 @@ export const LogoutConfirmDialog: React.FC = () => {
             <AlertCircle size={28} aria-hidden="true" />
           </div>
           <h2 id="logout-title" style={{ fontSize: '1.3rem', fontWeight: '700', margin: 0 }}>
-            <BionicText>Confirm Sign Out</BionicText>
+            Confirm Sign Out
           </h2>
         </div>
 
         <p id="logout-desc" style={{ color: 'var(--text-muted)', lineHeight: '1.6', marginBottom: '24px' }}>
-          <BionicText>
-            Are you sure you want to end your current session? Any unsaved responses or reading markers will be safely
-            saved to your profile.
-          </BionicText>
+          Are you sure you want to end your current session? Any unsaved changes or reading markers will be safely preserved.
         </p>
 
         <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '12px', flexWrap: 'wrap' }}>

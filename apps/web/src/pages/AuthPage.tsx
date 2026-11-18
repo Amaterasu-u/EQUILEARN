@@ -59,12 +59,12 @@ export const AuthPage: React.FC = () => {
     if (activeTab === 'student') {
       text =
         studentMode === 'security_question'
-          ? 'Student sign in with security question. Enter your registered email and answer your security question. You do not need to worry about capital letters. Press Alt plus R to listen again.'
-          : 'Student sign in with password. Enter your student email and password. Press Alt plus R to listen again.';
+          ? 'Student sign in with security question. Enter your registered email and answer your security question. You do not need to worry about capital letters. Double-tap Alt within 2 seconds to listen again.'
+          : 'Student sign in with password. Enter your student email and password. Double-tap Alt within 2 seconds to listen again.';
     } else if (activeTab === 'educator') {
-      text = 'Teacher and peer portal sign in. Enter your email and password. Press Alt plus R to listen again.';
+      text = 'Teacher and peer portal sign in. Enter your email and password. Double-tap Alt within 2 seconds to listen again.';
     } else {
-      text = 'Create a new EquiLearn account. Enter your full name, email, select your role, and choose your password. Press Alt plus R to listen again.';
+      text = 'Create a new EquiLearn account. Enter your full name, email, select your role, and choose your password. Double-tap Alt within 2 seconds to listen again.';
     }
     setPageSpeechContent(text);
   }, [activeTab, studentMode, setPageSpeechContent]);
@@ -181,28 +181,28 @@ export const AuthPage: React.FC = () => {
             </BionicText>
           </p>
 
-          {/* Audio Instructions Button with Alt + R shortcut hint */}
+          {/* Audio Instructions Button with Alt + Windows shortcut */}
           <div style={{ display: 'flex', justifyContent: 'center', gap: '8px' }}>
             {!isSpeaking ? (
               <Button
                 variant="outline"
                 size="sm"
                 onClick={readInstructionsAloud}
-                aria-label="Read sign in instructions aloud (Keyboard shortcut: Alt plus R)"
-                title="Keyboard shortcut: Alt + R"
+                aria-label="Read sign in instructions aloud (Keyboard shortcut: Alt + Windows)"
+                title="Keyboard shortcut: Alt + Windows"
               >
                 <Volume2 size={18} aria-hidden="true" />
-                <span>Hear Instructions (Alt + R)</span>
+                <span>Hear Instructions (Alt + Windows)</span>
               </Button>
             ) : (
               <Button
                 variant="secondary"
                 size="sm"
                 onClick={stopSpeaking}
-                aria-label="Stop reading aloud (Keyboard shortcut: Alt plus R)"
+                aria-label="Stop reading aloud (Keyboard shortcut: Alt + Windows)"
               >
                 <Square size={16} aria-hidden="true" />
-                <span>Stop Audio (Alt + R)</span>
+                <span>Stop Audio (Alt + Windows)</span>
               </Button>
             )}
           </div>
