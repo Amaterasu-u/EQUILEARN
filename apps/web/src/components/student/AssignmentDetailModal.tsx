@@ -240,14 +240,20 @@ export const AssignmentDetailModal: React.FC<AssignmentDetailModalProps> = ({
                 onClick={readInstructionsAloud}
                 aria-label="Read assignment instructions aloud (Keyboard shortcut: Alt + Windows)"
                 title="Keyboard shortcut: Alt + Windows"
+                style={{ minWidth: '220px', justifyContent: 'center' }}
               >
                 <Volume2 size={16} aria-hidden="true" />
                 <span>Read Aloud (Alt + Windows)</span>
               </Button>
             ) : (
-              <Button variant="secondary" size="sm" onClick={stopSpeaking}>
+              <Button
+                variant="secondary"
+                size="sm"
+                onClick={stopSpeaking}
+                style={{ minWidth: '220px', justifyContent: 'center' }}
+              >
                 <Square size={16} aria-hidden="true" />
-                <span>Stop Reading</span>
+                <span>Stop Reading (Alt + Windows)</span>
               </Button>
             )}
           </div>

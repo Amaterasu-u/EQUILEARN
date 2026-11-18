@@ -134,12 +134,18 @@ export const AccessibilityDrawer: React.FC = () => {
                     variant="outline"
                     onClick={() => speak('Testing audio speech synthesis. Rate and speed configured.')}
                     aria-label="Test audio speech"
+                    style={{ minWidth: '130px', justifyContent: 'center' }}
                   >
                     <Volume2 size={16} aria-hidden="true" />
                     <span>Test Audio</span>
                   </Button>
                 ) : (
-                  <Button size="sm" variant="secondary" onClick={stopSpeaking}>
+                  <Button
+                    size="sm"
+                    variant="secondary"
+                    onClick={stopSpeaking}
+                    style={{ minWidth: '130px', justifyContent: 'center' }}
+                  >
                     <Square size={16} aria-hidden="true" />
                     <span>Stop Audio</span>
                   </Button>

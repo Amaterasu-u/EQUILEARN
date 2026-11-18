@@ -89,6 +89,8 @@ export const AppShell: React.FC = () => {
           position: 'sticky',
           top: 0,
           zIndex: 100,
+          minHeight: '68px',
+          boxSizing: 'border-box',
         }}
       >
         <div
@@ -96,14 +98,14 @@ export const AppShell: React.FC = () => {
             maxWidth: '1200px',
             margin: '0 auto',
             display: 'flex',
-            flexWrap: 'wrap',
             justifyContent: 'space-between',
             alignItems: 'center',
             gap: '16px',
+            minHeight: '44px',
           }}
         >
           {/* Logo & Platform Title */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '14px', flexShrink: 0 }}>
             <div
               style={{
                 width: '42px',
@@ -154,7 +156,7 @@ export const AppShell: React.FC = () => {
           </div>
 
           {/* Toolbar Controls & User Session */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexShrink: 0 }}>
             {/* Display Preferences for Teacher & Peer (Limited strictly to Font & Color) */}
             {(activeRole === 'teacher' || activeRole === 'peer') && (
               <button
@@ -198,8 +200,9 @@ export const AppShell: React.FC = () => {
                     style={{
                       display: 'inline-flex',
                       alignItems: 'center',
+                      justifyContent: 'center',
                       gap: '6px',
-                      padding: '8px 12px',
+                      padding: '8px 14px',
                       borderRadius: '6px',
                       border: '1px solid var(--border-color)',
                       backgroundColor: 'var(--bg-surface)',
@@ -208,6 +211,8 @@ export const AppShell: React.FC = () => {
                       fontWeight: '600',
                       fontSize: '0.85rem',
                       minHeight: '44px',
+                      minWidth: '185px',
+                      boxSizing: 'border-box',
                     }}
                     className="focus-ring"
                   >
@@ -222,8 +227,9 @@ export const AppShell: React.FC = () => {
                     style={{
                       display: 'inline-flex',
                       alignItems: 'center',
+                      justifyContent: 'center',
                       gap: '6px',
-                      padding: '8px 12px',
+                      padding: '8px 14px',
                       borderRadius: '6px',
                       border: '1px solid #ef4444',
                       backgroundColor: '#fee2e2',
@@ -232,11 +238,13 @@ export const AppShell: React.FC = () => {
                       fontWeight: '600',
                       fontSize: '0.85rem',
                       minHeight: '44px',
+                      minWidth: '185px',
+                      boxSizing: 'border-box',
                     }}
                     className="focus-ring"
                   >
                     <Square size={16} aria-hidden="true" />
-                    <span>Stop</span>
+                    <span>Stop (Alt + Windows)</span>
                   </button>
                 )}
 

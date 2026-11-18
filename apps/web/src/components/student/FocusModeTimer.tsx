@@ -3,16 +3,20 @@ import { Card } from '../ui/Card';
 import { Button } from '../ui/Button';
 import { BionicText } from '../ui/BionicText';
 import { useAccessibility } from '../../context/AccessibilityContext';
-import { Play, Pause, RotateCcw, Headphones } from 'lucide-react';
+import { Play, Pause, RotateCcw, Headphones, Plus, Minus, Check, Clock } from 'lucide-react';
 
 export const FocusModeTimer: React.FC = () => {
   const { speak } = useAccessibility();
 
   const [workDuration, setWorkDuration] = useState(25); // minutes
+  const [breakDuration, setBreakDuration] = useState(5); // minutes
+  const [customWorkInput, setCustomWorkInput] = useState('25');
+  const [customBreakInput, setCustomBreakInput] = useState('5');
   const [secondsRemaining, setSecondsRemaining] = useState(25 * 60);
   const [isActive, setIsActive] = useState(false);
   const [mode, setMode] = useState<'work' | 'break'>('work');
   const [ambientSound, setAmbientSound] = useState<'none' | 'pink' | 'brown'>('none');
+  const [feedbackMsg, setFeedbackMsg] = useState('');
 
   const audioCtxRef = useRef<AudioContext | null>(null);
   const noiseNodeRef = useRef<AudioNode | null>(null);
@@ -26,9 +30,9 @@ export const FocusModeTimer: React.FC = () => {
       }, 1000);
     } else if (isActive && secondsRemaining === 0) {
       if (mode === 'work') {
-        speak('Focus work session complete! Take a relaxing 5-minute break.');
+        speak(`Focus work session complete! Take a relaxing ${breakDuration}-minute break.`);
         setMode('break');
-        setSecondsRemaining(5 * 60);
+        setSecondsRemaining(breakDuration * 60);
       } else {
         speak('Break time finished. Ready for your next focus session.');
         setMode('work');
@@ -39,7 +43,7 @@ export const FocusModeTimer: React.FC = () => {
     return () => {
       if (interval) clearInterval(interval);
     };
-  }, [isActive, secondsRemaining, mode, workDuration, speak]);
+  }, [isActive, secondsRemaining, mode, workDuration, breakDuration, speak]);
 
   // Ambient sound synthesizer using Web Audio API
   useEffect(() => {
@@ -127,11 +131,27 @@ export const FocusModeTimer: React.FC = () => {
     setSecondsRemaining(workDuration * 60);
   };
 
-  const handlePresetChange = (mins: number) => {
-    setWorkDuration(mins);
+  const applyCustomDuration = (newWork: number, newBreak: number = breakDuration) => {
+    const validWork = Math.max(1, Math.min(180, isNaN(newWork) ? 25 : newWork));
+    const validBreak = Math.max(1, Math.min(60, isNaN(newBreak) ? 5 : newBreak));
+
+    setWorkDuration(validWork);
+    setBreakDuration(validBreak);
+    setCustomWorkInput(validWork.toString());
+    setCustomBreakInput(validBreak.toString());
     setIsActive(false);
     setMode('work');
-    setSecondsRemaining(mins * 60);
+    setSecondsRemaining(validWork * 60);
+
+    const msg = `Timer set to ${validWork} minutes study and ${validBreak} minutes break.`;
+    setFeedbackMsg(msg);
+    speak(msg);
+    setTimeout(() => setFeedbackMsg(''), 4000);
+  };
+
+  const adjustWorkMinutes = (delta: number) => {
+    const current = parseInt(customWorkInput, 10) || workDuration;
+    applyCustomDuration(current + delta);
   };
 
   const minutes = Math.floor(secondsRemaining / 60);
@@ -156,17 +176,17 @@ export const FocusModeTimer: React.FC = () => {
       >
         <div>
           <h3 style={{ fontSize: '1.25rem', fontWeight: '700', margin: 0 }}>
-            <BionicText>Focus Mode & Pomodoro Study Timer</BionicText>
+            <BionicText>Customizable Focus Mode & Pomodoro Study Timer</BionicText>
           </h3>
           <p style={{ color: 'var(--text-muted)', fontSize: '0.88rem', margin: '4px 0 0 0' }}>
-            <BionicText>Calming time-chunking with ambient noise for ADHD and dyslexic concentration.</BionicText>
+            <BionicText>Set any custom study and break intervals with calming ambient audio.</BionicText>
           </p>
         </div>
 
         {/* Ambient Sound Selector */}
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
           <Headphones size={16} color="var(--primary-accent)" aria-hidden="true" />
-          <span style={{ fontSize: '0.85rem', fontWeight: '600' }}>Ambient Sound:</span>
+          <span style={{ fontSize: '0.85rem', fontWeight: '600' }}>Ambient Audio:</span>
           {(['none', 'pink', 'brown'] as const).map((sound) => (
             <button
               key={sound}
@@ -193,7 +213,7 @@ export const FocusModeTimer: React.FC = () => {
 
       {/* Main Timer Display Card */}
       <Card>
-        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', padding: '32px 16px', gap: '24px' }}>
+        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', padding: '28px 16px', gap: '20px' }}>
           {/* Mode Pill */}
           <span
             style={{
@@ -208,7 +228,7 @@ export const FocusModeTimer: React.FC = () => {
               letterSpacing: '0.05em',
             }}
           >
-            {mode === 'work' ? '📚 Focus Study Session' : '☕ Rest & Brain Break'}
+            {mode === 'work' ? `📚 Focus Session (${workDuration} min)` : `☕ Rest Break (${breakDuration} min)`}
           </span>
 
           {/* Digits Display */}
@@ -216,48 +236,175 @@ export const FocusModeTimer: React.FC = () => {
             role="timer"
             aria-label={`${minutes} minutes and ${seconds} seconds remaining`}
             style={{
-              fontSize: '4.5rem',
+              fontSize: '4.8rem',
               fontWeight: '800',
               fontVariantNumeric: 'tabular-nums',
               letterSpacing: '0.04em',
               color: 'var(--text-primary)',
+              lineHeight: 1,
             }}
           >
             {timeDisplay}
           </div>
 
-          {/* Presets */}
-          <div style={{ display: 'flex', gap: '8px' }}>
-            {[15, 25, 45].map((mins) => (
-              <button
-                key={mins}
-                type="button"
-                onClick={() => handlePresetChange(mins)}
-                style={{
-                  minHeight: '44px',
-                  padding: '8px 16px',
-                  borderRadius: '6px',
-                  border: workDuration === mins ? '2px solid var(--primary-accent)' : '1px solid var(--border-color)',
-                  backgroundColor: workDuration === mins ? 'var(--primary-light)' : 'var(--bg-surface)',
-                  color: workDuration === mins ? 'var(--primary-accent)' : 'var(--text-primary)',
-                  fontWeight: '600',
-                  fontSize: '0.88rem',
-                  cursor: 'pointer',
-                }}
-                className="focus-ring"
-              >
-                {mins} Mins
-              </button>
-            ))}
+          {/* Stepper Controls (-5m / +5m) */}
+          <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => adjustWorkMinutes(-5)}
+              aria-label="Subtract 5 minutes from focus duration"
+            >
+              <Minus size={15} />
+              <span>-5 Mins</span>
+            </Button>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => adjustWorkMinutes(5)}
+              aria-label="Add 5 minutes to focus duration"
+            >
+              <Plus size={15} />
+              <span>+5 Mins</span>
+            </Button>
           </div>
 
+          {/* Quick Presets */}
+          <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: '8px' }}>
+            {[10, 15, 25, 45, 60].map((mins) => {
+              const isSelected = workDuration === mins;
+              return (
+                <button
+                  key={mins}
+                  type="button"
+                  onClick={() => applyCustomDuration(mins)}
+                  style={{
+                    minHeight: '44px',
+                    padding: '8px 16px',
+                    borderRadius: '8px',
+                    border: isSelected ? '2px solid var(--primary-accent)' : '1px solid var(--border-color)',
+                    backgroundColor: isSelected ? 'var(--primary-light)' : 'var(--bg-surface)',
+                    color: isSelected ? 'var(--primary-accent)' : 'var(--text-primary)',
+                    fontWeight: isSelected ? '700' : '600',
+                    fontSize: '0.88rem',
+                    cursor: 'pointer',
+                  }}
+                  className="focus-ring"
+                >
+                  {mins} Mins
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Customizable Timer Inputs Form */}
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              applyCustomDuration(parseInt(customWorkInput, 10), parseInt(customBreakInput, 10));
+            }}
+            style={{
+              display: 'flex',
+              flexWrap: 'wrap',
+              justifyContent: 'center',
+              alignItems: 'center',
+              gap: '12px',
+              padding: '14px 20px',
+              backgroundColor: 'var(--bg-canvas)',
+              borderRadius: '10px',
+              border: '1px solid var(--border-color)',
+              maxWidth: '560px',
+              width: '100%',
+              boxSizing: 'border-box',
+            }}
+          >
+            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+              <label htmlFor="custom-study-mins" style={{ fontSize: '0.85rem', fontWeight: '600' }}>
+                Study (mins):
+              </label>
+              <input
+                id="custom-study-mins"
+                type="number"
+                min="1"
+                max="180"
+                value={customWorkInput}
+                onChange={(e) => setCustomWorkInput(e.target.value)}
+                style={{
+                  width: '64px',
+                  padding: '6px 8px',
+                  borderRadius: '6px',
+                  border: '1px solid var(--border-color)',
+                  backgroundColor: 'var(--bg-surface)',
+                  color: 'var(--text-primary)',
+                  fontSize: '0.95rem',
+                  fontWeight: '700',
+                  textAlign: 'center',
+                  minHeight: '40px',
+                  boxSizing: 'border-box',
+                }}
+                className="focus-ring"
+              />
+            </div>
+
+            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+              <label htmlFor="custom-break-mins" style={{ fontSize: '0.85rem', fontWeight: '600' }}>
+                Break (mins):
+              </label>
+              <input
+                id="custom-break-mins"
+                type="number"
+                min="1"
+                max="60"
+                value={customBreakInput}
+                onChange={(e) => setCustomBreakInput(e.target.value)}
+                style={{
+                  width: '64px',
+                  padding: '6px 8px',
+                  borderRadius: '6px',
+                  border: '1px solid var(--border-color)',
+                  backgroundColor: 'var(--bg-surface)',
+                  color: 'var(--text-primary)',
+                  fontSize: '0.95rem',
+                  fontWeight: '700',
+                  textAlign: 'center',
+                  minHeight: '40px',
+                  boxSizing: 'border-box',
+                }}
+                className="focus-ring"
+              />
+            </div>
+
+            <Button type="submit" variant="secondary" size="sm">
+              <Check size={16} />
+              <span>Set Custom Time</span>
+            </Button>
+          </form>
+
+          {feedbackMsg && (
+            <div
+              role="status"
+              style={{
+                fontSize: '0.85rem',
+                color: '#059669',
+                fontWeight: '600',
+                display: 'flex',
+                alignItems: 'center',
+                gap: '6px',
+              }}
+            >
+              <Clock size={15} />
+              <span>{feedbackMsg}</span>
+            </div>
+          )}
+
           {/* Action Buttons */}
-          <div style={{ display: 'flex', gap: '14px', alignItems: 'center', marginTop: '12px' }}>
+          <div style={{ display: 'flex', gap: '14px', alignItems: 'center', marginTop: '6px' }}>
             <Button
               variant={isActive ? 'secondary' : 'primary'}
               size="lg"
               onClick={handleStartPause}
               aria-label={isActive ? 'Pause study timer' : 'Start study timer'}
+              style={{ minWidth: '190px', justifyContent: 'center' }}
             >
               {isActive ? (
                 <>

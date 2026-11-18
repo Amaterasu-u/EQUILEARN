@@ -82,14 +82,20 @@ export const ClassScheduleView: React.FC<ClassScheduleViewProps> = ({ schedule }
               onClick={readScheduleAloud}
               aria-label={`Read ${selectedDay} schedule aloud (Alt + Windows)`}
               title="Keyboard shortcut: Alt + Windows"
+              style={{ minWidth: '220px', justifyContent: 'center' }}
             >
               <Volume2 size={16} aria-hidden="true" />
               <span>Read Schedule ({selectedDay})</span>
             </Button>
           ) : (
-            <Button variant="secondary" size="sm" onClick={stopSpeaking}>
+            <Button
+              variant="secondary"
+              size="sm"
+              onClick={stopSpeaking}
+              style={{ minWidth: '220px', justifyContent: 'center' }}
+            >
               <Square size={16} aria-hidden="true" />
-              <span>Stop Audio</span>
+              <span>Stop Audio (Alt + Windows)</span>
             </Button>
           )}
         </div>

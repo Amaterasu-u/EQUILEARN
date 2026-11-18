@@ -443,6 +443,31 @@ export const studentService = {
     setStored(STORAGE_KEYS.FLASHCARDS, updated);
   },
 
+  // Add a custom flashcard to a deck
+  async addCustomFlashcard(
+    deckId: string,
+    card: { front: string; back: string; hint?: string; subject: string }
+  ): Promise<void> {
+    const decks = await this.getFlashcardDecks();
+    const newCard = {
+      id: `c-custom-${Date.now()}`,
+      deckId,
+      front: card.front,
+      back: card.back,
+      hint: card.hint,
+      subject: card.subject,
+      mastered: false,
+    };
+    const updated = decks.map((deck) => {
+      if (deck.id !== deckId) return deck;
+      return {
+        ...deck,
+        cards: [...deck.cards, newCard],
+      };
+    });
+    setStored(STORAGE_KEYS.FLASHCARDS, updated);
+  },
+
   // Get educational resources
   async getEducationalResources(): Promise<EducationalResource[]> {
     try {

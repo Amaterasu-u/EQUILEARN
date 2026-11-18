@@ -11,20 +11,30 @@ import {
   HelpCircle,
   CheckCircle2,
   BookOpen,
+  Plus,
+  X,
+  Sparkles,
 } from 'lucide-react';
 
 interface FlashcardsStudyToolProps {
   decks: FlashcardDeck[];
   onToggleMastery: (deckId: string, cardId: string) => Promise<void>;
+  onAddCard?: (deckId: string, card: { front: string; back: string; hint?: string; subject: string }) => Promise<void>;
 }
 
-export const FlashcardsStudyTool: React.FC<FlashcardsStudyToolProps> = ({ decks, onToggleMastery }) => {
+export const FlashcardsStudyTool: React.FC<FlashcardsStudyToolProps> = ({ decks, onToggleMastery, onAddCard }) => {
   const { speak } = useAccessibility();
 
   const [selectedDeckId, setSelectedDeckId] = useState(decks[0]?.id || '');
   const [currentCardIndex, setCurrentCardIndex] = useState(0);
   const [isFlipped, setIsFlipped] = useState(false);
   const [showHint, setShowHint] = useState(false);
+
+  // Custom term creation form state
+  const [isCreatingCard, setIsCreatingCard] = useState(false);
+  const [newFront, setNewFront] = useState('');
+  const [newBack, setNewBack] = useState('');
+  const [newHint, setNewHint] = useState('');
 
   const activeDeck = decks.find((d) => d.id === selectedDeckId) || decks[0];
   const cards = activeDeck?.cards || [];
@@ -44,6 +54,24 @@ export const FlashcardsStudyTool: React.FC<FlashcardsStudyToolProps> = ({ decks,
     setIsFlipped(false);
     setShowHint(false);
   }, [cards.length]);
+
+  const handleCreateSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newFront.trim() || !newBack.trim() || !onAddCard) return;
+
+    await onAddCard(activeDeck.id, {
+      front: newFront.trim(),
+      back: newBack.trim(),
+      hint: newHint.trim() || undefined,
+      subject: activeDeck.subject,
+    });
+
+    setNewFront('');
+    setNewBack('');
+    setNewHint('');
+    setIsCreatingCard(false);
+    speak(`New study flashcard added to ${activeDeck.subject}!`);
+  };
 
   const handlePrev = useCallback(() => {
     if (cards.length === 0) return;
@@ -140,16 +168,152 @@ export const FlashcardsStudyTool: React.FC<FlashcardsStudyToolProps> = ({ decks,
         </div>
       </div>
 
-      {/* Progress Bar */}
+      {/* Progress Bar & Deck Source Info */}
       <div
         style={{
           padding: '14px 18px',
           backgroundColor: 'var(--bg-surface)',
           borderRadius: '8px',
           border: '1px solid var(--border-color)',
+          display: 'flex',
+          flexDirection: 'column',
+          gap: '10px',
         }}
       >
-        <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.88rem', marginBottom: '8px' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+            <span
+              style={{
+                fontSize: '0.78rem',
+                fontWeight: '700',
+                padding: '3px 8px',
+                borderRadius: '6px',
+                backgroundColor: 'var(--primary-light)',
+                color: 'var(--primary-accent)',
+                textTransform: 'uppercase',
+              }}
+            >
+              Curriculum Deck (Set by Teacher Dr. Sarah Johnson)
+            </span>
+            <span style={{ fontSize: '0.85rem', color: 'var(--text-muted)' }}>
+              {activeDeck.title}
+            </span>
+          </div>
+
+          {onAddCard && (
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setIsCreatingCard((prev) => !prev)}
+              aria-label="Add custom flashcard"
+            >
+              {isCreatingCard ? <X size={15} /> : <Plus size={15} />}
+              <span>{isCreatingCard ? 'Cancel' : 'Add Custom Term'}</span>
+            </Button>
+          )}
+        </div>
+
+        {/* Expandable Custom Term Form */}
+        {isCreatingCard && (
+          <form
+            onSubmit={handleCreateSubmit}
+            style={{
+              padding: '16px',
+              backgroundColor: 'var(--bg-canvas)',
+              borderRadius: '8px',
+              border: '1px solid var(--border-color)',
+              display: 'flex',
+              flexDirection: 'column',
+              gap: '12px',
+            }}
+          >
+            <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.9rem', fontWeight: '700' }}>
+              <Sparkles size={16} color="var(--primary-accent)" />
+              <span>Create New Flashcard for {activeDeck.subject}:</span>
+            </div>
+
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '10px' }}>
+              <div>
+                <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: '600', marginBottom: '4px' }}>
+                  Front (Term / Concept):
+                </label>
+                <input
+                  type="text"
+                  required
+                  placeholder="e.g., Golgi Apparatus"
+                  value={newFront}
+                  onChange={(e) => setNewFront(e.target.value)}
+                  style={{
+                    width: '100%',
+                    padding: '8px 10px',
+                    borderRadius: '6px',
+                    border: '1px solid var(--border-color)',
+                    backgroundColor: 'var(--bg-surface)',
+                    color: 'var(--text-primary)',
+                    boxSizing: 'border-box',
+                  }}
+                  className="focus-ring"
+                />
+              </div>
+
+              <div>
+                <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: '600', marginBottom: '4px' }}>
+                  Back (Definition / Meaning):
+                </label>
+                <input
+                  type="text"
+                  required
+                  placeholder="e.g., Packages and ships cellular proteins"
+                  value={newBack}
+                  onChange={(e) => setNewBack(e.target.value)}
+                  style={{
+                    width: '100%',
+                    padding: '8px 10px',
+                    borderRadius: '6px',
+                    border: '1px solid var(--border-color)',
+                    backgroundColor: 'var(--bg-surface)',
+                    color: 'var(--text-primary)',
+                    boxSizing: 'border-box',
+                  }}
+                  className="focus-ring"
+                />
+              </div>
+
+              <div>
+                <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: '600', marginBottom: '4px' }}>
+                  Optional Memory Hint:
+                </label>
+                <input
+                  type="text"
+                  placeholder="e.g., Cellular post office"
+                  value={newHint}
+                  onChange={(e) => setNewHint(e.target.value)}
+                  style={{
+                    width: '100%',
+                    padding: '8px 10px',
+                    borderRadius: '6px',
+                    border: '1px solid var(--border-color)',
+                    backgroundColor: 'var(--bg-surface)',
+                    color: 'var(--text-primary)',
+                    boxSizing: 'border-box',
+                  }}
+                  className="focus-ring"
+                />
+              </div>
+            </div>
+
+            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px' }}>
+              <Button type="button" variant="ghost" size="sm" onClick={() => setIsCreatingCard(false)}>
+                Cancel
+              </Button>
+              <Button type="submit" variant="primary" size="sm">
+                Save Flashcard
+              </Button>
+            </div>
+          </form>
+        )}
+
+        <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.88rem', marginTop: '4px' }}>
           <span style={{ fontWeight: '600' }}>
             Progress: {masteredCount} of {cards.length} Terms Mastered
           </span>

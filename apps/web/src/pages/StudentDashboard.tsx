@@ -120,6 +120,15 @@ export const StudentDashboard: React.FC = () => {
     setFlashcardDecks(updated);
   };
 
+  const handleAddCustomCard = async (
+    deckId: string,
+    card: { front: string; back: string; hint?: string; subject: string }
+  ) => {
+    await studentService.addCustomFlashcard(deckId, card);
+    const updated = await studentService.getFlashcardDecks();
+    setFlashcardDecks(updated);
+  };
+
   const currentSubmission = selectedAssignment
     ? submissions.find((s) => s.assignmentId === selectedAssignment.id) || null
     : null;
@@ -190,14 +199,20 @@ export const StudentDashboard: React.FC = () => {
               }
               aria-label="Read dashboard summary aloud (Alt + Windows)"
               title="Keyboard shortcut: Alt + Windows"
+              style={{ minWidth: '220px', justifyContent: 'center' }}
             >
               <Volume2 size={16} color="var(--primary-accent)" aria-hidden="true" />
               <span>Read Aloud (Alt + Windows)</span>
             </Button>
           ) : (
-            <Button variant="secondary" size="sm" onClick={stopSpeaking}>
+            <Button
+              variant="secondary"
+              size="sm"
+              onClick={stopSpeaking}
+              style={{ minWidth: '220px', justifyContent: 'center' }}
+            >
               <Square size={16} aria-hidden="true" />
-              <span>Stop Audio</span>
+              <span>Stop Audio (Alt + Windows)</span>
             </Button>
           )}
         </div>
@@ -347,7 +362,11 @@ export const StudentDashboard: React.FC = () => {
 
       {/* Tab 3: Spaced Repetition Flashcards */}
       {activeTab === 'flashcards' && (
-        <FlashcardsStudyTool decks={flashcardDecks} onToggleMastery={handleToggleMastery} />
+        <FlashcardsStudyTool
+          decks={flashcardDecks}
+          onToggleMastery={handleToggleMastery}
+          onAddCard={handleAddCustomCard}
+        />
       )}
 
       {/* Tab 4: Focus Mode & Pomodoro Timer */}

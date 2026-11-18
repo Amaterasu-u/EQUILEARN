@@ -190,6 +190,7 @@ export const AuthPage: React.FC = () => {
                 onClick={readInstructionsAloud}
                 aria-label="Read sign in instructions aloud (Keyboard shortcut: Alt + Windows)"
                 title="Keyboard shortcut: Alt + Windows"
+                style={{ minWidth: '260px', justifyContent: 'center' }}
               >
                 <Volume2 size={18} aria-hidden="true" />
                 <span>Hear Instructions (Alt + Windows)</span>
@@ -200,6 +201,7 @@ export const AuthPage: React.FC = () => {
                 size="sm"
                 onClick={stopSpeaking}
                 aria-label="Stop reading aloud (Keyboard shortcut: Alt + Windows)"
+                style={{ minWidth: '260px', justifyContent: 'center' }}
               >
                 <Square size={16} aria-hidden="true" />
                 <span>Stop Audio (Alt + Windows)</span>
