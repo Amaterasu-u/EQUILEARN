@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { ASLLesson } from '@equilearn/contracts';
 import { Card } from '../ui/Card';
 import { Button } from '../ui/Button';
-import { Hand, CheckCircle2, Circle, Sparkles } from 'lucide-react';
+import { Hand, CheckCircle2, Circle, Sparkles, ExternalLink } from 'lucide-react';
 
 interface SignLanguagePracticeViewProps {
   lessons: ASLLesson[];
@@ -117,24 +117,53 @@ export const SignLanguagePracticeView: React.FC<SignLanguagePracticeViewProps> =
               </div>
             </div>
 
-            <Button
-              variant={lesson.completed ? 'secondary' : 'primary'}
-              size="sm"
-              fullWidth
-              onClick={() => onToggleComplete(lesson.id)}
-            >
-              {lesson.completed ? (
-                <>
-                  <CheckCircle2 size={16} color="#10b981" aria-hidden="true" />
-                  <span>Completed (Click to Reset)</span>
-                </>
-              ) : (
-                <>
-                  <Circle size={16} aria-hidden="true" />
-                  <span>Mark Lesson Practiced</span>
-                </>
-              )}
-            </Button>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+              <a
+                href={lesson.lessonUrl || 'https://www.signlanguage101.com/free-lessons/asl-level-1'}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="focus-ring"
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  gap: '8px',
+                  minHeight: '44px',
+                  padding: '8px 16px',
+                  borderRadius: '8px',
+                  backgroundColor: 'var(--primary-light)',
+                  color: 'var(--primary-accent)',
+                  textDecoration: 'none',
+                  fontWeight: '700',
+                  fontSize: '0.875rem',
+                  border: '1px solid var(--border-color)',
+                  boxSizing: 'border-box',
+                  width: '100%',
+                }}
+              >
+                <ExternalLink size={16} aria-hidden="true" />
+                <span>Open ASL Video & Tutorial</span>
+              </a>
+
+              <Button
+                variant={lesson.completed ? 'secondary' : 'primary'}
+                size="sm"
+                fullWidth
+                onClick={() => onToggleComplete(lesson.id)}
+              >
+                {lesson.completed ? (
+                  <>
+                    <CheckCircle2 size={16} color="#10b981" aria-hidden="true" />
+                    <span>Completed (Click to Reset)</span>
+                  </>
+                ) : (
+                  <>
+                    <Circle size={16} aria-hidden="true" />
+                    <span>Mark Lesson Practiced</span>
+                  </>
+                )}
+              </Button>
+            </div>
           </Card>
         ))}
       </div>

@@ -255,5 +255,6 @@ export interface ASLLesson {
   description: string;
   handshapeTip: string;
   completed: boolean;
+  lessonUrl?: string;
 }
 

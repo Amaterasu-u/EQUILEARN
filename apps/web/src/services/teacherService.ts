@@ -156,7 +156,21 @@ export const teacherService = {
     } catch {
       // Offline fallback
     }
-    return null;
+    return {
+      id: submissionId,
+      assignmentId: '',
+      studentId: '',
+      studentName: '',
+      submittedAt: new Date().toISOString(),
+      submissionType: 'mixed',
+      status: 'graded',
+      grade: {
+        score: payload.score,
+        maxScore: payload.maxScore,
+        feedbackNotes: payload.feedbackNotes,
+        gradedAt: new Date().toISOString(),
+      },
+    };
   },
 
   async createAssignment(payload: {

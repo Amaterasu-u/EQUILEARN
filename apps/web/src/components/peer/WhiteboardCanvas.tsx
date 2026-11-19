@@ -2,7 +2,7 @@ import React, { useRef, useState, useEffect, useCallback } from 'react';
 import { WhiteboardProject, WhiteboardStroke } from '@equilearn/contracts';
 import { Card } from '../ui/Card';
 import { Button } from '../ui/Button';
-import { Undo2, Redo2, Trash2, Download, Save, Eraser, PenTool } from 'lucide-react';
+import { Undo2, Redo2, Trash2, Download, Save, Eraser, PenTool, Plus } from 'lucide-react';
 
 interface WhiteboardCanvasProps {
   projects: WhiteboardProject[];
@@ -134,6 +134,15 @@ export const WhiteboardCanvas: React.FC<WhiteboardCanvasProps> = ({ projects, on
     link.click();
   };
 
+  const handleNewWhiteboard = () => {
+    setActiveProjectId(undefined);
+    setProjectTitle('New Study Whiteboard');
+    setProjectSubject('Mathematics');
+    setStrokes([]);
+    setRedoStack([]);
+    setSaveFeedback('Opened fresh whiteboard. You can now draw and save with a new title.');
+  };
+
   const handleSave = async () => {
     if (!projectTitle.trim()) return;
     const saved = await onSaveProject({
@@ -212,13 +221,17 @@ export const WhiteboardCanvas: React.FC<WhiteboardCanvasProps> = ({ projects, on
           </div>
 
           <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
+            <Button variant="outline" size="sm" onClick={handleNewWhiteboard}>
+              <Plus size={16} aria-hidden="true" />
+              <span>New Whiteboard</span>
+            </Button>
             <Button variant="outline" size="sm" onClick={handleExportPNG}>
               <Download size={16} aria-hidden="true" />
               <span>Export PNG</span>
             </Button>
             <Button variant="primary" size="sm" onClick={handleSave}>
               <Save size={16} aria-hidden="true" />
-              <span>Save Project</span>
+              <span>{activeProjectId ? 'Save Changes' : 'Save Project'}</span>
             </Button>
           </div>
         </div>

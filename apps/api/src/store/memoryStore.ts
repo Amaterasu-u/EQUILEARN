@@ -228,6 +228,7 @@ export const aslLessonsStore: ASLLesson[] = [
     description: 'Essential everyday greetings for welcoming peers and teachers in inclusive classrooms.',
     handshapeTip: 'Flat B-hand starting at the forehead and moving outward in a small salute for "Hello".',
     completed: true,
+    lessonUrl: 'https://www.signlanguage101.com/free-lessons/asl-level-1/everyday-phrases',
   },
   {
     id: 'asl-02',
@@ -238,6 +239,7 @@ export const aslLessonsStore: ASLLesson[] = [
     description: 'Clear handshape articulation for the first half of the manual alphabet.',
     handshapeTip: 'Keep your elbow relaxed at your side and palm facing forward without bouncing.',
     completed: true,
+    lessonUrl: 'https://www.signlanguage101.com/free-lessons/asl-level-1/the-abcs',
   },
   {
     id: 'asl-03',
@@ -248,6 +250,7 @@ export const aslLessonsStore: ASLLesson[] = [
     description: 'Distinguishing M, N, T, and S handshapes with crisp thumb placement.',
     handshapeTip: 'Tuck the thumb cleanly between fingers (3 over for M, 2 over for N, 1 over for T).',
     completed: false,
+    lessonUrl: 'https://www.signlanguage101.com/free-lessons/asl-level-1/how-to-improve-fingerspelling',
   },
   {
     id: 'asl-04',
@@ -258,6 +261,7 @@ export const aslLessonsStore: ASLLesson[] = [
     description: 'Directional verbs for collaborating with a study buddy.',
     handshapeTip: '"Help" moves toward the person receiving help (directional verb inflection).',
     completed: false,
+    lessonUrl: 'https://www.signlanguage101.com/free-lessons/asl-level-1/verbs',
   },
   {
     id: 'asl-05',
@@ -268,6 +272,7 @@ export const aslLessonsStore: ASLLesson[] = [
     description: 'WH-question signs paired with furrowed-eyebrow non-manual markers.',
     handshapeTip: 'Always furrow eyebrows slightly downward when asking WH-questions in ASL.',
     completed: false,
+    lessonUrl: 'https://www.signlanguage101.com/free-lessons/asl-level-1/common-phrases',
   },
   {
     id: 'asl-06',
@@ -278,5 +283,6 @@ export const aslLessonsStore: ASLLesson[] = [
     description: 'Core academic signs for Biology and Algebra peer tutoring sessions.',
     handshapeTip: '"Science" alternates A-hands pouring test tubes downward in smooth circular arcs.',
     completed: false,
+    lessonUrl: 'https://www.lifeprint.com/asl101/pages-signs/s/science.htm',
   },
 ];

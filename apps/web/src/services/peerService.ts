@@ -44,6 +44,7 @@ const DEFAULT_ASL: ASLLesson[] = [
     description: 'Essential everyday greetings for welcoming peers and teachers in inclusive classrooms.',
     handshapeTip: 'Flat B-hand starting at the forehead and moving outward in a small salute for "Hello".',
     completed: true,
+    lessonUrl: 'https://www.signlanguage101.com/free-lessons/asl-level-1/everyday-phrases',
   },
 ];
 
