@@ -22,6 +22,7 @@ import {
   Palette,
 } from 'lucide-react';
 import { BionicText } from '../ui/BionicText';
+import { useRealtimePresence } from '../../hooks/useRealtimePresence';
 
 export const AppShell: React.FC = () => {
   const {
@@ -32,6 +33,7 @@ export const AppShell: React.FC = () => {
     setPageSpeechContent,
   } = useAccessibility();
   const { currentUser, role, isAuthenticated, setIsLogoutConfirmOpen } = useAuth();
+  const { onlineCount } = useRealtimePresence();
   const [isHelpOpen, setIsHelpOpen] = useState(false);
 
   const activeRole: UserRole = role || 'student';
@@ -304,6 +306,36 @@ export const AppShell: React.FC = () => {
             {/* User Session Pill & Sign Out Button */}
             {isAuthenticated && currentUser && (
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginLeft: '4px' }}>
+                {/* Real-time active status across devices */}
+                <div
+                  title="Supabase Realtime active connection across devices"
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '6px',
+                    padding: '6px 12px',
+                    borderRadius: '999px',
+                    backgroundColor: '#ecfdf5',
+                    color: '#065f46',
+                    border: '1px solid #a7f3d0',
+                    fontSize: '0.82rem',
+                    fontWeight: '700',
+                    minHeight: '38px',
+                    whiteSpace: 'nowrap',
+                  }}
+                >
+                  <span
+                    style={{
+                      width: '8px',
+                      height: '8px',
+                      borderRadius: '50%',
+                      backgroundColor: '#10b981',
+                      boxShadow: '0 0 0 2px rgba(16, 185, 129, 0.3)',
+                    }}
+                  />
+                  <span>{onlineCount > 0 ? `${onlineCount} Online Now` : 'Connected'}</span>
+                </div>
+
                 <div
                   title={`Signed in as ${currentUser.fullName} (${currentUser.email})`}
                   style={{

@@ -20,6 +20,7 @@ interface GradingQueueViewProps {
     estimatedMinutes: number;
     pointsPossible: number;
     teacherName: string;
+    teacherId?: string;
   }) => Promise<void>;
 }
 

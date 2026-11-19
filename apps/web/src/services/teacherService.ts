@@ -5,6 +5,7 @@ import {
   AssignmentSubmission,
   IEPAssessmentRecord,
 } from '@equilearn/contracts';
+import { supabase, isSupabaseConfigured } from '../lib/supabase';
 
 const API_BASE = 'http://localhost:4000/api';
 const STORAGE_KEYS = {
@@ -182,6 +183,8 @@ export const teacherService = {
     estimatedMinutes: number;
     pointsPossible: number;
     teacherName: string;
+    teacherId?: string;
+    classId?: string;
   }): Promise<Assignment> {
     try {
       const res = await fetch(`${API_BASE}/teacher/assignments`, {
@@ -197,6 +200,70 @@ export const teacherService = {
       }
     } catch {
       // Offline fallback
+    }
+
+    // Direct Supabase insert if API server is not running or unreachable
+    if (isSupabaseConfigured && supabase) {
+      try {
+        let validTeacherId = payload.teacherId;
+        const isUuid = (str?: string) =>
+          Boolean(str && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(str));
+
+        if (!isUuid(validTeacherId)) {
+          const { data: teacherProfile } = await supabase
+            .from('profiles')
+            .select('id')
+            .eq('role', 'teacher')
+            .limit(1)
+            .maybeSingle();
+          if (teacherProfile) validTeacherId = teacherProfile.id;
+        }
+
+        let validClassId = payload.classId;
+        if (!isUuid(validClassId)) {
+          const { data: cls } = await supabase.from('classes').select('id').limit(1).maybeSingle();
+          if (cls) validClassId = cls.id;
+        }
+
+        if (validTeacherId) {
+          const { data: supaRow, error } = await supabase
+            .from('assignments')
+            .insert({
+              teacher_id: validTeacherId,
+              class_id: validClassId || null,
+              title: payload.title,
+              subject: payload.subject,
+              grade: payload.grade || 'Grade 10',
+              description: payload.description,
+              simplified_instructions: payload.simplifiedInstructions || null,
+              due_date: new Date(Date.now() + 86400000 * 5).toISOString(),
+              estimated_minutes: payload.estimatedMinutes,
+              points_possible: payload.pointsPossible,
+              materials: [],
+            })
+            .select()
+            .maybeSingle();
+
+          if (!error && supaRow) {
+            return {
+              id: supaRow.id,
+              title: supaRow.title,
+              subject: supaRow.subject,
+              grade: supaRow.grade,
+              description: supaRow.description,
+              simplifiedInstructions: supaRow.simplified_instructions,
+              dueDate: supaRow.due_date,
+              estimatedMinutes: supaRow.estimated_minutes,
+              pointsPossible: supaRow.points_possible,
+              teacherName: payload.teacherName,
+              materials: supaRow.materials || [],
+              status: 'not_started',
+            };
+          }
+        }
+      } catch (err) {
+        console.warn('[teacherService] Direct Supabase insert notice:', err);
+      }
     }
 
     return {

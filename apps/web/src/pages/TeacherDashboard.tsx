@@ -73,8 +73,12 @@ export const TeacherDashboard: React.FC = () => {
     estimatedMinutes: number;
     pointsPossible: number;
     teacherName: string;
+    teacherId?: string;
   }) => {
-    await teacherService.createAssignment(payload);
+    await teacherService.createAssignment({
+      ...payload,
+      teacherId: currentUser?.id,
+    });
   };
 
   const handleSaveIEP = async (record: Omit<IEPAssessmentRecord, 'id' | 'evaluatedAt'>) => {

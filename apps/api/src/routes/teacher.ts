@@ -1,25 +1,22 @@
 import { Router, Request, Response } from 'express';
 import { Announcement, Assignment, IEPAssessmentRecord } from '@equilearn/contracts';
-import {
-  announcementsStore,
-  assignmentsStore,
-  iepRecordsStore,
-  submissionsStore,
-} from '../store/memoryStore.js';
+import { teacherRepo } from '../db/teacherRepo.js';
+import { assignmentsRepo } from '../db/assignmentsRepo.js';
 
 export const teacherRouter = Router();
 
 // GET /api/announcements
-teacherRouter.get('/announcements', (_req: Request, res: Response) => {
+teacherRouter.get('/announcements', async (_req: Request, res: Response) => {
+  const announcements = await teacherRepo.getAnnouncements();
   res.json({
     success: true,
-    count: announcementsStore.length,
-    data: announcementsStore,
+    count: announcements.length,
+    data: announcements,
   });
 });
 
 // POST /api/announcements
-teacherRouter.post('/announcements', (req: Request, res: Response) => {
+teacherRouter.post('/announcements', async (req: Request, res: Response) => {
   const { title, content, priority, authorId, authorName } = req.body;
 
   if (!title || !content) {
@@ -40,34 +37,28 @@ teacherRouter.post('/announcements', (req: Request, res: Response) => {
     acknowledgedByStudentIds: [],
   };
 
-  announcementsStore.unshift(newAnnouncement);
-  res.status(201).json({ success: true, data: newAnnouncement });
+  const created = await teacherRepo.createAnnouncement(newAnnouncement);
+  res.status(201).json({ success: true, data: created });
 });
 
 // POST /api/announcements/:id/acknowledge
-teacherRouter.post('/announcements/:id/acknowledge', (req: Request, res: Response) => {
+teacherRouter.post('/announcements/:id/acknowledge', async (req: Request, res: Response) => {
   const { studentId } = req.body;
-  const ann = announcementsStore.find((a) => a.id === req.params.id);
+  const sid = studentId || 'usr-student-001';
+  const ann = await teacherRepo.acknowledgeAnnouncement(req.params.id, sid);
   if (!ann) {
     res.status(404).json({ success: false, error: 'Announcement not found' });
     return;
   }
-
-  const list = ann.acknowledgedByStudentIds || [];
-  const sid = studentId || 'usr-student-001';
-  if (!list.includes(sid)) {
-    list.push(sid);
-    ann.acknowledgedByStudentIds = list;
-    ann.acknowledgedCount += 1;
-  }
-
   res.json({ success: true, data: ann });
 });
 
 // GET /api/teacher/submissions
-teacherRouter.get('/teacher/submissions', (_req: Request, res: Response) => {
-  const enriched = submissionsStore.map((sub) => {
-    const asg = assignmentsStore.find((a) => a.id === sub.assignmentId);
+teacherRouter.get('/teacher/submissions', async (_req: Request, res: Response) => {
+  const submissions = await assignmentsRepo.getAllSubmissionsForGrading();
+  const assignments = await assignmentsRepo.getAssignments();
+  const enriched = submissions.map((sub) => {
+    const asg = assignments.find((a) => a.id === sub.assignmentId);
     return {
       ...sub,
       assignmentTitle: asg?.title || 'Assignment',
@@ -79,15 +70,8 @@ teacherRouter.get('/teacher/submissions', (_req: Request, res: Response) => {
 });
 
 // POST /api/teacher/submissions/:id/grade
-teacherRouter.post('/teacher/submissions/:id/grade', (req: Request, res: Response) => {
+teacherRouter.post('/teacher/submissions/:id/grade', async (req: Request, res: Response) => {
   const { score, maxScore, feedbackNotes } = req.body;
-  const submission = submissionsStore.find((s) => s.id === req.params.id);
-
-  if (!submission) {
-    res.status(404).json({ success: false, error: 'Submission not found' });
-    return;
-  }
-
   const numericScore = Number(score);
   const numericMax = Number(maxScore || 100);
   if (Number.isNaN(numericScore) || numericScore < 0 || numericScore > numericMax) {
@@ -95,33 +79,42 @@ teacherRouter.post('/teacher/submissions/:id/grade', (req: Request, res: Respons
     return;
   }
 
-  submission.status = 'graded';
-  submission.grade = {
-    score: numericScore,
-    maxScore: numericMax,
-    feedbackNotes: String(feedbackNotes || '').trim() || 'Well done.',
-    gradedAt: new Date().toISOString(),
-  };
+  const updated = await assignmentsRepo.gradeSubmission(
+    req.params.id,
+    numericScore,
+    numericMax,
+    String(feedbackNotes || '').trim() || 'Well done.'
+  );
 
-  const assignment = assignmentsStore.find((a) => a.id === submission.assignmentId);
-  if (assignment) {
-    assignment.status = 'graded';
+  if (!updated) {
+    res.status(404).json({ success: false, error: 'Submission not found' });
+    return;
   }
 
-  res.json({ success: true, data: submission });
+  res.json({ success: true, data: updated });
 });
 
 // POST /api/teacher/assignments
-teacherRouter.post('/teacher/assignments', (req: Request, res: Response) => {
-  const { title, subject, grade, description, simplifiedInstructions, estimatedMinutes, pointsPossible, teacherName } =
-    req.body;
+teacherRouter.post('/teacher/assignments', async (req: Request, res: Response) => {
+  const {
+    title,
+    subject,
+    grade,
+    description,
+    simplifiedInstructions,
+    estimatedMinutes,
+    pointsPossible,
+    teacherName,
+    teacherId,
+    classId,
+  } = req.body;
 
   if (!title || !subject || !description) {
     res.status(400).json({ success: false, error: 'Title, subject, and description are required' });
     return;
   }
 
-  const newAssignment: Assignment = {
+  const newAssignment: Assignment & { teacherId?: string; classId?: string } = {
     id: `asg-${Date.now()}`,
     title: String(title).trim(),
     subject: String(subject).trim(),
@@ -132,27 +125,30 @@ teacherRouter.post('/teacher/assignments', (req: Request, res: Response) => {
     estimatedMinutes: Number(estimatedMinutes) || 30,
     pointsPossible: Number(pointsPossible) || 100,
     teacherName: teacherName || 'Dr. Sarah Johnson',
+    teacherId: teacherId,
+    classId: classId,
     status: 'not_started',
   };
 
-  assignmentsStore.unshift(newAssignment);
-  res.status(201).json({ success: true, data: newAssignment });
+  const created = await assignmentsRepo.createAssignment(newAssignment);
+  res.status(201).json({ success: true, data: created });
 });
 
 // GET /api/iep
-teacherRouter.get('/iep', (_req: Request, res: Response) => {
-  res.json({ success: true, count: iepRecordsStore.length, data: iepRecordsStore });
+teacherRouter.get('/iep', async (_req: Request, res: Response) => {
+  const records = await teacherRepo.getIEPRecords();
+  res.json({ success: true, count: records.length, data: records });
 });
 
 // POST /api/iep
-teacherRouter.post('/iep', (req: Request, res: Response) => {
+teacherRouter.post('/iep', async (req: Request, res: Response) => {
   const record = req.body as Partial<IEPAssessmentRecord>;
   if (!record.studentName || !record.scores || Object.keys(record.scores).length === 0) {
     res.status(400).json({ success: false, error: 'Student name and diagnostic scores are required' });
     return;
   }
 
-  const saved: IEPAssessmentRecord = {
+  const newRecord: IEPAssessmentRecord = {
     id: `iep-${Date.now()}`,
     studentId: record.studentId || 'usr-student-001',
     studentName: record.studentName,
@@ -166,6 +162,6 @@ teacherRouter.post('/iep', (req: Request, res: Response) => {
     educatorNotes: record.educatorNotes || '',
   };
 
-  iepRecordsStore.unshift(saved);
+  const saved = await teacherRepo.saveIEPRecord(newRecord);
   res.status(201).json({ success: true, data: saved });
 });

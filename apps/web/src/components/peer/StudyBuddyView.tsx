@@ -3,6 +3,7 @@ import { PeerMatchProfile } from '@equilearn/contracts';
 import { Card } from '../ui/Card';
 import { Button } from '../ui/Button';
 import { Users, CheckCircle2, UserPlus, Clock, BookOpen } from 'lucide-react';
+import { useRealtimePresence } from '../../hooks/useRealtimePresence';
 
 interface StudyBuddyViewProps {
   matches: PeerMatchProfile[];
@@ -10,6 +11,7 @@ interface StudyBuddyViewProps {
 }
 
 export const StudyBuddyView: React.FC<StudyBuddyViewProps> = ({ matches, onToggleConnect }) => {
+  const { isUserOnline } = useRealtimePresence();
   const [subjectFilter, setSubjectFilter] = useState<string>('All');
 
   const allSubjects = ['All', 'Mathematics', 'Biology', 'Physics', 'History', 'ICT', 'ASL'];
@@ -58,7 +60,10 @@ export const StudyBuddyView: React.FC<StudyBuddyViewProps> = ({ matches, onToggl
       {/* Matches Grid */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(310px, 1fr))', gap: '20px' }}>
         {filteredMatches.map((peer) => {
-          const badge = statusBadge(peer.status);
+          const isLive = isUserOnline(peer.id) || peer.status === 'online';
+          const badge = isLive
+            ? { bg: '#d1fae5', color: '#065f46', label: 'Online' }
+            : statusBadge(peer.status);
           return (
             <Card key={peer.id}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '12px' }}>

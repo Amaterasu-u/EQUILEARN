@@ -5,6 +5,7 @@ import {
   FlashcardDeck,
   EducationalResource,
 } from '@equilearn/contracts';
+import { supabase, isSupabaseConfigured } from '../lib/supabase';
 
 const API_BASE_URL = 'http://localhost:4000/api';
 
@@ -303,13 +304,13 @@ function setStored<T>(key: string, value: T): void {
 }
 
 export const studentService = {
-  // Fetch assignments (try API first, fallback to persistent local cache)
+  // Fetch assignments (try API first, then live Supabase, fallback to persistent local cache)
   async getAssignments(): Promise<Assignment[]> {
     try {
       const res = await fetch(`${API_BASE_URL}/assignments`, { signal: AbortSignal.timeout(1500) });
       if (res.ok) {
         const json = await res.json();
-        if (json.data) {
+        if (json.data && Array.isArray(json.data) && json.data.length > 0) {
           // Merge with any local submissions to keep statuses updated
           const localSubs = getStored<AssignmentSubmission[]>(STORAGE_KEYS.SUBMISSIONS, SEED_SUBMISSIONS);
           const merged = json.data.map((a: Assignment) => {
@@ -323,6 +324,38 @@ export const studentService = {
     } catch {
       // Offline fallback
     }
+
+    // Direct Supabase query if API server is not running
+    if (isSupabaseConfigured && supabase) {
+      try {
+        const { data, error } = await supabase
+          .from('assignments')
+          .select('*')
+          .order('due_date', { ascending: true });
+
+        if (!error && Array.isArray(data) && data.length > 0) {
+          const liveAssignments: Assignment[] = data.map((row) => ({
+            id: row.id,
+            title: row.title,
+            subject: row.subject,
+            grade: row.grade || 'Grade 10',
+            description: row.description,
+            simplifiedInstructions: row.simplified_instructions,
+            dueDate: row.due_date,
+            estimatedMinutes: row.estimated_minutes || 30,
+            pointsPossible: row.points_possible || 100,
+            teacherName: 'Dr. Sarah Johnson',
+            materials: row.materials || [],
+            status: 'not_started',
+          }));
+          setStored(STORAGE_KEYS.ASSIGNMENTS, liveAssignments);
+          return liveAssignments;
+        }
+      } catch (err) {
+        console.warn('[studentService] Supabase direct query notice:', err);
+      }
+    }
+
     return getStored<Assignment[]>(STORAGE_KEYS.ASSIGNMENTS, SEED_ASSIGNMENTS);
   },
 

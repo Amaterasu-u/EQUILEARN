@@ -237,7 +237,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       }
 
       if (isSupabaseConfigured && supabase) {
-        const { data, error: supaError } = await supabase.auth.signInWithPassword({
+        const { data: supaData, error: supaError } = await supabase.auth.signInWithPassword({
           email: cleanEmail,
           password,
         });
@@ -246,9 +246,39 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
           setIsLoading(false);
           return false;
         }
-        if (data.user) {
-          setIsLoading(false);
-          return true;
+        if (supaData.user) {
+          // Fetch profile from Supabase profiles table
+          const { data: profileRow } = await supabase
+            .from('profiles')
+            .select('*')
+            .eq('id', supaData.user.id)
+            .maybeSingle();
+
+          if (profileRow) {
+            const liveProfile: UserProfile = {
+              id: profileRow.id,
+              email: profileRow.email,
+              fullName: profileRow.full_name,
+              role: profileRow.role,
+              accessibilitySettings: profileRow.accessibility_settings || {
+                fontFamily: profileRow.role === 'student' ? 'lexend' : 'system',
+                fontSizeScale: 1.0,
+                letterSpacing: 0.0,
+                lineHeight: 1.6,
+                colorTheme: 'default',
+                bionicReading: profileRow.role === 'student',
+                readingRuler: false,
+                screenReaderOptimized: false,
+                voiceControlEnabled: false,
+                reducedMotion: false,
+              },
+              createdAt: profileRow.created_at,
+            };
+            setCurrentUser(liveProfile);
+            saveStoredAccount({ profile: liveProfile });
+            setIsLoading(false);
+            return true;
+          }
         }
       }
 
@@ -347,7 +377,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       };
 
       if (isSupabaseConfigured && supabase) {
-        const { error: supaError } = await supabase.auth.signUp({
+        const { data: supaData, error: supaError } = await supabase.auth.signUp({
           email: cleanEmail,
           password,
           options: {
@@ -361,6 +391,33 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
           setError(`Registration error: ${supaError.message}`);
           setIsLoading(false);
           return false;
+        }
+
+        if (supaData.user) {
+          newProfile.id = supaData.user.id;
+          try {
+            await supabase.from('profiles').upsert({
+              id: supaData.user.id,
+              email: cleanEmail,
+              full_name: fullName.trim(),
+              role,
+              accessibility_settings: newProfile.accessibilitySettings,
+            });
+
+            if (role === 'student' && secHash) {
+              await supabase.from('security_question_records').upsert({
+                user_id: supaData.user.id,
+                question_id: securityQuestionId || 'pet',
+                question_text:
+                  LEGACY_SECURITY_QUESTIONS.find((q) => q.id === (securityQuestionId || 'pet'))?.question ||
+                  'Security question',
+                salt: secSalt,
+                answer_hash: secHash,
+              });
+            }
+          } catch (e) {
+            console.warn('[AuthContext] Supabase table sync notice:', e);
+          }
         }
       }
 

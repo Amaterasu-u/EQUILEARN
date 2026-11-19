@@ -1,11 +1,12 @@
 import { Router, Request, Response } from 'express';
 import { AssignmentSubmission } from '@equilearn/contracts';
-import { assignmentsStore as assignments, submissionsStore as submissions } from '../store/memoryStore.js';
+import { assignmentsRepo } from '../db/assignmentsRepo.js';
 
 export const assignmentsRouter = Router();
 
 // GET /api/assignments
-assignmentsRouter.get('/assignments', (_req: Request, res: Response) => {
+assignmentsRouter.get('/assignments', async (_req: Request, res: Response) => {
+  const assignments = await assignmentsRepo.getAssignments();
   res.json({
     success: true,
     count: assignments.length,
@@ -14,8 +15,8 @@ assignmentsRouter.get('/assignments', (_req: Request, res: Response) => {
 });
 
 // GET /api/assignments/:id
-assignmentsRouter.get('/assignments/:id', (req: Request, res: Response) => {
-  const assignment = assignments.find((a) => a.id === req.params.id);
+assignmentsRouter.get('/assignments/:id', async (req: Request, res: Response) => {
+  const assignment = await assignmentsRepo.getAssignmentById(req.params.id);
   if (!assignment) {
     res.status(404).json({ success: false, error: 'Assignment not found' });
     return;
@@ -24,13 +25,13 @@ assignmentsRouter.get('/assignments/:id', (req: Request, res: Response) => {
 });
 
 // GET /api/submissions/:studentId
-assignmentsRouter.get('/submissions/:studentId', (req: Request, res: Response) => {
-  const studentSubs = submissions.filter((s) => s.studentId === req.params.studentId);
+assignmentsRouter.get('/submissions/:studentId', async (req: Request, res: Response) => {
+  const studentSubs = await assignmentsRepo.getSubmissionsByStudent(req.params.studentId);
   res.json({ success: true, data: studentSubs });
 });
 
 // POST /api/submissions
-assignmentsRouter.post('/submissions', (req: Request, res: Response) => {
+assignmentsRouter.post('/submissions', async (req: Request, res: Response) => {
   const { assignmentId, studentId, studentName, submissionType, textContent, fileAttachment, audioTranscript } = req.body;
 
   if (!assignmentId || !studentId) {
@@ -59,17 +60,11 @@ assignmentsRouter.post('/submissions', (req: Request, res: Response) => {
     status: 'submitted',
   };
 
-  submissions.unshift(newSubmission);
-
-  // Update assignment status
-  const targetAssignment = assignments.find((a) => a.id === assignmentId);
-  if (targetAssignment) {
-    targetAssignment.status = 'submitted';
-  }
+  const created = await assignmentsRepo.createSubmission(newSubmission);
 
   res.status(201).json({
     success: true,
     message: 'Work successfully submitted!',
-    data: newSubmission,
+    data: created,
   });
 });
