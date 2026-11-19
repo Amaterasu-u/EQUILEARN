@@ -51,7 +51,10 @@ export const PeerDashboard: React.FC = () => {
     subject: string;
     strokes: WhiteboardStroke[];
   }) => {
-    const saved = await peerService.saveWhiteboard(project);
+    const saved = await peerService.saveWhiteboard({
+      ...project,
+      ownerId: currentUser?.id,
+    });
     setWhiteboards((prev) => [saved, ...prev.filter((w) => w.id !== saved.id)]);
     return saved;
   };

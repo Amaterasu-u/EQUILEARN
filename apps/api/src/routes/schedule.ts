@@ -1,5 +1,6 @@
 import { Router, Request, Response } from 'express';
 import { ClassScheduleItem, FlashcardDeck, EducationalResource } from '@equilearn/contracts';
+import { supabase, isSupabaseConfigured } from '../db/supabaseClient.js';
 
 export const scheduleRouter = Router();
 
@@ -179,16 +180,95 @@ const educationalResources: EducationalResource[] = [
 ];
 
 // GET /api/schedule
-scheduleRouter.get('/schedule', (_req: Request, res: Response) => {
+scheduleRouter.get('/schedule', async (_req: Request, res: Response) => {
+  if (isSupabaseConfigured) {
+    try {
+      const { data, error } = await supabase
+        .from('class_schedules')
+        .select('*')
+        .order('start_time', { ascending: true });
+
+      if (!error && Array.isArray(data) && data.length > 0) {
+        const liveItems: ClassScheduleItem[] = data.map((row) => ({
+          id: row.id,
+          dayOfWeek: row.day_of_week,
+          startTime: row.start_time,
+          endTime: row.end_time,
+          subject: row.subject,
+          teacherName: 'Dr. Sarah Johnson',
+          room: row.room || 'Room 204',
+          color: row.color_accent || '#059669',
+        }));
+        res.json({ success: true, count: liveItems.length, data: liveItems });
+        return;
+      }
+    } catch (e) {
+      console.warn('[scheduleRouter] Supabase schedule query notice:', e);
+    }
+  }
   res.json({ success: true, count: classSchedule.length, data: classSchedule });
 });
 
 // GET /api/flashcards
-scheduleRouter.get('/flashcards', (_req: Request, res: Response) => {
+scheduleRouter.get('/flashcards', async (_req: Request, res: Response) => {
+  if (isSupabaseConfigured) {
+    try {
+      const { data, error } = await supabase
+        .from('flashcard_decks')
+        .select('*, flashcards(*)');
+
+      if (!error && Array.isArray(data) && data.length > 0) {
+        const liveDecks: FlashcardDeck[] = data.map((d) => ({
+          id: d.id,
+          title: d.title,
+          subject: d.subject,
+          description: d.description || '',
+          cards: Array.isArray(d.flashcards)
+            ? d.flashcards.map((c: any) => ({
+                id: c.id,
+                deckId: c.deck_id,
+                front: c.front,
+                back: c.back,
+                hint: c.hint,
+                subject: c.subject,
+                mastered: false,
+              }))
+            : [],
+        }));
+        res.json({ success: true, count: liveDecks.length, data: liveDecks });
+        return;
+      }
+    } catch (e) {
+      console.warn('[scheduleRouter] Supabase flashcards query notice:', e);
+    }
+  }
   res.json({ success: true, count: flashcardDecks.length, data: flashcardDecks });
 });
 
 // GET /api/resources
-scheduleRouter.get('/resources', (_req: Request, res: Response) => {
+scheduleRouter.get('/resources', async (_req: Request, res: Response) => {
+  if (isSupabaseConfigured) {
+    try {
+      const { data, error } = await supabase
+        .from('educational_resources')
+        .select('*');
+
+      if (!error && Array.isArray(data) && data.length > 0) {
+        const liveResources: EducationalResource[] = data.map((r) => ({
+          id: r.id,
+          title: r.title,
+          subject: r.subject,
+          description: r.description || '',
+          durationMinutes: r.duration_minutes || 15,
+          category: r.category as any,
+          url: r.url,
+        }));
+        res.json({ success: true, count: liveResources.length, data: liveResources });
+        return;
+      }
+    } catch (e) {
+      console.warn('[scheduleRouter] Supabase resources query notice:', e);
+    }
+  }
   res.json({ success: true, count: educationalResources.length, data: educationalResources });
 });

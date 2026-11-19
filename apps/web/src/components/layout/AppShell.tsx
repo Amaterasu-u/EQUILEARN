@@ -308,7 +308,11 @@ export const AppShell: React.FC = () => {
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginLeft: '4px' }}>
                 {/* Real-time active status across devices */}
                 <div
-                  title="Supabase Realtime active connection across devices"
+                  title={
+                    onlineCount <= 1
+                      ? `You are connected and online`
+                      : `${onlineCount} users active across devices (${onlineCount - 1} peer/student)`
+                  }
                   style={{
                     display: 'inline-flex',
                     alignItems: 'center',
@@ -333,7 +337,13 @@ export const AppShell: React.FC = () => {
                       boxShadow: '0 0 0 2px rgba(16, 185, 129, 0.3)',
                     }}
                   />
-                  <span>{onlineCount > 0 ? `${onlineCount} Online Now` : 'Connected'}</span>
+                  <span>
+                    {onlineCount > 1
+                      ? `${onlineCount} Online (${onlineCount - 1} other)`
+                      : onlineCount === 1
+                      ? '1 Online (You)'
+                      : 'Connected'}
+                  </span>
                 </div>
 
                 <div

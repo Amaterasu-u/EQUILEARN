@@ -37,24 +37,65 @@ export const teacherRepo = {
     return announcementsStore;
   },
 
-  async createAnnouncement(announcement: Announcement): Promise<Announcement> {
+  async createAnnouncement(
+    announcement: Announcement & { authorId?: string; classId?: string }
+  ): Promise<Announcement> {
     if (isSupabaseConfigured) {
       try {
-        const { data, error } = await supabase
-          .from('announcements')
-          .insert({
-            title: announcement.title,
-            content: announcement.content,
-            priority: announcement.priority,
-          })
-          .select()
-          .maybeSingle();
+        const isUuid = (str?: string) =>
+          Boolean(str && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(str));
 
-        if (!error && data) {
-          announcement.id = data.id;
+        let validAuthorId = announcement.authorId;
+        if (!isUuid(validAuthorId)) {
+          const { data: teacherProfile } = await supabase
+            .from('profiles')
+            .select('id')
+            .eq('role', 'teacher')
+            .limit(1)
+            .maybeSingle();
+
+          if (teacherProfile) {
+            validAuthorId = teacherProfile.id;
+          }
+        }
+
+        let validClassId = announcement.classId;
+        if (!isUuid(validClassId)) {
+          const { data: classRow } = await supabase
+            .from('classes')
+            .select('id')
+            .limit(1)
+            .maybeSingle();
+
+          if (classRow) {
+            validClassId = classRow.id;
+          }
+        }
+
+        if (validAuthorId) {
+          const { data, error } = await supabase
+            .from('announcements')
+            .insert({
+              author_id: validAuthorId,
+              class_id: validClassId || null,
+              title: announcement.title,
+              content: announcement.content,
+              priority: announcement.priority || 'normal',
+            })
+            .select()
+            .maybeSingle();
+
+          if (error) {
+            console.error('[teacherRepo] createAnnouncement insert error:', error);
+          } else if (data) {
+            announcement.id = data.id;
+            announcement.authorId = data.author_id;
+          }
+        } else {
+          console.warn('[teacherRepo] No valid author_id found to create announcement');
         }
       } catch (err) {
-        console.warn('[teacherRepo] createAnnouncement insert error:', err);
+        console.warn('[teacherRepo] createAnnouncement insert exception:', err);
       }
     }
     announcementsStore.unshift(announcement);
@@ -64,12 +105,28 @@ export const teacherRepo = {
   async acknowledgeAnnouncement(announcementId: string, studentId: string): Promise<Announcement | null> {
     if (isSupabaseConfigured) {
       try {
-        await supabase
-          .from('announcement_acknowledgments')
-          .upsert({
-            announcement_id: announcementId,
-            student_id: studentId,
-          });
+        const isUuid = (str?: string) =>
+          Boolean(str && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(str));
+
+        let validStudentId = studentId;
+        if (!isUuid(validStudentId)) {
+          const { data: studentProfile } = await supabase
+            .from('profiles')
+            .select('id')
+            .eq('role', 'student')
+            .limit(1)
+            .maybeSingle();
+          if (studentProfile) validStudentId = studentProfile.id;
+        }
+
+        if (isUuid(announcementId) && isUuid(validStudentId)) {
+          await supabase
+            .from('announcement_acknowledgments')
+            .upsert({
+              announcement_id: announcementId,
+              student_id: validStudentId,
+            });
+        }
       } catch (err) {
         console.warn('[teacherRepo] acknowledgeAnnouncement error:', err);
       }
@@ -118,30 +175,64 @@ export const teacherRepo = {
     return iepRecordsStore;
   },
 
-  async saveIEPRecord(record: IEPAssessmentRecord): Promise<IEPAssessmentRecord> {
+  async saveIEPRecord(
+    record: IEPAssessmentRecord & { evaluatorId?: string }
+  ): Promise<IEPAssessmentRecord> {
     if (isSupabaseConfigured) {
       try {
-        const { data, error } = await supabase
-          .from('iep_records')
-          .insert({
-            student_id: record.studentId,
-            student_name: record.studentName,
-            grade_level: record.gradeLevel,
-            evaluator_name: record.evaluatorName,
-            scores: record.scores,
-            domain_summaries: record.domainSummaries,
-            overall_average: record.overallAverage,
-            recommended_accommodations: record.recommendedAccommodations,
-            educator_notes: record.educatorNotes,
-          })
-          .select()
-          .maybeSingle();
+        const isUuid = (str?: string) =>
+          Boolean(str && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(str));
 
-        if (!error && data) {
-          record.id = data.id;
+        let validStudentId = record.studentId;
+        if (!isUuid(validStudentId)) {
+          const { data: studentProfile } = await supabase
+            .from('profiles')
+            .select('id')
+            .eq('role', 'student')
+            .limit(1)
+            .maybeSingle();
+          if (studentProfile) validStudentId = studentProfile.id;
+        }
+
+        let validEvaluatorId = record.evaluatorId;
+        if (!isUuid(validEvaluatorId)) {
+          const { data: teacherProfile } = await supabase
+            .from('profiles')
+            .select('id')
+            .eq('role', 'teacher')
+            .limit(1)
+            .maybeSingle();
+          if (teacherProfile) validEvaluatorId = teacherProfile.id;
+        }
+
+        if (validStudentId && validEvaluatorId) {
+          const { data, error } = await supabase
+            .from('iep_records')
+            .insert({
+              student_id: validStudentId,
+              evaluator_id: validEvaluatorId,
+              student_name: record.studentName,
+              grade_level: record.gradeLevel || 'Grade 10',
+              evaluator_name: record.evaluatorName,
+              scores: record.scores || {},
+              domain_summaries: record.domainSummaries || [],
+              overall_average: record.overallAverage || 0,
+              recommended_accommodations: record.recommendedAccommodations || [],
+              educator_notes: record.educatorNotes || '',
+            })
+            .select()
+            .maybeSingle();
+
+          if (error) {
+            console.error('[teacherRepo] saveIEPRecord insert error:', error);
+          } else if (data) {
+            record.id = data.id;
+          }
+        } else {
+          console.warn('[teacherRepo] Missing valid student_id or evaluator_id for IEP record');
         }
       } catch (err) {
-        console.warn('[teacherRepo] saveIEPRecord error:', err);
+        console.warn('[teacherRepo] saveIEPRecord exception:', err);
       }
     }
     iepRecordsStore.unshift(record);

@@ -47,8 +47,12 @@ export const TeacherDashboard: React.FC = () => {
     content: string;
     priority: AnnouncementPriority;
     authorName: string;
+    authorId?: string;
   }) => {
-    const created = await teacherService.createAnnouncement(payload);
+    const created = await teacherService.createAnnouncement({
+      ...payload,
+      authorId: currentUser?.id,
+    });
     setAnnouncements((prev) => [created, ...prev]);
   };
 
@@ -82,7 +86,10 @@ export const TeacherDashboard: React.FC = () => {
   };
 
   const handleSaveIEP = async (record: Omit<IEPAssessmentRecord, 'id' | 'evaluatedAt'>) => {
-    const saved = await teacherService.saveIEPRecord(record);
+    const saved = await teacherService.saveIEPRecord({
+      ...record,
+      evaluatorId: currentUser?.id,
+    } as any);
     setIepRecords((prev) => [saved, ...prev]);
   };
 

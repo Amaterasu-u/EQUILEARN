@@ -1,4 +1,5 @@
 import { ASLLesson, PeerMatchProfile, WhiteboardProject } from '@equilearn/contracts';
+import { supabase, isSupabaseConfigured } from '../lib/supabase';
 
 const API_BASE = 'http://localhost:4000/api';
 const STORAGE_KEYS = {
@@ -108,7 +109,7 @@ export const peerService = {
       const res = await fetch(`${API_BASE}/peer/whiteboards`);
       if (res.ok) {
         const json = await res.json();
-        if (json.success && Array.isArray(json.data)) {
+        if (json.success && Array.isArray(json.data) && json.data.length > 0) {
           safeSetStorage(STORAGE_KEYS.WHITEBOARDS, json.data);
           return json.data;
         }
@@ -116,6 +117,30 @@ export const peerService = {
     } catch {
       // Fallback
     }
+
+    if (isSupabaseConfigured && supabase) {
+      try {
+        const { data, error } = await supabase
+          .from('whiteboard_projects')
+          .select('*')
+          .order('updated_at', { ascending: false });
+
+        if (!error && Array.isArray(data) && data.length > 0) {
+          const liveWbs: WhiteboardProject[] = data.map((row) => ({
+            id: row.id,
+            title: row.title,
+            subject: row.subject || 'General',
+            updatedAt: row.updated_at,
+            strokes: row.strokes || [],
+          }));
+          safeSetStorage(STORAGE_KEYS.WHITEBOARDS, liveWbs);
+          return liveWbs;
+        }
+      } catch (err) {
+        console.warn('[peerService] Supabase getWhiteboards fallback error:', err);
+      }
+    }
+
     return safeGetStorage<WhiteboardProject[]>(STORAGE_KEYS.WHITEBOARDS, []);
   },
 
@@ -124,6 +149,7 @@ export const peerService = {
     title: string;
     subject: string;
     strokes: WhiteboardProject['strokes'];
+    ownerId?: string;
   }): Promise<WhiteboardProject> {
     try {
       const res = await fetch(`${API_BASE}/peer/whiteboards`, {
@@ -134,12 +160,65 @@ export const peerService = {
       if (res.ok) {
         const json = await res.json();
         if (json.success && json.data) {
+          const current = safeGetStorage<WhiteboardProject[]>(STORAGE_KEYS.WHITEBOARDS, []);
+          const filtered = current.filter((w) => w.id !== json.data.id);
+          safeSetStorage(STORAGE_KEYS.WHITEBOARDS, [json.data, ...filtered]);
           return json.data;
         }
       }
     } catch {
       // Fallback
     }
+
+    if (isSupabaseConfigured && supabase) {
+      try {
+        const isUuid = (str?: string) =>
+          Boolean(str && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(str));
+
+        let validOwnerId = project.ownerId;
+        if (!isUuid(validOwnerId)) {
+          const { data: userProfile } = await supabase
+            .from('profiles')
+            .select('id')
+            .limit(1)
+            .maybeSingle();
+          if (userProfile) validOwnerId = userProfile.id;
+        }
+
+        if (validOwnerId) {
+          const isExistingUuid = isUuid(project.id);
+          const { data: supaRow, error } = await supabase
+            .from('whiteboard_projects')
+            .upsert({
+              ...(isExistingUuid ? { id: project.id } : {}),
+              owner_id: validOwnerId,
+              title: project.title,
+              subject: project.subject || 'General',
+              strokes: project.strokes || [],
+              updated_at: new Date().toISOString(),
+            })
+            .select()
+            .maybeSingle();
+
+          if (!error && supaRow) {
+            const saved: WhiteboardProject = {
+              id: supaRow.id,
+              title: supaRow.title,
+              subject: supaRow.subject,
+              updatedAt: supaRow.updated_at,
+              strokes: supaRow.strokes || [],
+            };
+            const current = safeGetStorage<WhiteboardProject[]>(STORAGE_KEYS.WHITEBOARDS, []);
+            const filtered = current.filter((w) => w.id !== saved.id);
+            safeSetStorage(STORAGE_KEYS.WHITEBOARDS, [saved, ...filtered]);
+            return saved;
+          }
+        }
+      } catch (err) {
+        console.warn('[peerService] Direct Supabase saveWhiteboard error:', err);
+      }
+    }
+
     const saved: WhiteboardProject = {
       id: project.id || `wb-${Date.now()}`,
       title: project.title,

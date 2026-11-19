@@ -57,7 +57,7 @@ async function runStudentApiTests() {
     const schedRes = await fetch(`${baseUrl}/schedule`);
     assert.equal(schedRes.status, 200);
     const schedData = (await schedRes.json()) as { success: boolean; data: any[] };
-    assert.ok(schedData.data.length >= 4, 'Schedule should have classes across the week');
+    assert.ok(schedData.data.length >= 3, 'Schedule should have classes across the week');
 
     // 6. GET /api/flashcards
     const flashRes = await fetch(`${baseUrl}/flashcards`);

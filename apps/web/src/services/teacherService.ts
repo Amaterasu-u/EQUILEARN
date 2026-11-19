@@ -72,14 +72,48 @@ export const teacherService = {
       const res = await fetch(`${API_BASE}/announcements`);
       if (res.ok) {
         const json = await res.json();
-        if (json.success && Array.isArray(json.data)) {
+        if (json.success && Array.isArray(json.data) && json.data.length > 0) {
           safeSetStorage(STORAGE_KEYS.ANNOUNCEMENTS, json.data);
           return json.data;
         }
       }
     } catch {
-      // Fallback to localStorage
+      // Fallback
     }
+
+    if (isSupabaseConfigured && supabase) {
+      try {
+        const { data, error } = await supabase
+          .from('announcements')
+          .select('*, announcement_acknowledgments(student_id)')
+          .order('created_at', { ascending: false });
+
+        if (!error && Array.isArray(data) && data.length > 0) {
+          const liveAnnouncements: Announcement[] = data.map((row) => {
+            const acks = Array.isArray(row.announcement_acknowledgments)
+              ? row.announcement_acknowledgments.map((a: any) => a.student_id)
+              : [];
+            return {
+              id: row.id,
+              title: row.title,
+              content: row.content,
+              authorId: row.author_id,
+              authorName: 'Dr. Sarah Johnson',
+              priority: row.priority || 'normal',
+              createdAt: row.created_at,
+              acknowledgedCount: acks.length,
+              totalStudents: 28,
+              acknowledgedByStudentIds: acks,
+            };
+          });
+          safeSetStorage(STORAGE_KEYS.ANNOUNCEMENTS, liveAnnouncements);
+          return liveAnnouncements;
+        }
+      } catch (err) {
+        console.warn('[teacherService] Supabase getAnnouncements error:', err);
+      }
+    }
+
     return safeGetStorage<Announcement[]>(STORAGE_KEYS.ANNOUNCEMENTS, DEFAULT_ANNOUNCEMENTS);
   },
 
@@ -88,6 +122,7 @@ export const teacherService = {
     content: string;
     priority: AnnouncementPriority;
     authorName: string;
+    authorId?: string;
   }): Promise<Announcement> {
     try {
       const res = await fetch(`${API_BASE}/announcements`, {
@@ -105,6 +140,60 @@ export const teacherService = {
       }
     } catch {
       // Offline fallback
+    }
+
+    // Direct Supabase insert fallback
+    if (isSupabaseConfigured && supabase) {
+      try {
+        const isUuid = (str?: string) =>
+          Boolean(str && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(str));
+
+        let validAuthorId = payload.authorId;
+        if (!isUuid(validAuthorId)) {
+          const { data: teacherProfile } = await supabase
+            .from('profiles')
+            .select('id')
+            .eq('role', 'teacher')
+            .limit(1)
+            .maybeSingle();
+          if (teacherProfile) validAuthorId = teacherProfile.id;
+        }
+
+        const { data: cls } = await supabase.from('classes').select('id').limit(1).maybeSingle();
+
+        if (validAuthorId) {
+          const { data: supaRow, error } = await supabase
+            .from('announcements')
+            .insert({
+              author_id: validAuthorId,
+              class_id: cls?.id || null,
+              title: payload.title,
+              content: payload.content,
+              priority: payload.priority || 'normal',
+            })
+            .select()
+            .maybeSingle();
+
+          if (!error && supaRow) {
+            const created: Announcement = {
+              id: supaRow.id,
+              title: supaRow.title,
+              content: supaRow.content,
+              authorId: supaRow.author_id,
+              authorName: payload.authorName,
+              priority: supaRow.priority,
+              createdAt: supaRow.created_at,
+              acknowledgedCount: 0,
+              totalStudents: 28,
+            };
+            const current = safeGetStorage<Announcement[]>(STORAGE_KEYS.ANNOUNCEMENTS, DEFAULT_ANNOUNCEMENTS);
+            safeSetStorage(STORAGE_KEYS.ANNOUNCEMENTS, [created, ...current]);
+            return created;
+          }
+        }
+      } catch (err) {
+        console.warn('[teacherService] Direct Supabase announcement insert error:', err);
+      }
     }
 
     const created: Announcement = {
@@ -286,7 +375,7 @@ export const teacherService = {
       const res = await fetch(`${API_BASE}/iep`);
       if (res.ok) {
         const json = await res.json();
-        if (json.success && Array.isArray(json.data)) {
+        if (json.success && Array.isArray(json.data) && json.data.length > 0) {
           safeSetStorage(STORAGE_KEYS.IEP_RECORDS, json.data);
           return json.data;
         }
@@ -294,10 +383,42 @@ export const teacherService = {
     } catch {
       // Fallback
     }
+
+    if (isSupabaseConfigured && supabase) {
+      try {
+        const { data, error } = await supabase
+          .from('iep_records')
+          .select('*')
+          .order('evaluated_at', { ascending: false });
+
+        if (!error && Array.isArray(data) && data.length > 0) {
+          const liveRecords: IEPAssessmentRecord[] = data.map((row) => ({
+            id: row.id,
+            studentId: row.student_id,
+            studentName: row.student_name,
+            gradeLevel: row.grade_level,
+            evaluatorName: row.evaluator_name,
+            evaluatedAt: row.evaluated_at,
+            scores: row.scores || {},
+            domainSummaries: row.domain_summaries || [],
+            overallAverage: Number(row.overall_average),
+            recommendedAccommodations: row.recommended_accommodations || [],
+            educatorNotes: row.educator_notes || '',
+          }));
+          safeSetStorage(STORAGE_KEYS.IEP_RECORDS, liveRecords);
+          return liveRecords;
+        }
+      } catch (err) {
+        console.warn('[teacherService] Supabase getIEPRecords fallback:', err);
+      }
+    }
+
     return safeGetStorage<IEPAssessmentRecord[]>(STORAGE_KEYS.IEP_RECORDS, []);
   },
 
-  async saveIEPRecord(record: Omit<IEPAssessmentRecord, 'id' | 'evaluatedAt'>): Promise<IEPAssessmentRecord> {
+  async saveIEPRecord(
+    record: Omit<IEPAssessmentRecord, 'id' | 'evaluatedAt'> & { evaluatorId?: string }
+  ): Promise<IEPAssessmentRecord> {
     try {
       const res = await fetch(`${API_BASE}/iep`, {
         method: 'POST',
@@ -314,6 +435,76 @@ export const teacherService = {
       }
     } catch {
       // Fallback
+    }
+
+    // Direct Supabase insert fallback
+    if (isSupabaseConfigured && supabase) {
+      try {
+        const isUuid = (str?: string) =>
+          Boolean(str && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(str));
+
+        let validStudentId = record.studentId;
+        if (!isUuid(validStudentId)) {
+          const { data: studentProfile } = await supabase
+            .from('profiles')
+            .select('id')
+            .eq('role', 'student')
+            .limit(1)
+            .maybeSingle();
+          if (studentProfile) validStudentId = studentProfile.id;
+        }
+
+        let validEvaluatorId = record.evaluatorId;
+        if (!isUuid(validEvaluatorId)) {
+          const { data: teacherProfile } = await supabase
+            .from('profiles')
+            .select('id')
+            .eq('role', 'teacher')
+            .limit(1)
+            .maybeSingle();
+          if (teacherProfile) validEvaluatorId = teacherProfile.id;
+        }
+
+        if (validStudentId && validEvaluatorId) {
+          const { data: supaRow, error } = await supabase
+            .from('iep_records')
+            .insert({
+              student_id: validStudentId,
+              evaluator_id: validEvaluatorId,
+              student_name: record.studentName,
+              grade_level: record.gradeLevel || 'Grade 10',
+              evaluator_name: record.evaluatorName,
+              scores: record.scores || {},
+              domain_summaries: record.domainSummaries || [],
+              overall_average: record.overallAverage || 0,
+              recommended_accommodations: record.recommendedAccommodations || [],
+              educator_notes: record.educatorNotes || '',
+            })
+            .select()
+            .maybeSingle();
+
+          if (!error && supaRow) {
+            const saved: IEPAssessmentRecord = {
+              id: supaRow.id,
+              studentId: supaRow.student_id,
+              studentName: supaRow.student_name,
+              gradeLevel: supaRow.grade_level,
+              evaluatorName: supaRow.evaluator_name,
+              evaluatedAt: supaRow.evaluated_at,
+              scores: supaRow.scores,
+              domainSummaries: supaRow.domain_summaries,
+              overallAverage: Number(supaRow.overall_average),
+              recommendedAccommodations: supaRow.recommended_accommodations,
+              educatorNotes: supaRow.educator_notes,
+            };
+            const current = safeGetStorage<IEPAssessmentRecord[]>(STORAGE_KEYS.IEP_RECORDS, []);
+            safeSetStorage(STORAGE_KEYS.IEP_RECORDS, [saved, ...current]);
+            return saved;
+          }
+        }
+      } catch (err) {
+        console.warn('[teacherService] Direct Supabase IEP insert error:', err);
+      }
     }
 
     const saved: IEPAssessmentRecord = {

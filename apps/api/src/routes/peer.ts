@@ -28,18 +28,19 @@ peerRouter.get('/peer/whiteboards', async (_req: Request, res: Response) => {
 
 // POST /api/peer/whiteboards
 peerRouter.post('/peer/whiteboards', async (req: Request, res: Response) => {
-  const { id, title, subject, strokes } = req.body;
+  const { id, title, subject, strokes, ownerId } = req.body;
   if (!title) {
     res.status(400).json({ success: false, error: 'Project title is required' });
     return;
   }
 
-  const project: WhiteboardProject = {
+  const project: WhiteboardProject & { ownerId?: string } = {
     id: id || `wb-${Date.now()}`,
     title: String(title).trim(),
     subject: subject || 'General',
     updatedAt: new Date().toISOString(),
     strokes: Array.isArray(strokes) ? strokes : [],
+    ownerId,
   };
 
   const saved = await peerRepo.saveWhiteboard(project);

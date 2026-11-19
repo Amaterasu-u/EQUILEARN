@@ -73,26 +73,47 @@ export const peerRepo = {
     return whiteboardProjectsStore;
   },
 
-  async saveWhiteboard(project: WhiteboardProject): Promise<WhiteboardProject> {
+  async saveWhiteboard(
+    project: WhiteboardProject & { ownerId?: string }
+  ): Promise<WhiteboardProject> {
     if (isSupabaseConfigured) {
       try {
-        const { data, error } = await supabase
-          .from('whiteboard_projects')
-          .upsert({
-            id: project.id.startsWith('wb-') ? undefined : project.id,
-            title: project.title,
-            subject: project.subject,
-            strokes: project.strokes,
-            updated_at: new Date().toISOString(),
-          })
-          .select()
-          .maybeSingle();
+        const isUuid = (str?: string) =>
+          Boolean(str && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(str));
 
-        if (!error && data) {
-          project.id = data.id;
+        let validOwnerId = project.ownerId;
+        if (!isUuid(validOwnerId)) {
+          const { data: userProfile } = await supabase
+            .from('profiles')
+            .select('id')
+            .limit(1)
+            .maybeSingle();
+          if (userProfile) validOwnerId = userProfile.id;
+        }
+
+        if (validOwnerId) {
+          const isExistingUuid = isUuid(project.id);
+          const { data, error } = await supabase
+            .from('whiteboard_projects')
+            .upsert({
+              ...(isExistingUuid ? { id: project.id } : {}),
+              owner_id: validOwnerId,
+              title: project.title,
+              subject: project.subject || 'General',
+              strokes: project.strokes || [],
+              updated_at: new Date().toISOString(),
+            })
+            .select()
+            .maybeSingle();
+
+          if (error) {
+            console.error('[peerRepo] saveWhiteboard error:', error);
+          } else if (data) {
+            project.id = data.id;
+          }
         }
       } catch (err) {
-        console.warn('[peerRepo] saveWhiteboard error:', err);
+        console.warn('[peerRepo] saveWhiteboard exception:', err);
       }
     }
     const idx = whiteboardProjectsStore.findIndex((w) => w.id === project.id);

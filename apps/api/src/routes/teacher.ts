@@ -24,11 +24,11 @@ teacherRouter.post('/announcements', async (req: Request, res: Response) => {
     return;
   }
 
-  const newAnnouncement: Announcement = {
+  const newAnnouncement: Announcement & { authorId?: string } = {
     id: `ann-${Date.now()}`,
     title: String(title).trim(),
     content: String(content).trim(),
-    authorId: authorId || 'usr-teacher-001',
+    authorId: authorId,
     authorName: authorName || 'Dr. Sarah Johnson',
     priority: priority || 'normal',
     createdAt: new Date().toISOString(),
@@ -148,9 +148,10 @@ teacherRouter.post('/iep', async (req: Request, res: Response) => {
     return;
   }
 
-  const newRecord: IEPAssessmentRecord = {
+  const newRecord: IEPAssessmentRecord & { evaluatorId?: string } = {
     id: `iep-${Date.now()}`,
     studentId: record.studentId || 'usr-student-001',
+    evaluatorId: (record as any).evaluatorId,
     studentName: record.studentName,
     gradeLevel: record.gradeLevel || 'Grade 10',
     evaluatorName: record.evaluatorName || 'Dr. Sarah Johnson',
