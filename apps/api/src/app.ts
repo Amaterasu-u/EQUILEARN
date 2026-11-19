@@ -4,6 +4,8 @@ import dotenv from 'dotenv';
 import { healthRouter } from './routes/health.js';
 import { assignmentsRouter } from './routes/assignments.js';
 import { scheduleRouter } from './routes/schedule.js';
+import { teacherRouter } from './routes/teacher.js';
+import { peerRouter } from './routes/peer.js';
 
 dotenv.config();
 
@@ -29,6 +31,12 @@ app.get('/', (_req, res) => {
       schedule: '/api/schedule',
       flashcards: '/api/flashcards',
       resources: '/api/resources',
+      announcements: '/api/announcements',
+      teacherSubmissions: '/api/teacher/submissions',
+      iep: '/api/iep',
+      peerMatches: '/api/peer/matches',
+      whiteboards: '/api/peer/whiteboards',
+      asl: '/api/peer/asl',
     },
   });
 });
@@ -37,6 +45,8 @@ app.get('/', (_req, res) => {
 app.use('/api', healthRouter);
 app.use('/api', assignmentsRouter);
 app.use('/api', scheduleRouter);
+app.use('/api', teacherRouter);
+app.use('/api', peerRouter);
 app.use('/', healthRouter); // convenient top-level /health
 
 // 404 Handler for undefined routes

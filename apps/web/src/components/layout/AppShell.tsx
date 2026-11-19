@@ -8,8 +8,8 @@ import { HelpModal } from '../HelpModal';
 import { AuthPage } from '../../pages/AuthPage';
 import { ProtectedRoute } from '../auth/ProtectedRoute';
 import { StudentDashboard } from '../../pages/StudentDashboard';
-import { TeacherPlaceholder } from '../../pages/TeacherPlaceholder';
-import { PeerPlaceholder } from '../../pages/PeerPlaceholder';
+import { TeacherDashboard } from '../../pages/TeacherDashboard';
+import { PeerDashboard } from '../../pages/PeerDashboard';
 import {
   Sliders,
   Volume2,
@@ -421,8 +421,8 @@ export const AppShell: React.FC = () => {
         ) : (
           <ProtectedRoute allowedRoles={[activeRole]}>
             {activeRole === 'student' && <StudentDashboard />}
-            {activeRole === 'teacher' && <TeacherPlaceholder />}
-            {activeRole === 'peer' && <PeerPlaceholder />}
+            {activeRole === 'teacher' && <TeacherDashboard />}
+            {activeRole === 'peer' && <PeerDashboard />}
           </ProtectedRoute>
         )}
       </main>

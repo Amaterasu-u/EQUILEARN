@@ -165,3 +165,95 @@ export interface EducationalResource {
   url: string;
 }
 
+// ==========================================
+// Phase 5: Teacher & Peer Workflow Contracts
+// ==========================================
+
+export type AnnouncementPriority = 'normal' | 'important' | 'urgent';
+
+export interface Announcement {
+  id: string;
+  title: string;
+  content: string;
+  authorId: string;
+  authorName: string;
+  priority: AnnouncementPriority;
+  createdAt: string;
+  acknowledgedCount: number;
+  totalStudents: number;
+  acknowledgedByStudentIds?: string[];
+}
+
+export type IEPDomainId =
+  | 'reading_phonological'
+  | 'writing_orthographic'
+  | 'attention_executive'
+  | 'visual_spatial'
+  | 'auditory_verbal';
+
+export interface IEPQuestionItem {
+  id: string;
+  domain: IEPDomainId;
+  prompt: string;
+}
+
+export interface IEPDomainSummary {
+  domain: IEPDomainId;
+  label: string;
+  averageScore: number; // 1.0 - 5.0
+  itemCount: number;
+}
+
+export interface IEPAssessmentRecord {
+  id: string;
+  studentId: string;
+  studentName: string;
+  gradeLevel: string;
+  evaluatorName: string;
+  evaluatedAt: string;
+  scores: Record<string, number>; // 75 item IDs -> 1..5
+  domainSummaries: IEPDomainSummary[];
+  overallAverage: number;
+  recommendedAccommodations: string[];
+  educatorNotes: string;
+}
+
+export interface PeerMatchProfile {
+  id: string;
+  fullName: string;
+  gradeLevel: string;
+  strongSubjects: string[];
+  seekingHelpIn: string[];
+  studyStyle: 'visual' | 'auditory' | 'collaborative' | 'structured';
+  availability: string;
+  compatibilityScore: number;
+  status: 'online' | 'in_session' | 'offline';
+  isConnected: boolean;
+}
+
+export interface WhiteboardStroke {
+  points: Array<{ x: number; y: number }>;
+  color: string;
+  width: number;
+  isEraser?: boolean;
+}
+
+export interface WhiteboardProject {
+  id: string;
+  title: string;
+  subject: string;
+  updatedAt: string;
+  strokes: WhiteboardStroke[];
+}
+
+export interface ASLLesson {
+  id: string;
+  lessonNumber: number;
+  title: string;
+  category: 'Basics & Greetings' | 'Alphabet & Numbers' | 'Classroom & Study' | 'STEM & Concepts';
+  difficulty: 'Beginner' | 'Intermediate';
+  description: string;
+  handshapeTip: string;
+  completed: boolean;
+}
+

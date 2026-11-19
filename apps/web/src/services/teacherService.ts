@@ -1,0 +1,247 @@
+import {
+  Announcement,
+  AnnouncementPriority,
+  Assignment,
+  AssignmentSubmission,
+  IEPAssessmentRecord,
+} from '@equilearn/contracts';
+
+const API_BASE = 'http://localhost:4000/api';
+const STORAGE_KEYS = {
+  ANNOUNCEMENTS: 'equilearn_teacher_announcements_v1',
+  IEP_RECORDS: 'equilearn_teacher_iep_v1',
+};
+
+export interface TeacherSubmissionItem extends AssignmentSubmission {
+  assignmentTitle?: string;
+  subject?: string;
+  pointsPossible?: number;
+}
+
+const DEFAULT_ANNOUNCEMENTS: Announcement[] = [
+  {
+    id: 'ann-001',
+    title: 'Midterm Review Session & Extended Time Options',
+    content:
+      'Our Biology and Mathematics midterm review session is scheduled for Thursday at 2:00 PM in Room 204. Students using DTS simplified instructions or audio narration may bring headphones.',
+    authorId: 'usr-teacher-001',
+    authorName: 'Dr. Sarah Johnson',
+    priority: 'important',
+    createdAt: new Date(Date.now() - 3600000 * 3).toISOString(),
+    acknowledgedCount: 24,
+    totalStudents: 28,
+  },
+  {
+    id: 'ann-002',
+    title: 'New Curated Flashcards Added to Learning Hub',
+    content:
+      'I have published the Cellular Biology & Organelles flashcard deck. Practice 10 minutes a day using Focus Mode.',
+    authorId: 'usr-teacher-001',
+    authorName: 'Dr. Sarah Johnson',
+    priority: 'normal',
+    createdAt: new Date(Date.now() - 86400000).toISOString(),
+    acknowledgedCount: 27,
+    totalStudents: 28,
+  },
+];
+
+function safeGetStorage<T>(key: string, fallback: T): T {
+  try {
+    if (typeof localStorage === 'undefined') return fallback;
+    const raw = localStorage.getItem(key);
+    return raw ? (JSON.parse(raw) as T) : fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+function safeSetStorage<T>(key: string, value: T): void {
+  try {
+    if (typeof localStorage !== 'undefined') {
+      localStorage.setItem(key, JSON.stringify(value));
+    }
+  } catch {
+    // Ignore storage quota errors
+  }
+}
+
+export const teacherService = {
+  async getAnnouncements(): Promise<Announcement[]> {
+    try {
+      const res = await fetch(`${API_BASE}/announcements`);
+      if (res.ok) {
+        const json = await res.json();
+        if (json.success && Array.isArray(json.data)) {
+          safeSetStorage(STORAGE_KEYS.ANNOUNCEMENTS, json.data);
+          return json.data;
+        }
+      }
+    } catch {
+      // Fallback to localStorage
+    }
+    return safeGetStorage<Announcement[]>(STORAGE_KEYS.ANNOUNCEMENTS, DEFAULT_ANNOUNCEMENTS);
+  },
+
+  async createAnnouncement(payload: {
+    title: string;
+    content: string;
+    priority: AnnouncementPriority;
+    authorName: string;
+  }): Promise<Announcement> {
+    try {
+      const res = await fetch(`${API_BASE}/announcements`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      if (res.ok) {
+        const json = await res.json();
+        if (json.success && json.data) {
+          const current = safeGetStorage<Announcement[]>(STORAGE_KEYS.ANNOUNCEMENTS, DEFAULT_ANNOUNCEMENTS);
+          safeSetStorage(STORAGE_KEYS.ANNOUNCEMENTS, [json.data, ...current]);
+          return json.data;
+        }
+      }
+    } catch {
+      // Offline fallback
+    }
+
+    const created: Announcement = {
+      id: `ann-${Date.now()}`,
+      title: payload.title,
+      content: payload.content,
+      authorId: 'usr-teacher-001',
+      authorName: payload.authorName,
+      priority: payload.priority,
+      createdAt: new Date().toISOString(),
+      acknowledgedCount: 0,
+      totalStudents: 28,
+    };
+    const current = safeGetStorage<Announcement[]>(STORAGE_KEYS.ANNOUNCEMENTS, DEFAULT_ANNOUNCEMENTS);
+    safeSetStorage(STORAGE_KEYS.ANNOUNCEMENTS, [created, ...current]);
+    return created;
+  },
+
+  async getSubmissionsForGrading(): Promise<TeacherSubmissionItem[]> {
+    try {
+      const res = await fetch(`${API_BASE}/teacher/submissions`);
+      if (res.ok) {
+        const json = await res.json();
+        if (json.success && Array.isArray(json.data)) {
+          return json.data;
+        }
+      }
+    } catch {
+      // Offline fallback
+    }
+    return [];
+  },
+
+  async gradeSubmission(
+    submissionId: string,
+    payload: { score: number; maxScore: number; feedbackNotes: string }
+  ): Promise<AssignmentSubmission | null> {
+    try {
+      const res = await fetch(`${API_BASE}/teacher/submissions/${submissionId}/grade`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      if (res.ok) {
+        const json = await res.json();
+        if (json.success && json.data) {
+          return json.data;
+        }
+      }
+    } catch {
+      // Offline fallback
+    }
+    return null;
+  },
+
+  async createAssignment(payload: {
+    title: string;
+    subject: string;
+    grade: string;
+    description: string;
+    simplifiedInstructions?: string;
+    estimatedMinutes: number;
+    pointsPossible: number;
+    teacherName: string;
+  }): Promise<Assignment> {
+    try {
+      const res = await fetch(`${API_BASE}/teacher/assignments`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      if (res.ok) {
+        const json = await res.json();
+        if (json.success && json.data) {
+          return json.data;
+        }
+      }
+    } catch {
+      // Offline fallback
+    }
+
+    return {
+      id: `asg-${Date.now()}`,
+      title: payload.title,
+      subject: payload.subject,
+      grade: payload.grade,
+      description: payload.description,
+      simplifiedInstructions: payload.simplifiedInstructions,
+      dueDate: new Date(Date.now() + 86400000 * 5).toISOString(),
+      estimatedMinutes: payload.estimatedMinutes,
+      pointsPossible: payload.pointsPossible,
+      teacherName: payload.teacherName,
+      status: 'not_started',
+    };
+  },
+
+  async getIEPRecords(): Promise<IEPAssessmentRecord[]> {
+    try {
+      const res = await fetch(`${API_BASE}/iep`);
+      if (res.ok) {
+        const json = await res.json();
+        if (json.success && Array.isArray(json.data)) {
+          safeSetStorage(STORAGE_KEYS.IEP_RECORDS, json.data);
+          return json.data;
+        }
+      }
+    } catch {
+      // Fallback
+    }
+    return safeGetStorage<IEPAssessmentRecord[]>(STORAGE_KEYS.IEP_RECORDS, []);
+  },
+
+  async saveIEPRecord(record: Omit<IEPAssessmentRecord, 'id' | 'evaluatedAt'>): Promise<IEPAssessmentRecord> {
+    try {
+      const res = await fetch(`${API_BASE}/iep`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(record),
+      });
+      if (res.ok) {
+        const json = await res.json();
+        if (json.success && json.data) {
+          const current = safeGetStorage<IEPAssessmentRecord[]>(STORAGE_KEYS.IEP_RECORDS, []);
+          safeSetStorage(STORAGE_KEYS.IEP_RECORDS, [json.data, ...current]);
+          return json.data;
+        }
+      }
+    } catch {
+      // Fallback
+    }
+
+    const saved: IEPAssessmentRecord = {
+      ...record,
+      id: `iep-${Date.now()}`,
+      evaluatedAt: new Date().toISOString(),
+    };
+    const current = safeGetStorage<IEPAssessmentRecord[]>(STORAGE_KEYS.IEP_RECORDS, []);
+    safeSetStorage(STORAGE_KEYS.IEP_RECORDS, [saved, ...current]);
+    return saved;
+  },
+};
