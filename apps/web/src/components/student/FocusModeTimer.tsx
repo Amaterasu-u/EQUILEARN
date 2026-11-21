@@ -45,6 +45,33 @@ export const FocusModeTimer: React.FC = () => {
     };
   }, [isActive, secondsRemaining, mode, workDuration, breakDuration, speak]);
 
+  // Voice Command Event Listener for Focus Timer
+  useEffect(() => {
+    const handleTimerCmd = (e: any) => {
+      const detail = e.detail || {};
+      const { action, parameters } = detail;
+      if (action === 'timer_start') {
+        setIsActive(true);
+        setFeedbackMsg('Voice: Focus timer started.');
+      } else if (action === 'timer_pause') {
+        setIsActive(false);
+        setFeedbackMsg('Voice: Focus timer paused.');
+      } else if (action === 'timer_reset') {
+        setIsActive(false);
+        setSecondsRemaining(workDuration * 60);
+        setFeedbackMsg('Voice: Focus timer reset.');
+      } else if (action === 'timer_set' && parameters?.minutes) {
+        const mins = Number(parameters.minutes);
+        setWorkDuration(mins);
+        setSecondsRemaining(mins * 60);
+        setFeedbackMsg(`Voice: Timer set to ${mins} minutes.`);
+      }
+    };
+
+    window.addEventListener('equilearn:timer-command', handleTimerCmd);
+    return () => window.removeEventListener('equilearn:timer-command', handleTimerCmd);
+  }, [workDuration]);
+
   // Ambient sound synthesizer using Web Audio API
   useEffect(() => {
     if (ambientSound === 'none') {

@@ -9,6 +9,8 @@ import { ClassScheduleView } from '../components/student/ClassScheduleView';
 import { FlashcardsStudyTool } from '../components/student/FlashcardsStudyTool';
 import { FocusModeTimer } from '../components/student/FocusModeTimer';
 import { EducationalResourcesView } from '../components/student/EducationalResourcesView';
+import { useVoiceCommands } from '../hooks/useVoiceCommands';
+import { StudentVoiceControlBar } from '../components/StudentVoiceControlBar';
 import { BionicText } from '../components/ui/BionicText';
 import { Button } from '../components/ui/Button';
 import { Card } from '../components/ui/Card';
@@ -84,6 +86,44 @@ export const StudentDashboard: React.FC = () => {
     setSelectedAssignment(assignment);
     setIsModalOpen(true);
   };
+
+  // Assistive Speech Services (Phase 8): Strictly for Student Learning Workspace
+  const voice = useVoiceCommands({
+    enabled: true,
+    context: 'student_dashboard',
+    onCommand: (cmd) => {
+      if (cmd.intent === 'navigate' && cmd.target) {
+        if (['assignments', 'schedule', 'flashcards', 'focus', 'resources'].includes(cmd.target)) {
+          setActiveTab(cmd.target as any);
+        }
+      } else if (cmd.intent === 'focus_timer') {
+        setActiveTab('focus');
+        window.dispatchEvent(new CustomEvent('equilearn:timer-command', { detail: cmd }));
+      } else if (cmd.intent === 'flashcards') {
+        setActiveTab('flashcards');
+        window.dispatchEvent(new CustomEvent('equilearn:flashcard-command', { detail: cmd }));
+      } else if (cmd.intent === 'assignments') {
+        if (cmd.action === 'filter_subject') {
+          setActiveTab('assignments');
+          const subj = cmd.parameters?.subject;
+          if (subj === 'all') {
+            setAssignmentFilter('all');
+          }
+        } else if (cmd.action === 'open_assignment') {
+          if (filteredAssignments.length > 0) {
+            handleOpenAssignment(filteredAssignments[0]);
+          }
+        }
+      } else if (cmd.action === 'read_page') {
+        const dueCount = assignments.filter((a) => a.status !== 'submitted' && a.status !== 'graded').length;
+        speak(
+          `Student Learning Workspace. You have ${dueCount} assignments due this week. Currently viewing ${activeTab}.`
+        );
+      } else if (cmd.action === 'stop_speech') {
+        stopSpeaking();
+      }
+    },
+  });
 
   const handleSubmitWork = async (params: {
     textContent?: string;
@@ -385,6 +425,16 @@ export const StudentDashboard: React.FC = () => {
           onSubmit={handleSubmitWork}
         />
       )}
+
+      {/* Assistive Student Voice Control Floating Bar */}
+      <StudentVoiceControlBar
+        isListening={voice.isListening}
+        transcript={voice.transcript}
+        interimTranscript={voice.interimTranscript}
+        feedbackMessage={voice.feedbackMessage}
+        toggleListening={voice.toggleListening}
+        onSimulateCommand={voice.simulateCommand}
+      />
     </div>
   );
 };

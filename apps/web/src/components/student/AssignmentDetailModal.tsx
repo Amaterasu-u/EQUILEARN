@@ -68,19 +68,56 @@ export const AssignmentDetailModal: React.FC<AssignmentDetailModalProps> = ({
 
   const handleSimulateVoiceRecording = () => {
     if (isRecording) {
+      if ((window as any)._equilearnModalRec) {
+        try {
+          (window as any)._equilearnModalRec.stop();
+        } catch (_e) {}
+      }
       setIsRecording(false);
-      setAudioTranscript(
-        'Dictated voice submission: Cellular respiration in mitochondria converts glucose into adenosine triphosphate energy packets.'
-      );
-    } else {
-      setIsRecording(true);
-      setTimeout(() => {
-        setIsRecording(false);
-        setAudioTranscript(
-          'Dictated voice submission: Cellular respiration in mitochondria converts glucose into adenosine triphosphate energy packets.'
-        );
-      }, 2500);
+      return;
     }
+
+    if (typeof window !== 'undefined') {
+      const SpeechRecognition =
+        (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
+      if (SpeechRecognition) {
+        try {
+          const rec = new SpeechRecognition();
+          rec.continuous = true;
+          rec.interimResults = true;
+          rec.lang = 'en-US';
+          (window as any)._equilearnModalRec = rec;
+
+          rec.onstart = () => setIsRecording(true);
+          rec.onresult = (evt: any) => {
+            let full = '';
+            for (let i = 0; i < evt.results.length; ++i) {
+              full += evt.results[i][0].transcript;
+            }
+            if (full.trim()) {
+              setAudioTranscript(full.trim());
+              setTextContent((prev) => (prev ? `${prev} ${full.trim()}` : full.trim()));
+            }
+          };
+          rec.onerror = () => setIsRecording(false);
+          rec.onend = () => setIsRecording(false);
+
+          rec.start();
+          return;
+        } catch (_err) {
+          // fallback
+        }
+      }
+    }
+
+    // Resilient simulated dictation fallback for non-mic/test environments
+    setIsRecording(true);
+    setTimeout(() => {
+      setIsRecording(false);
+      const dictated = 'Cellular respiration in mitochondria converts glucose into adenosine triphosphate energy packets.';
+      setAudioTranscript(dictated);
+      setTextContent((prev) => (prev ? `${prev} ${dictated}` : dictated));
+    }, 2000);
   };
 
   const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {

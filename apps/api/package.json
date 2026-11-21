@@ -8,7 +8,7 @@
     "build": "tsc",
     "start": "node dist/index.js",
     "lint": "tsc --noEmit",
-    "test": "tsx test/health.test.ts && tsx test/student.test.ts && tsx test/teacher-peer.test.ts && tsx test/schema-validation.test.ts && tsx test/supabase-integration.test.ts"
+    "test": "tsx test/health.test.ts && tsx test/student.test.ts && tsx test/teacher-peer.test.ts && tsx test/schema-validation.test.ts && tsx test/speech.test.ts && tsx test/supabase-integration.test.ts"
   },
   "dependencies": {
     "@equilearn/contracts": "*",

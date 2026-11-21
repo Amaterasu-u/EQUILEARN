@@ -106,6 +106,28 @@ export const FlashcardsStudyTool: React.FC<FlashcardsStudyToolProps> = ({ decks,
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [handleFlip, handleNext, handlePrev]);
 
+  // Voice Command Listener for Flashcards
+  useEffect(() => {
+    const handleVoiceCmd = (e: any) => {
+      const detail = e.detail || {};
+      const { action } = detail;
+      if (action === 'card_flip') {
+        handleFlip();
+      } else if (action === 'card_next') {
+        handleNext();
+      } else if (action === 'card_prev') {
+        handlePrev();
+      } else if (action === 'card_hint') {
+        setShowHint(true);
+      } else if (action === 'card_master' && activeDeck && currentCard) {
+        onToggleMastery(activeDeck.id, currentCard.id);
+      }
+    };
+
+    window.addEventListener('equilearn:flashcard-command', handleVoiceCmd);
+    return () => window.removeEventListener('equilearn:flashcard-command', handleVoiceCmd);
+  }, [handleFlip, handleNext, handlePrev, activeDeck, currentCard, onToggleMastery]);
+
   if (!currentCard) return null;
 
   const masteredCount = cards.filter((c) => c.mastered).length;

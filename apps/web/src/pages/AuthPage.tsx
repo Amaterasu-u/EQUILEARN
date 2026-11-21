@@ -7,6 +7,8 @@ import { Input } from '../components/ui/Input';
 import { PasswordInput } from '../components/ui/PasswordInput';
 import { Card } from '../components/ui/Card';
 import { BionicText } from '../components/ui/BionicText';
+import { useVoiceCommands } from '../hooks/useVoiceCommands';
+import { StudentVoiceControlBar } from '../components/StudentVoiceControlBar';
 import {
   KeyRound,
   ShieldCheck,
@@ -140,6 +142,57 @@ export const AuthPage: React.FC = () => {
     if (!validateFields()) return;
     await signupWithPassword(email, password, fullName, signupRole, securityQuestionId, securityAnswer);
   };
+
+  // Assistive Speech Services: STRICTLY ACTIVE FOR STUDENTS ONLY
+  const isStudentVoiceActive = activeTab === 'student' || (activeTab === 'signup' && signupRole === 'student');
+
+  const voice = useVoiceCommands({
+    enabled: isStudentVoiceActive,
+    context: 'auth_page',
+    onCommand: (cmd) => {
+      if (cmd.action === 'select_role') {
+        if (cmd.target === 'student') {
+          setActiveTab('student');
+        }
+      } else if (cmd.action === 'select_tab') {
+        if (cmd.target === 'login') {
+          setActiveTab('student');
+        } else if (cmd.target === 'signup') {
+          setActiveTab('signup');
+          setSignupRole('student');
+        }
+      } else if (cmd.action === 'select_student_mode') {
+        if (cmd.target === 'question') {
+          setStudentMode('security_question');
+        } else if (cmd.target === 'password') {
+          setStudentMode('password');
+        }
+      } else if (cmd.action === 'set_field') {
+        if (cmd.target === 'fullName' && cmd.parameters?.value) {
+          setFullName(cmd.parameters.value);
+        } else if (cmd.target === 'email' && cmd.parameters?.value) {
+          setEmail(cmd.parameters.value);
+        } else if (cmd.target === 'securityAnswer' && cmd.parameters?.value) {
+          setSecurityAnswer(cmd.parameters.value);
+        }
+      } else if (cmd.action === 'submit_form') {
+        if (activeTab === 'student') {
+          if (studentMode === 'security_question') {
+            loginWithSecurityQuestion(email, securityAnswer);
+          } else {
+            loginWithPassword(email, password);
+          }
+        } else if (activeTab === 'signup') {
+          signupWithPassword(email, password, fullName, signupRole, securityQuestionId, securityAnswer);
+        }
+      }
+    },
+    onDictate: (text) => {
+      if (activeTab === 'student' && studentMode === 'security_question') {
+        setSecurityAnswer(text);
+      }
+    },
+  });
 
   const currentSecurityQuestionText = email
     ? getSecurityQuestionForEmail(email) || 'What is the name of your first pet?'
@@ -657,6 +710,18 @@ export const AuthPage: React.FC = () => {
           )}
         </Card>
       </div>
+
+      {/* Student Voice Control Bar - Strictly rendered for Students only */}
+      {isStudentVoiceActive && (
+        <StudentVoiceControlBar
+          isListening={voice.isListening}
+          transcript={voice.transcript}
+          interimTranscript={voice.interimTranscript}
+          feedbackMessage={voice.feedbackMessage}
+          toggleListening={voice.toggleListening}
+          onSimulateCommand={voice.simulateCommand}
+        />
+      )}
     </div>
   );
 };
